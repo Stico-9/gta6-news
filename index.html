@@ -5,249 +5,648 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notizie su GTA 6</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 750px; margin: 40px auto; padding: 0 16px;
-           background: #111; color: #eee; }
-    h1 { margin-bottom: 4px; }
-    .agg { color: #999; font-size: 14px; margin-bottom: 24px; }
-    ul { list-style: none; padding: 0; }
-    li { padding: 14px 0; border-bottom: 1px solid #333; }
-    a { color: #ff9ecb; font-size: 18px; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .info { color: #999; font-size: 13px; margin-top: 4px; }
+    :root {
+      --sfondo: #0d0a1a;
+      --scheda: #1a1530;
+      --scheda-hover: #231c42;
+      --testo: #f4f1ff;
+      --testo-soft: #a49fc0;
+      --rosa: #ff4f9a;
+      --viola: #7b2ff7;
+      --arancio: #ff9a3c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--sfondo);
+      color: var(--testo);
+      line-height: 1.45;
+    }
+    header {
+      text-align: center;
+      padding: 56px 20px 40px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 79, 154, 0.35), transparent 65%),
+        linear-gradient(180deg, #2a0f4a 0%, var(--sfondo) 100%);
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 7vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--arancio), var(--rosa), var(--viola));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    header p { margin: 0; color: var(--testo-soft); }
+    .stato {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 14px;
+      color: var(--testo-soft);
+    }
+    .stato strong { color: var(--testo); }
+    main { max-width: 820px; margin: 0 auto; padding: 8px 16px 48px; }
+    .sezione {
+      margin: 32px 0 14px;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--testo-soft);
+    }
+
+    /* Schede con immagine */
+    .card {
+      display: flex;
+      background: var(--scheda);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-left: 4px solid var(--rosa);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      background: var(--scheda-hover);
+      border-left-color: var(--arancio);
+    }
+    .thumb {
+      width: 220px;
+      flex-shrink: 0;
+      object-fit: cover;
+      background: #120d24;
+    }
+    .corpo { padding: 18px 20px; display: flex; flex-direction: column; min-width: 0; }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .fonte {
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(123, 47, 247, 0.25);
+      color: #cdb6ff;
+      font-weight: 600;
+    }
+    .nuovo {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--rosa), var(--arancio));
+      color: #1a0b1f;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+    .data { color: var(--testo-soft); margin-left: auto; }
+    .card h3 { margin: 0 0 10px; font-size: 1.15rem; line-height: 1.35; }
+    .leggi { font-size: 14px; color: var(--rosa); font-weight: 600; margin-top: auto; }
+    .vuoto { text-align: center; color: var(--testo-soft); padding: 40px 0; }
+
+    /* Archivio */
+    details {
+      background: var(--scheda);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 700;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: "\25B8  "; color: var(--rosa); }
+    details[open] summary::before { content: "\25BE  "; }
+    .conta { color: var(--testo-soft); font-weight: 400; font-size: 13px; margin-left: 8px; }
+    .riga {
+      display: block;
+      padding: 10px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      text-decoration: none;
+      color: inherit;
+    }
+    .riga:hover { background: var(--scheda-hover); }
+    .rt { display: block; font-size: 15px; }
+    .rm { display: block; font-size: 12px; color: var(--testo-soft); margin-top: 2px; }
+
+    footer {
+      text-align: center;
+      padding: 0 20px 40px;
+      color: var(--testo-soft);
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .card { flex-direction: column; }
+      .thumb { width: 100%; height: 190px; }
+      .data { margin-left: 0; width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <h1>Notizie su GTA 6</h1>
-  <div class="agg">Ultimo aggiornamento: 02/12/2026 22:35 &middot; 57 notizie</div>
-  <ul>
-    <li>
-      <a href="https://www.everyeye.it/notizie/gta-6-successo-davvero-giocatore-finito-uccidere-nessuno-914935.html" target="_blank" rel="noopener">GTA 6, è successo davvero: un giocatore l&#x27;ha finito senza uccidere nessuno</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 22:29</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/gta-6-novit-ps5-pro-cloud-gaming-svelate-rockstar-910817.html" target="_blank" rel="noopener">GTA 6: tutte le novità su PS5 Pro e Cloud Gaming svelate da Rockstar</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 22:22</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/8-trucchi-principianti-zelda-ocarina-of-time-eroe-tempo-910087.html" target="_blank" rel="noopener">8 trucchi per principianti di Zelda Ocarina of Time: diventa un eroe in poco tempo</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 22:12</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/gta-6-trucco-zelanda-giocare-funziona-ps5-909819.html" target="_blank" rel="noopener">GTA 6: il trucco della Nuova Zelanda per giocare in anticipo funziona su PS5?</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 21:32</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/gta-6-come-trovare-coil-shocker-stordire-nemici-ucciderli-914927.html" target="_blank" rel="noopener">GTA 6: come trovare il Coil Shocker per stordire i nemici senza ucciderli</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 21:30</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/gta-6-pubblicato-disco-usa-miglior-debutto-retail-tempi-zelda-tears-of-the-kingdom-914923.html" target="_blank" rel="noopener">GTA 6 pubblicato senza disco, ma negli USA è il miglior debutto retail dai tempi di Zelda Tears of the Kingdom</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 21:00</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/gta-6-utente-blocca-autostrada-ora-strana-reazione-npc-914919.html" target="_blank" rel="noopener">GTA 6, un utente blocca l&#x27;autostrada per un&#x27;ora: ecco la strana reazione degli NPC</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 20:44</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-best-selling-physical-game-zelda" target="_blank" rel="noopener">Despite Rockstar&#x27;s code-in-a-box strategy, GTA 6 is the US&#x27; best-selling physical game launch since The Legend of Zelda: Tears of the Kingdom</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 02/12/2026 20:26</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/amazon-migliori-giochi-ps5-natale-magico-esce-rayman-due-costano-poco-914911.html" target="_blank" rel="noopener">Amazon: i migliori giochi PS5 per un Natale magico (esce Rayman e due costano poco!)</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 19:10</div>
-    </li>
-    <li>
-      <a href="https://www.ign.com/articles/gta-6-is-the-best-selling-physical-game-of-2026-in-the-united-states-despite-not-having-a-disc" target="_blank" rel="noopener">GTA 6 Is the Best-Selling Physical Game of 2026 in the United States, Despite Not Having a Disc</a>
-      <div class="info">IGN All &middot; 02/12/2026 18:58</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/amazon-migliori-mini-giradischi-funzionanti-costano-30-euro-914886.html" target="_blank" rel="noopener">Amazon: i migliori mini giradischi funzionanti che costano meno di 30 euro</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 16:52</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/gta-6-oltre-videogiochi-pc-potrebbero-occupare-meta-spazio-directstorage-1-4-914879.html" target="_blank" rel="noopener">GTA 6 e oltre: i videogiochi PC potrebbero occupare metà dello spazio grazie a DirectStorage 1.4</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 16:36</div>
-    </li>
-    <li>
-      <a href="https://www.gamespot.com/articles/despite-being-a-code-in-a-box-gta-6-just-outsold-years-of-physical-games/" target="_blank" rel="noopener">Despite Being A Code In A Box, GTA 6 Just Outsold Years Of Physical Games</a>
-      <div class="info">GameSpot - All News &middot; 02/12/2026 16:02</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/grand-theft-auto-6-traffic-blocked-npc-driver-reaction" target="_blank" rel="noopener">What happens if you block the roads in GTA 6? Someone has decided to find out</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 02/12/2026 15:00</div>
-    </li>
-    <li>
-      <a href="https://multiplayer.it/notizie/sony-starebbe-rimborsando-gta-6-ps5-utenti-colpiti-errore-ce-108255-1.html" target="_blank" rel="noopener">Sony starebbe rimborsando GTA 6 su PS5 agli utenti colpiti dall&#x27;errore CE-108255-1</a>
-      <div class="info">Ultime news | Multiplayer.it &middot; 02/12/2026 14:32</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/gta-6-5-segreti-assurdi-scoperto-giocato-centinaia-ore-914820.html" target="_blank" rel="noopener">[SPOILER] GTA 6: 5 segreti assurdi che ho scoperto dopo aver giocato centinaia di ore</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 13:04</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/gta-davvero-downgrade-grafico-cosa-sappiamo-914817.html" target="_blank" rel="noopener">GTA VI ha davvero subito un downgrade grafico? Cosa sappiamo</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 12:46</div>
-    </li>
-    <li>
-      <a href="https://multiplayer.it/notizie/gta-6-avrebbe-colpito-persino-steam-per-la-prima-volta-i-ricavi-di-novembre-sarebbero-in-calo.html" target="_blank" rel="noopener">GTA 6 avrebbe colpito persino Steam: per la prima volta i ricavi di novembre sarebbero in calo</a>
-      <div class="info">Ultime news | Multiplayer.it &middot; 02/12/2026 12:45</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/ps5-fat-vanno-crisi-gta-6-attenzione-posizione-console-912784.html" target="_blank" rel="noopener">Le PS5 Fat vanno in crisi con GTA 6? Forse è meglio fare attenzione alla posizione della console</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 12:32</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/chi-voce-jason-gta-6-cast-spunta-attore-conosciuto-912600.html" target="_blank" rel="noopener">[SPOILER] Chi dà voce a Jason in GTA 6? Nel cast spunta un attore molto conosciuto</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 12:22</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/grand-theft-auto-6-thanksgiving-holiday-radio-ads-secret-content" target="_blank" rel="noopener">GTA 6 seems to be hinting at holiday-themed content, as players spot Thanksgiving-themed radio ad</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 02/12/2026 11:38</div>
-    </li>
-    <li>
-      <a href="https://www.everyeye.it/notizie/gta-6-trovare-come-registrare-rarissima-truffade-thrax-914794.html" target="_blank" rel="noopener">GTA 6: ecco dove trovare e come registrare la rarissima Truffade Thrax</a>
-      <div class="info">Everyeye.it - Videogiochi &middot; 02/12/2026 11:15</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/steam-november-revenue-dip-gta-6" target="_blank" rel="noopener">Steam has just recorded its first-ever November revenue drop, and it looks like GTA 6 is to blame</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 02/12/2026 10:29</div>
-    </li>
-    <li>
-      <a href="https://www.gamespot.com/articles/gta-6-could-get-bigger-much-faster-than-youd-expect/" target="_blank" rel="noopener">GTA 6 Could Get Bigger Much Faster Than You’d Expect</a>
-      <div class="info">GameSpot - All News &middot; 01/12/2026 18:01</div>
-    </li>
-    <li>
-      <a href="https://www.gamespot.com/articles/gta-6-console-launch-took-a-chunk-out-of-steams-november-revenue-analyst-says/" target="_blank" rel="noopener">GTA 6’s Console Launch Took A Chunk Out Of Steam’s November Revenue, Analyst Says</a>
-      <div class="info">GameSpot - All News &middot; 01/12/2026 17:09</div>
-    </li>
-    <li>
-      <a href="https://www.gamespot.com/articles/the-latest-kirby-is-on-a-game-key-card-and-players-have-some-thoughts/" target="_blank" rel="noopener">The Latest Kirby Is On A Game-Key Card, And Players Have Some Thoughts</a>
-      <div class="info">GameSpot - All News &middot; 01/12/2026 16:11</div>
-    </li>
-    <li>
-      <a href="https://www.gamespot.com/articles/gta-6s-first-person-glitch-has-returned-and-its-easier-to-activate/" target="_blank" rel="noopener">GTA 6’s First-Person Glitch Has Returned, And It’s Easier To Activate</a>
-      <div class="info">GameSpot - All News &middot; 01/12/2026 15:29</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-first-person-glitch-take-two" target="_blank" rel="noopener">Just hours after Rockstar patched out a first-person glitch in GTA 6, intrepid players have found another one</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 01/12/2026 15:18</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/grand-theft-auto-6-40-percent-playtime-ps5-xbox-series-x-s" target="_blank" rel="noopener">GTA 6 reportedly captured 40% of all playtime across PS5 and Xbox Series X/S during its launch week</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 01/12/2026 13:37</div>
-    </li>
-    <li>
-      <a href="https://www.gamespot.com/articles/phantom-blade-zero-next-chapter-is-already-in-the-works/" target="_blank" rel="noopener">Phantom Blade Zero’s Next Chapter Is Already In The Works</a>
-      <div class="info">GameSpot - All News &middot; 01/12/2026 10:42</div>
-    </li>
-    <li>
-      <a href="https://www.gamespot.com/articles/man-claims-to-be-jason-from-gta-6-after-unhinged-crime-spree/" target="_blank" rel="noopener">Man Claims To Be Jason From GTA 6 After Unhinged Crime Spree</a>
-      <div class="info">GameSpot - All News &middot; 30/11/2026 22:17</div>
-    </li>
-    <li>
-      <a href="https://www.gamespot.com/articles/gta-6-might-be-the-best-bird-watching-game-ever-made/" target="_blank" rel="noopener">GTA 6 Might Be The Best Bird-Watching Game Ever Made</a>
-      <div class="info">GameSpot - All News &middot; 30/11/2026 21:11</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta6-album-breaking-records-billboard" target="_blank" rel="noopener">Even GTA 6: The Album is breaking records after becoming the first video game soundtrack to ever top the Billboard charts</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 30/11/2026 21:02</div>
-    </li>
-    <li>
-      <a href="https://www.gamespot.com/articles/gta-6s-perfect-first-heist-is-burdened-by-one-imperfect-minigame/" target="_blank" rel="noopener">GTA 6’s “Perfect” First Heist Is Burdened By One Imperfect Minigame</a>
-      <div class="info">GameSpot - All News &middot; 30/11/2026 20:20</div>
-    </li>
-    <li>
-      <a href="https://www.gamespot.com/articles/gta-6-new-patch-may-have-killed-an-xbox-60fps-trick/" target="_blank" rel="noopener">GTA 6’s New Patch May Have Killed An Xbox 60fps Trick</a>
-      <div class="info">GameSpot - All News &middot; 30/11/2026 14:16</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/grand-theft-auto-6-xbox-first-mythic-achivement-unlocked" target="_blank" rel="noopener">GTA 6 players on Xbox Series X/S are already 100 percenting Rockstar&#x27;s massive game and unlocking its 55 achievements, just nine days after release</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 30/11/2026 13:55</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/grand-theft-auto-6-30th-november-patch-notes-fixes" target="_blank" rel="noopener">GTA 6 receives its biggest update yet, and here&#x27;s what it fixes</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 30/11/2026 11:17</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/red-dead-redemption-2-steam-peak-concurrent-record-grand-theft-auto-6" target="_blank" rel="noopener">PC players missing out on GTA 6 flock to Red Dead Redemption 2 on Steam, pushing it to its highest concurrent player-count ever</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 30/11/2026 09:25</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-fidelity-design-beauty" target="_blank" rel="noopener">Grand Theft Auto 6 is what happens when fidelity becomes game design</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 29/11/2026 13:05</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-jason-mandy-history-lucia-meditation-dialogue" target="_blank" rel="noopener">An easy-to-miss GTA 6 scene sheds new light on Mandy and Jason</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 28/11/2026 13:05</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-cinematic-camera-hidden-gem" target="_blank" rel="noopener">If you&#x27;re not using Auto Drive and Cinematic Camera in GTA 6, you&#x27;re missing out on some of the best experiences in the game</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 27/11/2026 14:43</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-rockstar-debated-changing-jason-lucias-big-secret" target="_blank" rel="noopener">Rockstar boss &quot;so grateful&quot; to have kept GTA 6&#x27;s big prologue twist a secret - and reveals Tomás&#x27; story could have been very different</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 27/11/2026 11:31</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-boxed-physical-sales-uk" target="_blank" rel="noopener">GTA 6 causes surge in UK physical game sales, despite there being no disc in the box</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 26/11/2026 17:30</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-powerwashing-powerwash-simultor-futurlab" target="_blank" rel="noopener">&quot;Where&#x27;s the ding?!!&quot; - I asked the PowerWash Simulator 2 team what they thought of Jason&#x27;s nozzle work in GTA 6</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 26/11/2026 17:07</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/grand-theft-auto-6-first-week-hours-watched-record" target="_blank" rel="noopener">GTA 6 reportedly sets massive livestreaming record, watched more in its first week than Elden Ring, Diablo 4, Valorant, and Lost Ark combined</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 26/11/2026 15:32</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-30-percent-buy-flowers-punch-cats" target="_blank" rel="noopener">After playing the game, 30% of polled GTA 6 players want to buy flowers for a loved one, 9% accidentally punched cats</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 26/11/2026 14:09</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/playstation-5-xbox-series-s-x-console-hardware-sales-gta-6" target="_blank" rel="noopener">GTA 6 reinvigorates PlayStation 5 and Xbox Series S/X console sales in the US, even at their inflated prices</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 26/11/2026 09:40</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-empathy-criminal-profile-why-rockstar-added-it-rob-nelson" target="_blank" rel="noopener">Why did Rockstar Games make empathy a key mechanic in GTA 6? &quot;Because it&#x27;s fun&quot; says head of development Rob Nelson</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 25/11/2026 16:42</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/grand-theft-auto-6-gen-ai-chatbots-work-faster-prompts" target="_blank" rel="noopener">GTA 6 recompilers and vibe-coders implore AI chatbots to &#x27;work faster&#x27; and &#x27;make no mistakes&#x27; as they race to get the game running on PC</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 25/11/2026 15:19</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/im-having-a-much-better-time-in-gta-6-now-ive-disabled-its-pesky-criminal-profile-pings" target="_blank" rel="noopener">I&#x27;m having a much better time in GTA 6 now I&#x27;ve disabled its pesky Criminal Profile pings</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 25/11/2026 14:06</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-23-lesser-known-gems-that-might-beat-it-at-its-own-game" target="_blank" rel="noopener">Tired of GTA 6? Here&#x27;s 23 lesser-known gems that might beat it at its own game</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 25/11/2026 13:41</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-over-1500-buildings-you-can-enter" target="_blank" rel="noopener">Players discover over 1,500 individual buildings you can enter in GTA 6, nearly 28% of all buildings on the map</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 25/11/2026 12:42</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/grand-theft-auto-6-frame-rate-xbox-series-x-ps5" target="_blank" rel="noopener">Performance analysis reveals GTA 6 has a more stable frame-rate on Xbox Series X compared to PlayStation 5</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 25/11/2026 09:15</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/cd-projekt-red-cdpr-witcher-3-4-gta-5-6" target="_blank" rel="noopener">You can expect a similar leap between The Witcher 3 and The Witcher 4 as there is between GTA 5 and GTA 6, CD Projekt Red says</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 24/11/2026 18:13</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/gta-6-call-of-duty-fortnite-fc-27-daily-players-alinea" target="_blank" rel="noopener">GTA 6 launch knocked Call of Duty&#x27;s daily players down 42 percent, Alinea estimates</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 24/11/2026 17:59</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/grand-theft-auto-6-beer-robberies" target="_blank" rel="noopener">GTA 6 players are discovering, who needs a gun when it&#x27;s easier to rob a store with a crate of beer?</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 24/11/2026 16:33</div>
-    </li>
-    <li>
-      <a href="https://www.eurogamer.net/remedy-max-payne-1-2-remake-rockstar-relationship" target="_blank" rel="noopener">Remedy CEO praises Rockstar&#x27;s support for the Max Payne 1 &amp; 2 remake and respecting Remedy&#x27;s creative vision</a>
-      <div class="info">Eurogamer.net Latest Articles Feed &middot; 24/11/2026 15:09</div>
-    </li>
-  </ul>
+  <header>
+    <h1>GTA 6 NEWS</h1>
+    <p>Tutte le ultime notizie, raccolte in automatico</p>
+    <div class="stato"><strong>57</strong> notizie raccolte &middot; aggiornato il 03/12/2026 alle 00:48</div>
+  </header>
+  <main>
+    <h2 class="sezione">Ultime notizie</h2>
+    
+    <a class="card" href="https://www.gamespot.com/articles/peta-protests-real-life-gta-6-burger-pop-up-using-gtas-in-game-activist-group/" target="_blank" rel="noopener">
+      <img class="thumb" src="https://www.gamespot.com/wp-content/uploads/2026/12/Dodos-Rising-Miami-10-e1796253130634.jpg?w=300" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">GameSpot - All News</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">03/12/2026 00:22</span>
+        </div>
+        <h3>PETA Protests Real-Life GTA 6 Restaurant Using GTA’s In-Game Activist Group</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/gta-6-successo-davvero-giocatore-finito-uccidere-nessuno-914935.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/gta-6-successo-davvero-giocatore-finito-uccidere-nessuno-v3-914935-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 23:29</span>
+        </div>
+        <h3>GTA 6, è successo davvero: un giocatore l&#x27;ha finito senza uccidere nessuno</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/gta-6-novit-ps5-pro-cloud-gaming-svelate-rockstar-910817.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/gta-6-novita-ps5-pro-cloud-gaming-svelate-rockstar-v6-910817-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 23:22</span>
+        </div>
+        <h3>GTA 6: tutte le novità su PS5 Pro e Cloud Gaming svelate da Rockstar</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/8-trucchi-principianti-zelda-ocarina-of-time-eroe-tempo-910087.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/8-trucchi-principianti-zelda-ocarina-of-time-eroe-tempo-v6-910087-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 23:12</span>
+        </div>
+        <h3>8 trucchi per principianti di Zelda Ocarina of Time: diventa un eroe in poco tempo</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/gta-6-trucco-zelanda-giocare-funziona-ps5-909819.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/gta-6-trucco-zelanda-giocare-funziona-ps5-v4-909819-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 22:32</span>
+        </div>
+        <h3>GTA 6: il trucco della Nuova Zelanda per giocare in anticipo funziona su PS5?</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/gta-6-come-trovare-coil-shocker-stordire-nemici-ucciderli-914927.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/gta-6-come-trovare-coil-shocker-stordire-nemici-ucciderli-v5-914927-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 22:30</span>
+        </div>
+        <h3>GTA 6: come trovare il Coil Shocker per stordire i nemici senza ucciderli</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.ign.com/articles/gta-6s-music-licensing-costs-have-reportedly-leaked-rockstar-estimated-to-have-spent-as-much-as-16-million-on-songs" target="_blank" rel="noopener">
+      <img class="thumb" src="https://assets-prd.ignimgs.com/2026/12/02/gta-6-jason-bags-1796244934007.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">IGN All</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 22:16</span>
+        </div>
+        <h3>GTA 6&#x27;s Music Licensing Costs Have Reportedly Leaked, Rockstar Estimated to Have Spent as Much as $16 Million on Songs</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/gta-6-pubblicato-disco-usa-miglior-debutto-retail-tempi-zelda-tears-of-the-kingdom-914923.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/gta-6-pubblicato-disco-usa-miglior-debutto-retail-tempi-zelda-tears-of-the-kingdom-v3-914923-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 22:00</span>
+        </div>
+        <h3>GTA 6 pubblicato senza disco, ma negli USA è il miglior debutto retail dai tempi di Zelda Tears of the Kingdom</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/gta-6-utente-blocca-autostrada-ora-strana-reazione-npc-914919.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/gta-6-utente-blocca-autostrada-un-ora-strana-reazione-npc-v3-914919-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 21:44</span>
+        </div>
+        <h3>GTA 6, un utente blocca l&#x27;autostrada per un&#x27;ora: ecco la strana reazione degli NPC</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.eurogamer.net/gta-6-best-selling-physical-game-zelda" target="_blank" rel="noopener">
+      <img class="thumb" src="https://assetsio.gnwcdn.com/gta-6-jason_9MumaLo.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Eurogamer.net Latest Articles Feed</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 21:26</span>
+        </div>
+        <h3>Despite Rockstar&#x27;s code-in-a-box strategy, GTA 6 is the US&#x27; best-selling physical game launch since The Legend of Zelda: Tears of the Kingdom</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/amazon-migliori-giochi-ps5-natale-magico-esce-rayman-due-costano-poco-914911.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/amazon-migliori-giochi-ps5-natale-magico-esce-rayman-due-costano-poco-v3-914911-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 20:10</span>
+        </div>
+        <h3>Amazon: i migliori giochi PS5 per un Natale magico (esce Rayman e due costano poco!)</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.ign.com/articles/gta-6-is-the-best-selling-physical-game-of-2026-in-the-united-states-despite-not-having-a-disc" target="_blank" rel="noopener">
+      <img class="thumb" src="https://assets-prd.ignimgs.com/2026/12/02/hyjuyq-xsaars-a-1796233801799.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">IGN All</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 19:58</span>
+        </div>
+        <h3>GTA 6 Is the Best-Selling Physical Game of 2026 in the United States, Despite Not Having a Disc</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/amazon-migliori-mini-giradischi-funzionanti-costano-30-euro-914886.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/amazon-migliori-mini-giradischi-funzionanti-costano-30-euro-v4-914886-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 17:52</span>
+        </div>
+        <h3>Amazon: i migliori mini giradischi funzionanti che costano meno di 30 euro</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/gta-6-oltre-videogiochi-pc-potrebbero-occupare-meta-spazio-directstorage-1-4-914879.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/gta-6-oltre-videogiochi-pc-potrebbero-occupare-meta-spazio-directstorage-1-4-v3-914879-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 17:36</span>
+        </div>
+        <h3>GTA 6 e oltre: i videogiochi PC potrebbero occupare metà dello spazio grazie a DirectStorage 1.4</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.gamespot.com/articles/despite-being-a-code-in-a-box-gta-6-just-outsold-years-of-physical-games/" target="_blank" rel="noopener">
+      <img class="thumb" src="https://www.gamespot.com/wp-content/uploads/2026/12/gta-6-image.jpg?w=300" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">GameSpot - All News</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 17:02</span>
+        </div>
+        <h3>Despite Being A Code In A Box, GTA 6 Just Outsold Years Of Physical Games</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.eurogamer.net/grand-theft-auto-6-traffic-blocked-npc-driver-reaction" target="_blank" rel="noopener">
+      <img class="thumb" src="https://assetsio.gnwcdn.com/Brian_Heder_01_y9CwJAd.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Eurogamer.net Latest Articles Feed</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 16:00</span>
+        </div>
+        <h3>What happens if you block the roads in GTA 6? Someone has decided to find out</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://multiplayer.it/notizie/sony-starebbe-rimborsando-gta-6-ps5-utenti-colpiti-errore-ce-108255-1.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://multiplayer.net-cdn.it/thumbs/images/2026/11/05/grand-theft-auto-vi_2026_11-05-26_031_jpg_1280x720_q85.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Ultime news | Multiplayer.it</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 15:32</span>
+        </div>
+        <h3>Sony starebbe rimborsando GTA 6 su PS5 agli utenti colpiti dall&#x27;errore CE-108255-1</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/gta-6-5-segreti-assurdi-scoperto-giocato-centinaia-ore-914820.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/-spoiler-gta-6-5-segreti-assurdi-scoperto-giocato-centinaia-ore-v8-914820-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 14:04</span>
+        </div>
+        <h3>[SPOILER] GTA 6: 5 segreti assurdi che ho scoperto dopo aver giocato centinaia di ore</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/gta-davvero-downgrade-grafico-cosa-sappiamo-914817.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/gta-davvero-downgrade-grafico-cosa-sappiamo-v4-914817-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 13:46</span>
+        </div>
+        <h3>GTA VI ha davvero subito un downgrade grafico? Cosa sappiamo</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://multiplayer.it/notizie/gta-6-avrebbe-colpito-persino-steam-per-la-prima-volta-i-ricavi-di-novembre-sarebbero-in-calo.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://multiplayer.net-cdn.it/thumbs/images/2026/11/05/grand-theft-auto-vi_2026_11-05-26_016_jpg_1280x720_q85.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Ultime news | Multiplayer.it</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 13:45</span>
+        </div>
+        <h3>GTA 6 avrebbe colpito persino Steam: per la prima volta i ricavi di novembre sarebbero in calo</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/ps5-fat-vanno-crisi-gta-6-attenzione-posizione-console-912784.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/le-ps5-fat-vanno-crisi-gta-6-attenzione-posizione-console-v5-912784-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 13:32</span>
+        </div>
+        <h3>Le PS5 Fat vanno in crisi con GTA 6? Forse è meglio fare attenzione alla posizione della console</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.everyeye.it/notizie/chi-voce-jason-gta-6-cast-spunta-attore-conosciuto-912600.html" target="_blank" rel="noopener">
+      <img class="thumb" src="https://images.everyeye.it/img-notizie/-spoiler-chi-voce-jason-gta-6-cast-spunta-attore-conosciuto-v4-912600-800x600.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Everyeye.it - Videogiochi</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 13:22</span>
+        </div>
+        <h3>[SPOILER] Chi dà voce a Jason in GTA 6? Nel cast spunta un attore molto conosciuto</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.eurogamer.net/grand-theft-auto-6-thanksgiving-holiday-radio-ads-secret-content" target="_blank" rel="noopener">
+      <img class="thumb" src="https://assetsio.gnwcdn.com/gta-6-headline-launch-gallery-23.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Eurogamer.net Latest Articles Feed</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 12:38</span>
+        </div>
+        <h3>GTA 6 seems to be hinting at holiday-themed content, as players spot Thanksgiving-themed radio ad</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.eurogamer.net/steam-november-revenue-dip-gta-6" target="_blank" rel="noopener">
+      <img class="thumb" src="https://assetsio.gnwcdn.com/steam-chart-down.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Eurogamer.net Latest Articles Feed</span>
+          <span class="nuovo">NUOVO</span>
+          <span class="data">02/12/2026 11:29</span>
+        </div>
+        <h3>Steam has just recorded its first-ever November revenue drop, and it looks like GTA 6 is to blame</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.gamespot.com/articles/gta-6-could-get-bigger-much-faster-than-youd-expect/" target="_blank" rel="noopener">
+      <img class="thumb" src="https://www.gamespot.com/wp-content/uploads/2026/12/GTA-6-launch-screens-23.jpg?w=300" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">GameSpot - All News</span>
+          
+          <span class="data">01/12/2026 19:01</span>
+        </div>
+        <h3>GTA 6 Could Get Bigger Much Faster Than You’d Expect</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.gamespot.com/articles/gta-6-console-launch-took-a-chunk-out-of-steams-november-revenue-analyst-says/" target="_blank" rel="noopener">
+      <img class="thumb" src="https://www.gamespot.com/wp-content/uploads/2026/12/GTA-6-launch-screens-11.jpg?w=300" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">GameSpot - All News</span>
+          
+          <span class="data">01/12/2026 18:09</span>
+        </div>
+        <h3>GTA 6’s Console Launch Took A Chunk Out Of Steam’s November Revenue, Analyst Says</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.gamespot.com/articles/the-latest-kirby-is-on-a-game-key-card-and-players-have-some-thoughts/" target="_blank" rel="noopener">
+      <img class="thumb" src="https://www.gamespot.com/wp-content/uploads/2026/12/NS2_KirbyandtheWorldBeyond_scrn_08_d8ae96.jpg?w=300" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">GameSpot - All News</span>
+          
+          <span class="data">01/12/2026 17:11</span>
+        </div>
+        <h3>The Latest Kirby Is On A Game-Key Card, And Players Have Some Thoughts</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.gamespot.com/articles/gta-6s-first-person-glitch-has-returned-and-its-easier-to-activate/" target="_blank" rel="noopener">
+      <img class="thumb" src="https://www.gamespot.com/wp-content/uploads/2026/12/GTA-6-launch-screens-4.jpg?w=300" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">GameSpot - All News</span>
+          
+          <span class="data">01/12/2026 16:29</span>
+        </div>
+        <h3>GTA 6’s First-Person Glitch Has Returned, And It’s Easier To Activate</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.eurogamer.net/gta-6-first-person-glitch-take-two" target="_blank" rel="noopener">
+      <img class="thumb" src="https://assetsio.gnwcdn.com/Pink-Growler-dog-drawing.png?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Eurogamer.net Latest Articles Feed</span>
+          
+          <span class="data">01/12/2026 16:18</span>
+        </div>
+        <h3>Just hours after Rockstar patched out a first-person glitch in GTA 6, intrepid players have found another one</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <a class="card" href="https://www.eurogamer.net/grand-theft-auto-6-40-percent-playtime-ps5-xbox-series-x-s" target="_blank" rel="noopener">
+      <img class="thumb" src="https://assetsio.gnwcdn.com/GTA6_5nov-(1).jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <div class="corpo">
+        <div class="meta">
+          <span class="fonte">Eurogamer.net Latest Articles Feed</span>
+          
+          <span class="data">01/12/2026 14:37</span>
+        </div>
+        <h3>GTA 6 reportedly captured 40% of all playtime across PS5 and Xbox Series X/S during its launch week</h3>
+        <span class="leggi">Leggi l'articolo &rarr;</span>
+      </div>
+    </a>
+    <h2 class="sezione">Archivio</h2>
+    <details>
+      <summary>Dicembre 2026 <span class="conta">1 notizie</span></summary>
+      
+        <a class="riga" href="https://www.gamespot.com/articles/phantom-blade-zero-next-chapter-is-already-in-the-works/" target="_blank" rel="noopener">
+          <span class="rt">Phantom Blade Zero’s Next Chapter Is Already In The Works</span>
+          <span class="rm">GameSpot - All News &middot; 01/12/2026</span>
+        </a>
+    </details>
+    <details>
+      <summary>Novembre 2026 <span class="conta">26 notizie</span></summary>
+      
+        <a class="riga" href="https://www.gamespot.com/articles/man-claims-to-be-jason-from-gta-6-after-unhinged-crime-spree/" target="_blank" rel="noopener">
+          <span class="rt">Man Claims To Be Jason From GTA 6 After Unhinged Crime Spree</span>
+          <span class="rm">GameSpot - All News &middot; 30/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.gamespot.com/articles/gta-6-might-be-the-best-bird-watching-game-ever-made/" target="_blank" rel="noopener">
+          <span class="rt">GTA 6 Might Be The Best Bird-Watching Game Ever Made</span>
+          <span class="rm">GameSpot - All News &middot; 30/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta6-album-breaking-records-billboard" target="_blank" rel="noopener">
+          <span class="rt">Even GTA 6: The Album is breaking records after becoming the first video game soundtrack to ever top the Billboard charts</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 30/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.gamespot.com/articles/gta-6s-perfect-first-heist-is-burdened-by-one-imperfect-minigame/" target="_blank" rel="noopener">
+          <span class="rt">GTA 6’s “Perfect” First Heist Is Burdened By One Imperfect Minigame</span>
+          <span class="rm">GameSpot - All News &middot; 30/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/grand-theft-auto-6-xbox-first-mythic-achivement-unlocked" target="_blank" rel="noopener">
+          <span class="rt">GTA 6 players on Xbox Series X/S are already 100 percenting Rockstar&#x27;s massive game and unlocking its 55 achievements, just nine days after release</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 30/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/grand-theft-auto-6-30th-november-patch-notes-fixes" target="_blank" rel="noopener">
+          <span class="rt">GTA 6 receives its biggest update yet, and here&#x27;s what it fixes</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 30/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/red-dead-redemption-2-steam-peak-concurrent-record-grand-theft-auto-6" target="_blank" rel="noopener">
+          <span class="rt">PC players missing out on GTA 6 flock to Red Dead Redemption 2 on Steam, pushing it to its highest concurrent player-count ever</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 30/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-fidelity-design-beauty" target="_blank" rel="noopener">
+          <span class="rt">Grand Theft Auto 6 is what happens when fidelity becomes game design</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 29/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-jason-mandy-history-lucia-meditation-dialogue" target="_blank" rel="noopener">
+          <span class="rt">An easy-to-miss GTA 6 scene sheds new light on Mandy and Jason</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 28/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-cinematic-camera-hidden-gem" target="_blank" rel="noopener">
+          <span class="rt">If you&#x27;re not using Auto Drive and Cinematic Camera in GTA 6, you&#x27;re missing out on some of the best experiences in the game</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 27/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-rockstar-debated-changing-jason-lucias-big-secret" target="_blank" rel="noopener">
+          <span class="rt">Rockstar boss &quot;so grateful&quot; to have kept GTA 6&#x27;s big prologue twist a secret - and reveals Tomás&#x27; story could have been very different</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 27/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-boxed-physical-sales-uk" target="_blank" rel="noopener">
+          <span class="rt">GTA 6 causes surge in UK physical game sales, despite there being no disc in the box</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 26/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-powerwashing-powerwash-simultor-futurlab" target="_blank" rel="noopener">
+          <span class="rt">&quot;Where&#x27;s the ding?!!&quot; - I asked the PowerWash Simulator 2 team what they thought of Jason&#x27;s nozzle work in GTA 6</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 26/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/grand-theft-auto-6-first-week-hours-watched-record" target="_blank" rel="noopener">
+          <span class="rt">GTA 6 reportedly sets massive livestreaming record, watched more in its first week than Elden Ring, Diablo 4, Valorant, and Lost Ark combined</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 26/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-30-percent-buy-flowers-punch-cats" target="_blank" rel="noopener">
+          <span class="rt">After playing the game, 30% of polled GTA 6 players want to buy flowers for a loved one, 9% accidentally punched cats</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 26/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/playstation-5-xbox-series-s-x-console-hardware-sales-gta-6" target="_blank" rel="noopener">
+          <span class="rt">GTA 6 reinvigorates PlayStation 5 and Xbox Series S/X console sales in the US, even at their inflated prices</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 26/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-empathy-criminal-profile-why-rockstar-added-it-rob-nelson" target="_blank" rel="noopener">
+          <span class="rt">Why did Rockstar Games make empathy a key mechanic in GTA 6? &quot;Because it&#x27;s fun&quot; says head of development Rob Nelson</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 25/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/grand-theft-auto-6-gen-ai-chatbots-work-faster-prompts" target="_blank" rel="noopener">
+          <span class="rt">GTA 6 recompilers and vibe-coders implore AI chatbots to &#x27;work faster&#x27; and &#x27;make no mistakes&#x27; as they race to get the game running on PC</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 25/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/im-having-a-much-better-time-in-gta-6-now-ive-disabled-its-pesky-criminal-profile-pings" target="_blank" rel="noopener">
+          <span class="rt">I&#x27;m having a much better time in GTA 6 now I&#x27;ve disabled its pesky Criminal Profile pings</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 25/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-23-lesser-known-gems-that-might-beat-it-at-its-own-game" target="_blank" rel="noopener">
+          <span class="rt">Tired of GTA 6? Here&#x27;s 23 lesser-known gems that might beat it at its own game</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 25/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-over-1500-buildings-you-can-enter" target="_blank" rel="noopener">
+          <span class="rt">Players discover over 1,500 individual buildings you can enter in GTA 6, nearly 28% of all buildings on the map</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 25/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/grand-theft-auto-6-frame-rate-xbox-series-x-ps5" target="_blank" rel="noopener">
+          <span class="rt">Performance analysis reveals GTA 6 has a more stable frame-rate on Xbox Series X compared to PlayStation 5</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 25/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/cd-projekt-red-cdpr-witcher-3-4-gta-5-6" target="_blank" rel="noopener">
+          <span class="rt">You can expect a similar leap between The Witcher 3 and The Witcher 4 as there is between GTA 5 and GTA 6, CD Projekt Red says</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 24/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/gta-6-call-of-duty-fortnite-fc-27-daily-players-alinea" target="_blank" rel="noopener">
+          <span class="rt">GTA 6 launch knocked Call of Duty&#x27;s daily players down 42 percent, Alinea estimates</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 24/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/grand-theft-auto-6-beer-robberies" target="_blank" rel="noopener">
+          <span class="rt">GTA 6 players are discovering, who needs a gun when it&#x27;s easier to rob a store with a crate of beer?</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 24/11/2026</span>
+        </a>
+        <a class="riga" href="https://www.eurogamer.net/remedy-max-payne-1-2-remake-rockstar-relationship" target="_blank" rel="noopener">
+          <span class="rt">Remedy CEO praises Rockstar&#x27;s support for the Max Payne 1 &amp; 2 remake and respecting Remedy&#x27;s creative vision</span>
+          <span class="rm">Eurogamer.net Latest Articles Feed &middot; 24/11/2026</span>
+        </a>
+    </details>
+  </main>
+  <footer>
+    Ogni notizia rimanda all'articolo originale. Sito non ufficiale, non affiliato a Rockstar Games.
+  </footer>
 </body>
 </html>
