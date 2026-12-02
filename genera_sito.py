@@ -242,34 +242,41 @@ MODELLO = """<!DOCTYPE html>
     }
     header {
       text-align: center;
-      padding: 56px 20px 40px;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 79, 154, 0.35), transparent 65%),
-        linear-gradient(180deg, #2a0f4a 0%, var(--sfondo) 100%);
+      padding: 56px 20px 36px;
     }
     header h1 {
       margin: 0 0 8px;
       font-size: clamp(2rem, 7vw, 3.4rem);
       font-weight: 900;
       letter-spacing: 1px;
-      background: linear-gradient(90deg, var(--arancio), var(--rosa), var(--viola));
+      background: linear-gradient(90deg, #ffd45e, var(--arancio), var(--rosa));
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      filter: drop-shadow(0 2px 14px rgba(255, 79, 154, 0.45));
     }
-    header p { margin: 0; color: var(--testo-soft); }
+    header p { margin: 0; color: #e6dcff; }
     .stato {
       display: inline-block;
       margin-top: 18px;
       padding: 6px 16px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(13, 10, 26, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       font-size: 14px;
-      color: var(--testo-soft);
+      color: #d9d2f2;
     }
     .stato strong { color: var(--testo); }
-    main { max-width: 820px; margin: 0 auto; padding: 8px 16px 48px; }
+    main {
+      width: min(820px, calc(100% - 24px));
+      margin: 0 auto 40px;
+      padding: 8px 18px 28px;
+      background: rgba(13, 10, 26, 0.78);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+    }
     .sezione {
       margin: 32px 0 14px;
       font-size: 1.1rem;
@@ -277,6 +284,66 @@ MODELLO = """<!DOCTYPE html>
       letter-spacing: 2px;
       color: var(--testo-soft);
     }
+
+    /* Sfondo in stile Vice City */
+    .sfondo {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: linear-gradient(180deg, #12062e 0%, #3b0f6b 34%, #a3217c 62%, #ff5c7a 82%, #ff9a3c 100%);
+    }
+    .stelle {
+      position: absolute;
+      inset: 0 0 45% 0;
+      background:
+        radial-gradient(1.5px 1.5px at 8% 12%, #fff, transparent),
+        radial-gradient(1px 1px at 17% 30%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 27% 8%, #fff, transparent),
+        radial-gradient(1px 1px at 38% 22%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 49% 6%, #fff, transparent),
+        radial-gradient(1px 1px at 58% 27%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 69% 14%, #fff, transparent),
+        radial-gradient(1px 1px at 78% 33%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 88% 9%, #fff, transparent),
+        radial-gradient(1px 1px at 95% 24%, #fff, transparent),
+        radial-gradient(1px 1px at 12% 40%, #fff, transparent),
+        radial-gradient(1px 1px at 63% 4%, #fff, transparent);
+      opacity: 0.8;
+    }
+    .sole {
+      position: absolute;
+      left: 50%;
+      bottom: 9vh;
+      width: min(52vw, 460px);
+      aspect-ratio: 1;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffe27a 0%, #ff9a3c 45%, #ff4f9a 100%);
+      box-shadow: 0 0 90px 20px rgba(255, 79, 154, 0.45);
+      -webkit-mask:
+        linear-gradient(#000, #000) top / 100% 50% no-repeat,
+        repeating-linear-gradient(to bottom, #000 0 14px, transparent 14px 24px) bottom / 100% 50% no-repeat;
+      mask:
+        linear-gradient(#000, #000) top / 100% 50% no-repeat,
+        repeating-linear-gradient(to bottom, #000 0 14px, transparent 14px 24px) bottom / 100% 50% no-repeat;
+    }
+    .orizzonte {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 15vh;
+      background: linear-gradient(180deg, rgba(8, 4, 15, 0) 0%, #08040f 70%);
+    }
+    .palma {
+      position: absolute;
+      bottom: -10px;
+      height: min(62vh, 560px);
+      aspect-ratio: 260 / 400;
+    }
+    .palma.sx { left: -3vw; }
+    .palma.dx { right: -5vw; height: min(48vh, 440px); transform: scaleX(-1); }
 
     /* Schede con immagine */
     .card {
@@ -364,11 +431,29 @@ MODELLO = """<!DOCTYPE html>
     footer {
       text-align: center;
       padding: 0 20px 40px;
-      color: var(--testo-soft);
+      color: #d9d2f2;
       font-size: 13px;
     }
+    footer span {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 12px;
+      background: rgba(13, 10, 26, 0.7);
+    }
 
+    @media (min-width: 900px) {
+      .sole {
+        left: auto;
+        right: 6vw;
+        top: 56px;
+        bottom: auto;
+        width: min(17vw, 230px);
+        transform: none;
+      }
+    }
     @media (max-width: 600px) {
+      .sole { width: 72vw; bottom: 12vh; }
+      .palma { opacity: 0.7; }
       .card { flex-direction: column; }
       .thumb { width: 100%; height: 190px; }
       .data { margin-left: 0; width: 100%; }
@@ -376,6 +461,27 @@ MODELLO = """<!DOCTYPE html>
   </style>
 </head>
 <body>
+  <div class="sfondo" aria-hidden="true">
+    <div class="stelle"></div>
+    <div class="sole"></div>
+    <div class="orizzonte"></div>
+    <svg class="palma sx" viewBox="0 0 260 400">
+      <defs>
+        <g id="palma" fill="#08040f">
+          <path d="M100 400 C104 300 118 220 130 150" fill="none" stroke="#08040f" stroke-width="9"/>
+          <path d="M130 150 C105 105 60 100 17 135 C60 125 100 130 130 150Z"/>
+          <path d="M130 150 C110 120 85 80 50 62 C80 90 105 115 130 150Z"/>
+          <path d="M130 150 C135 110 145 75 165 48 C155 85 145 115 130 150Z"/>
+          <path d="M130 150 C155 110 200 100 243 130 C200 125 160 132 130 150Z"/>
+          <path d="M130 150 C150 125 190 95 222 85 C195 110 160 130 130 150Z"/>
+          <path d="M130 150 C95 150 50 170 25 215 C60 180 95 165 130 150Z"/>
+          <path d="M130 150 C165 150 210 170 235 215 C200 180 165 165 130 150Z"/>
+        </g>
+      </defs>
+      <use href="#palma"/>
+    </svg>
+    <svg class="palma dx" viewBox="0 0 260 400"><use href="#palma"/></svg>
+  </div>
   <header>
     <h1>GTA 6 NEWS</h1>
     <p>Tutte le ultime notizie, raccolte in automatico</p>
@@ -387,7 +493,7 @@ MODELLO = """<!DOCTYPE html>
     {{ARCHIVIO}}
   </main>
   <footer>
-    Ogni notizia rimanda all'articolo originale. Sito non ufficiale, non affiliato a Rockstar Games.
+    <span>Ogni notizia rimanda all'articolo originale. Sito non ufficiale, non affiliato a Rockstar Games.</span>
   </footer>
 </body>
 </html>
