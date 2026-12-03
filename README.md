@@ -2,7 +2,7 @@
 
 Sito che raccoglie automaticamente le notizie su GTA 6 da diversi siti di videogiochi, le aggiorna ogni ora e le conserva in un archivio consultabile.
 
-**Sito:** https://IL-TUO-NOME-UTENTE.github.io/gta6-news/
+**Sito:** https://stico-9.github.io/gta6-news/
 
 ## Cosa offre
 - Le ultime notizie con immagine di anteprima, titolo, fonte e data
