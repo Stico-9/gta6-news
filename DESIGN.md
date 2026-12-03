@@ -253,6 +253,7 @@ Compatte, condensate, maiuscole: dicono a colpo d'occhio che tipo di contenuto �
 - **Notizia d'apertura:** foto a tutta cornice ad altezza fissa, angoli 12px, velatura scura dal basso, testo in basso con padding 30px (20px su mobile). Al passaggio il titolo prende una sottolineatura rosa di 2px.
 - **Laterale:** miniatura 108px a sinistra, titolo 17px, meta 13px, divisore linea tra le voci.
 - **Legenda:** superficie al 92%, bordo linea, angoli 12px, padding 24px.
+- **Condividi:** dopo la legenda, stessi materiali della scheda rapida (velatura prugna-cremisi a 110 gradi, bagliore arancio, bordo arancio al 28%, angoli 12px). Testo a sinistra e pulsanti a pillola a destra (42px, fondo grafite al 78%, icona SVG 20px: WhatsApp verde, Telegram azzurro, le altre in testo); "Copia link" è l'unico pieno arancio. Sotto i 600px i pulsanti vanno su due colonne. Il pulsante "Altro…" compare solo dove il telefono offre la condivisione di sistema.
 
 ### Inputs / Fields
 - **Ricerca:** fondo superficie 2, bordo linea, angoli 8px, icona lente SVG a sinistra; segnaposto #8f93a3.

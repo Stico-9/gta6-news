@@ -13,7 +13,7 @@ import unicodedata
 import urllib.error
 import urllib.request
 from datetime import datetime
-from urllib.parse import urlencode, urlparse
+from urllib.parse import quote, urlencode, urlparse
 
 import feedparser
 
@@ -554,6 +554,47 @@ legenda = (
     "Non sono una verifica dell'affidabilità: ogni notizia rimanda all'articolo originale, da cui conviene sempre partire.</p>"
     "</section>"
 )
+# Condivisione: link ai social, copia link e condivisione del telefono
+TESTO_CONDIVISIONE = "GTA 6 News: tutte le ultime notizie su GTA 6 in un posto solo, aggiornate ogni ora"
+_u, _t = quote(SITO_URL, safe=""), quote(TESTO_CONDIVISIONE, safe="")
+ICONE = {
+    "whatsapp": '<path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
+                '<path d="M8.9 8.3c.2-.4.5-.5.8-.5h.5l1 2.2-.7.9c.5 1.1 1.3 1.9 2.4 2.4l.9-.7 2.2 1v.5c0 .3-.1.6-.5.8-.8.5-2.1.4-3.5-.4-1.5-.9-2.6-2.1-3.2-3.5-.3-.9-.3-1.7.1-2.2z" fill="currentColor"/>',
+    "telegram": '<path d="M21 3.8 2.8 10.9l6.1 2.1L11 19.4l3.2-4 5 3.7zM8.9 13 21 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    "x": '<path d="M4 4h4.6L20 20h-4.6z" fill="currentColor"/><path d="M19.4 4l-6.2 7M4.6 20l6.2-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    "facebook": '<path d="M13.6 21v-7.4h2.6l.4-3.1h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.3H8v3.1h2.6V21z" fill="currentColor"/>',
+    "link": '<path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    "nativa": '<path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+}
+
+def icona(nome):
+    return f'<svg viewBox="0 0 24 24" aria-hidden="true">{ICONE[nome]}</svg>'
+
+social = [
+    ("whatsapp", "WhatsApp", f"https://wa.me/?text={_t}%20{_u}"),
+    ("telegram", "Telegram", f"https://t.me/share/url?url={_u}&text={_t}"),
+    ("x", "X", f"https://x.com/intent/post?url={_u}&text={_t}"),
+    ("facebook", "Facebook", f"https://www.facebook.com/sharer/sharer.php?u={_u}"),
+]
+pulsanti = "".join(
+    f'<a class="pulsante p-{k}" href="{html.escape(u)}" target="_blank" rel="noopener" '
+    f'aria-label="Condividi su {n}">{icona(k)}<span>{n}</span></a>'
+    for k, n, u in social
+)
+condividi = (
+    '<section class="condividi" id="condividi" aria-labelledby="titolo-condividi">'
+    '<div class="condividi-testo">'
+    '<h2 id="titolo-condividi">Condividi GTA 6 News</h2>'
+    "<p>Hai un amico che aspetta ogni novità su GTA 6? Mandagli il sito: trova tutte le notizie in un posto solo.</p>"
+    "</div>"
+    f'<div class="pulsanti">{pulsanti}'
+    f'<button type="button" class="pulsante p-copia" data-url="{SITO_URL}">{icona("link")}<span>Copia link</span></button>'
+    f'<button type="button" class="pulsante p-nativa" hidden data-testo="{html.escape(TESTO_CONDIVISIONE)}" data-url="{SITO_URL}">{icona("nativa")}<span>Altro…</span></button>'
+    "</div>"
+    '<p class="copiato" role="status" aria-live="polite"></p>'
+    "</section>"
+)
+
 info = ('<a class="info" href="#etichette" title="Come leggere le etichette" '
         'aria-label="Come leggere le etichette"><svg viewBox="0 0 16 16" aria-hidden="true">'
         '<circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4.2"/><circle class="punto" cx="8" cy="4.9" r=".55"/></svg></a>')
@@ -680,13 +721,14 @@ MODELLO = """<!DOCTYPE html>
   <meta property="og:title" content="GTA 6 News: tutte le ultime notizie">
   <meta property="og:description" content="{{DESCRIZIONE}}">
   <meta property="og:url" content="{{SITO_URL}}">
-  <meta property="og:image" content="{{SITO_URL}}social.jpg">
+  <meta property="og:image" content="{{SITO_URL}}social.jpg?v=2">
+  <meta property="og:image:alt" content="GTA 6 News: tutte le ultime notizie su GTA 6, in un posto solo">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GTA 6 News: tutte le ultime notizie">
   <meta name="twitter:description" content="{{DESCRIZIONE}}">
-  <meta name="twitter:image" content="{{SITO_URL}}social.jpg">
+  <meta name="twitter:image" content="{{SITO_URL}}social.jpg?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -930,6 +972,31 @@ MODELLO = """<!DOCTYPE html>
     .legenda li { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; color: #d3d5de; }
     .legenda li > :first-child { flex: 0 0 auto; min-width: 76px; text-align: center; }
     .legenda .nota { margin: 16px 0 0; font-size: 14px; color: var(--testo-2); max-width: 75ch; }
+    .condividi {
+      margin-top: 56px; padding: 24px 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: center;
+      background:
+        radial-gradient(90% 140% at 100% 100%, rgba(255, 154, 85, 0.28) 0%, transparent 60%),
+        linear-gradient(110deg, rgba(90, 23, 69, 0.75) 0%, rgba(194, 63, 94, 0.35) 60%, rgba(26, 28, 35, 0.92) 100%),
+        var(--superficie);
+      border: 1px solid rgba(255, 154, 85, 0.28); border-radius: 12px;
+    }
+    .condividi h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+    .condividi-testo p { margin: 0; font-size: 15px; color: #e3dce6; max-width: 52ch; }
+    .pulsanti { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+    .pulsante {
+      display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px;
+      background: rgba(14, 15, 19, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--testo);
+      font: 600 15px/1 Barlow, sans-serif; text-decoration: none; cursor: pointer; transition: border-color .15s, background .15s, transform .15s;
+    }
+    .pulsante svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .pulsante:hover { border-color: var(--arancio, #ff9a55); background: rgba(14, 15, 19, 0.95); transform: translateY(-1px); }
+    .pulsante:focus-visible { outline: 2px solid #ff9a55; outline-offset: 2px; }
+    .p-whatsapp svg { color: #4fd47a; }
+    .p-telegram svg { color: #5fb8ef; }
+    .p-copia { background: #ff9a55; border-color: #ff9a55; color: #1d0e04; }
+    .p-copia:hover { background: #ffad75; border-color: #ffad75; }
+    .copiato { grid-column: 1 / -1; margin: 0; min-height: 0; font-size: 14px; font-weight: 600; color: #ffc59b; text-align: right; }
+    .copiato:empty { display: none; }
     footer { margin: 48px 0 0; padding: 24px 0 40px; border-top: 1px solid var(--linea); font-size: 14px; color: var(--testo-2); background: rgba(14, 15, 19, 0.85); }
     footer .contenitore { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
     footer .logo { font-size: 16px; color: var(--testo); }
@@ -961,7 +1028,17 @@ MODELLO = """<!DOCTYPE html>
       .nota-scheda { margin-top: 10px; padding-top: 8px; font-size: 12px; }
       :root { --alto-apertura: 380px; }
     }
+    @media (max-width: 900px) {
+      .condividi { grid-template-columns: 1fr; }
+      .pulsanti { justify-content: flex-start; }
+      .copiato { text-align: left; }
+    }
     @media (max-width: 600px) {
+      .condividi { padding: 20px; }
+      .pulsanti { display: grid; grid-template-columns: 1fr 1fr; }
+      .pulsante { justify-content: center; }
+      .p-copia { grid-column: 1 / -1; }
+      .pulsanti:has(.p-nativa:not([hidden])) .p-copia { grid-column: auto; }
       .contenitore { width: calc(100% - 28px); }
       .barra .contenitore { gap: 14px; height: 58px; }
       .logo { font-size: 19px; }
@@ -1032,6 +1109,7 @@ MODELLO = """<!DOCTYPE html>
       </section>
       {{ARCHIVIO}}
       {{LEGENDA}}
+      {{CONDIVIDI}}
     </main>
   </div>
   <footer>
@@ -1040,6 +1118,39 @@ MODELLO = """<!DOCTYPE html>
       <span>Ogni notizia rimanda all'articolo originale.{{NOTA}} Sito non ufficiale, non affiliato a Rockstar Games. Aggiornato il {{AGGIORNATO}}.</span>
     </div>
   </footer>
+  <script>
+    (function () {
+      var copia = document.querySelector('.p-copia');
+      var nativa = document.querySelector('.p-nativa');
+      var avviso = document.querySelector('.copiato');
+      var timer;
+      function mostra(t) {
+        avviso.textContent = t;
+        clearTimeout(timer);
+        timer = setTimeout(function () { avviso.textContent = ''; }, 3000);
+      }
+      if (copia) copia.addEventListener('click', function () {
+        var url = copia.getAttribute('data-url');
+        function riserva() {
+          var c = document.createElement('textarea');
+          c.value = url; c.setAttribute('readonly', ''); c.style.position = 'fixed'; c.style.opacity = '0';
+          document.body.appendChild(c); c.select();
+          var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(c);
+          mostra(ok ? 'Link copiato: incollalo dove vuoi.' : 'Copia questo link: ' + url);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { mostra('Link copiato: incollalo dove vuoi.'); }, riserva);
+        } else riserva();
+      });
+      if (nativa && navigator.share) {
+        nativa.hidden = false;
+        nativa.addEventListener('click', function () {
+          navigator.share({ title: 'GTA 6 News', text: nativa.getAttribute('data-testo'), url: nativa.getAttribute('data-url') }).catch(function () {});
+        });
+      }
+    })();
+  </script>
   <script>
     (function () {
       var cerca = document.getElementById('cerca');
@@ -1131,6 +1242,7 @@ pagina = (
     .replace("{{AGGIORNATO}}", aggiornato)
     .replace("{{SKYLINE}}", skyline())
     .replace("{{LEGENDA}}", legenda)
+    .replace("{{CONDIVIDI}}", condividi)
     .replace("{{INFO}}", info)
     .replace("{{SCHEDA_RAPIDA}}", scheda_rapida)
     .replace("{{RICERCA}}", ricerca)

@@ -13,7 +13,8 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 - Un **archivio** delle notizie più vecchie, raggruppate per mese
 - **Ricerca e filtri** per fonte, etichetta e argomento
 - Una **scheda rapida** nella colonna di sinistra, con il poster del gioco e i dati ufficiali (uscita, piattaforme, versione PC)
-- Anteprima con immagine quando il link viene condiviso su WhatsApp, Telegram e social
+- Pulsanti per **condividere** il sito su WhatsApp, Telegram, X e Facebook, copiare il link o usare la condivisione del telefono
+- Anteprima con immagine (`social.jpg`) quando il link viene condiviso su WhatsApp, Telegram e social
 - Fonti italiane e internazionali, con i titoli inglesi tradotti automaticamente in italiano
 - Grafica scura in stile portale di notizie, con il tramonto di GTA 6 come accento e uno sfondo leggero con città e palme; adatta anche al telefono
 
@@ -122,5 +123,6 @@ In `genera_sito.py`, aggiungere l'indirizzo del feed RSS alla lista `FEED` (di s
 ## Note
 
 - `index.html` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse. `stato.json`, `social.jpg` e `poster.jpg` no.
-- Se cambia l'indirizzo del sito, aggiornare `SITO_URL` in `genera_sito.py`, altrimenti l'anteprima dei link condivisi non trova l'immagine.
+- Se cambia l'indirizzo del sito, aggiornare `SITO_URL` in `genera_sito.py`, altrimenti l'anteprima dei link condivisi non trova l'immagine e i pulsanti di condivisione mandano al vecchio indirizzo.
+- Se si sostituisce `social.jpg`, aumentare il numero dopo `social.jpg?v=` nello script: WhatsApp e gli altri social tengono in memoria la vecchia anteprima e così la ricaricano.
 - Gli aggiornamenti pianificati di GitHub possono arrivare con qualche minuto di ritardo.
