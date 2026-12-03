@@ -22,7 +22,7 @@ Tutto in un posto: 15 fonti italiane e internazionali (Multiplayer.it, Everyeye.
 
 - Lingua del sito: italiano.
 - Visite brevi e ripetute: il visitatore scorre le ultime notizie, guarda la data ("Oggi", "Ieri") e apre l'articolo sul sito della fonte.
-- Il link viene condiviso su WhatsApp, Telegram e social (anteprima con `social.jpg`).
+- Il link viene condiviso su WhatsApp, Telegram e social (anteprima con `social.jpg`, disegnata nello stile del sito senza grafica ufficiale); in fondo alla pagina c'è un riquadro "Condividi GTA 6 News" con i pulsanti.
 
 ## Capabilities and Constraints
 
