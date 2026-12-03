@@ -223,14 +223,13 @@ MODELLO = """<!DOCTYPE html>
   <title>Notizie su GTA 6</title>
   <style>
     :root {
-      --sfondo: #0d0a1a;
-      --scheda: #1a1530;
-      --scheda-hover: #231c42;
-      --testo: #f4f1ff;
-      --testo-soft: #a49fc0;
-      --rosa: #ff4f9a;
-      --viola: #7b2ff7;
-      --arancio: #ff9a3c;
+      --sfondo: #07050d;
+      --scheda: #141120;
+      --scheda-hover: #1c1830;
+      --testo: #f1eef8;
+      --testo-soft: #a9a3c2;
+      --rosa: #ee4a8c;
+      --arancio: #f2913f;
     }
     * { box-sizing: border-box; }
     body {
@@ -240,179 +239,167 @@ MODELLO = """<!DOCTYPE html>
       color: var(--testo);
       line-height: 1.45;
     }
-    header {
-      text-align: center;
-      padding: 56px 20px 36px;
-    }
-    header h1 {
-      margin: 0 0 8px;
-      font-size: clamp(2rem, 7vw, 3.4rem);
-      font-weight: 900;
-      letter-spacing: 1px;
-      background: linear-gradient(90deg, #ffd45e, var(--arancio), var(--rosa));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 2px 14px rgba(255, 79, 154, 0.45));
-    }
-    header p { margin: 0; color: #e6dcff; }
-    .stato {
-      display: inline-block;
-      margin-top: 18px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      background: rgba(13, 10, 26, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      font-size: 14px;
-      color: #d9d2f2;
-    }
-    .stato strong { color: var(--testo); }
-    main {
-      width: min(820px, calc(100% - 24px));
-      margin: 0 auto 40px;
-      padding: 8px 18px 28px;
-      background: rgba(13, 10, 26, 0.78);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-    }
-    .sezione {
-      margin: 32px 0 14px;
-      font-size: 1.1rem;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: var(--testo-soft);
-    }
 
-    /* Sfondo in stile Vice City */
+    /* Sfondo: città di notte al tramonto */
     .sfondo {
       position: fixed;
       inset: 0;
       z-index: -1;
       overflow: hidden;
-      background: linear-gradient(180deg, #12062e 0%, #3b0f6b 34%, #a3217c 62%, #ff5c7a 82%, #ff9a3c 100%);
+      background: linear-gradient(180deg, #05040a 0%, #0b0716 38%, #1b0c2a 68%, #3a1230 100%);
     }
-    .stelle {
-      position: absolute;
-      inset: 0 0 45% 0;
-      background:
-        radial-gradient(1.5px 1.5px at 8% 12%, #fff, transparent),
-        radial-gradient(1px 1px at 17% 30%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 27% 8%, #fff, transparent),
-        radial-gradient(1px 1px at 38% 22%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 49% 6%, #fff, transparent),
-        radial-gradient(1px 1px at 58% 27%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 69% 14%, #fff, transparent),
-        radial-gradient(1px 1px at 78% 33%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 88% 9%, #fff, transparent),
-        radial-gradient(1px 1px at 95% 24%, #fff, transparent),
-        radial-gradient(1px 1px at 12% 40%, #fff, transparent),
-        radial-gradient(1px 1px at 63% 4%, #fff, transparent);
-      opacity: 0.8;
-    }
-    .sole {
-      position: absolute;
-      left: 50%;
-      bottom: 9vh;
-      width: min(52vw, 460px);
-      aspect-ratio: 1;
-      transform: translateX(-50%);
-      border-radius: 50%;
-      background: linear-gradient(180deg, #ffe27a 0%, #ff9a3c 45%, #ff4f9a 100%);
-      box-shadow: 0 0 90px 20px rgba(255, 79, 154, 0.45);
-      -webkit-mask:
-        linear-gradient(#000, #000) top / 100% 50% no-repeat,
-        repeating-linear-gradient(to bottom, #000 0 14px, transparent 14px 24px) bottom / 100% 50% no-repeat;
-      mask:
-        linear-gradient(#000, #000) top / 100% 50% no-repeat,
-        repeating-linear-gradient(to bottom, #000 0 14px, transparent 14px 24px) bottom / 100% 50% no-repeat;
-    }
-    .orizzonte {
+    .bagliore {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 15vh;
-      background: linear-gradient(180deg, rgba(8, 4, 15, 0) 0%, #08040f 70%);
+      height: 70vh;
+      background: radial-gradient(ellipse 75% 100% at 50% 100%,
+        rgba(255, 118, 78, 0.8) 0%, rgba(210, 50, 115, 0.42) 40%, transparent 78%);
     }
+    .sfondo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 30%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+    }
+    .grana {
+      position: absolute;
+      inset: 0;
+      opacity: 0.07;
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27200%27%20height%3D%27200%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E");
+    }
+    .skyline {
+      position: absolute;
+      left: 0;
+      width: 100%;
+    }
+    .skyline.lontano { bottom: 0; height: 36vh; opacity: 0.95; }
+    .skyline.vicino { bottom: 0; height: 20vh; }
     .palma {
       position: absolute;
-      bottom: -10px;
-      height: min(62vh, 560px);
+      bottom: -6px;
+      height: min(44vh, 400px);
       aspect-ratio: 260 / 400;
+      opacity: 0.95;
     }
-    .palma.sx { left: -3vw; }
-    .palma.dx { right: -5vw; height: min(48vh, 440px); transform: scaleX(-1); }
+    .palma.sx { left: -2vw; }
+    .palma.dx { right: -3vw; height: min(34vh, 310px); transform: scaleX(-1); }
+
+    header { text-align: center; padding: 52px 20px 34px; }
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 6vw, 3rem);
+      font-weight: 800;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 2px 24px rgba(238, 74, 140, 0.35);
+    }
+    .filetto {
+      width: 72px;
+      height: 3px;
+      margin: 14px auto 14px;
+      background: linear-gradient(90deg, var(--arancio), var(--rosa));
+    }
+    header p {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #cfc8e6;
+    }
+    .stato {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 6px 14px;
+      border-radius: 4px;
+      background: rgba(7, 5, 13, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+      color: #cfc8e6;
+    }
+    .stato strong { color: #fff; }
+
+    main {
+      width: min(820px, calc(100% - 24px));
+      margin: 0 auto 40px;
+      padding: 8px 18px 28px;
+      background: rgba(7, 5, 13, 0.78);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+    }
+    .sezione {
+      margin: 30px 0 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--testo-soft);
+    }
 
     /* Schede con immagine */
     .card {
       display: flex;
       background: var(--scheda);
       border: 1px solid rgba(255, 255, 255, 0.07);
-      border-left: 4px solid var(--rosa);
-      border-radius: 14px;
-      margin-bottom: 14px;
+      border-left: 3px solid var(--rosa);
+      border-radius: 6px;
+      margin-bottom: 12px;
       overflow: hidden;
       text-decoration: none;
       color: inherit;
-      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .card:hover {
-      transform: translateY(-3px);
-      background: var(--scheda-hover);
-      border-left-color: var(--arancio);
-    }
+    .card:hover { background: var(--scheda-hover); border-left-color: var(--arancio); }
     .thumb {
       width: 220px;
       flex-shrink: 0;
       object-fit: cover;
-      background: #120d24;
+      background: #0e0b1a;
     }
-    .corpo { padding: 18px 20px; display: flex; flex-direction: column; min-width: 0; }
+    .corpo { padding: 16px 20px; display: flex; flex-direction: column; min-width: 0; }
     .meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      font-size: 13px;
+      font-size: 12px;
       margin-bottom: 8px;
     }
     .fonte {
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: rgba(123, 47, 247, 0.25);
-      color: #cdb6ff;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #d8d2ec;
       font-weight: 600;
+      letter-spacing: 0.3px;
     }
     .nuovo {
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: linear-gradient(90deg, var(--rosa), var(--arancio));
-      color: #1a0b1f;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: var(--rosa);
+      color: #fff;
       font-weight: 800;
-      font-size: 11px;
-      letter-spacing: 0.5px;
+      font-size: 10px;
+      letter-spacing: 1px;
     }
     .data { color: var(--testo-soft); margin-left: auto; }
-    .card h3 { margin: 0 0 10px; font-size: 1.15rem; line-height: 1.35; }
-    .leggi { font-size: 14px; color: var(--rosa); font-weight: 600; margin-top: auto; }
+    .card h3 { margin: 0 0 10px; font-size: 1.1rem; line-height: 1.35; font-weight: 700; }
+    .leggi { font-size: 13px; color: var(--arancio); font-weight: 600; margin-top: auto; }
     .vuoto { text-align: center; color: var(--testo-soft); padding: 40px 0; }
 
     /* Archivio */
     details {
       background: var(--scheda);
       border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 12px;
-      margin-bottom: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
       overflow: hidden;
     }
-    summary {
-      cursor: pointer;
-      padding: 14px 18px;
-      font-weight: 700;
-      list-style: none;
-    }
+    summary { cursor: pointer; padding: 13px 18px; font-weight: 700; list-style: none; }
     summary::-webkit-details-marker { display: none; }
     summary::before { content: "\\25B8  "; color: var(--rosa); }
     details[open] summary::before { content: "\\25BE  "; }
@@ -428,32 +415,19 @@ MODELLO = """<!DOCTYPE html>
     .rt { display: block; font-size: 15px; }
     .rm { display: block; font-size: 12px; color: var(--testo-soft); margin-top: 2px; }
 
-    footer {
-      text-align: center;
-      padding: 0 20px 40px;
-      color: #d9d2f2;
-      font-size: 13px;
-    }
+    footer { text-align: center; padding: 0 20px 40px; color: #cfc8e6; font-size: 12px; }
     footer span {
       display: inline-block;
       padding: 8px 16px;
-      border-radius: 12px;
-      background: rgba(13, 10, 26, 0.7);
+      border-radius: 4px;
+      background: rgba(7, 5, 13, 0.75);
     }
 
-    @media (min-width: 900px) {
-      .sole {
-        left: auto;
-        right: 6vw;
-        top: 56px;
-        bottom: auto;
-        width: min(17vw, 230px);
-        transform: none;
-      }
-    }
     @media (max-width: 600px) {
-      .sole { width: 72vw; bottom: 12vh; }
-      .palma { opacity: 0.7; }
+      .skyline.lontano { height: 26vh; }
+      .skyline.vicino { height: 15vh; }
+      .palma { opacity: 0.75; }
+      header h1 { letter-spacing: 4px; }
       .card { flex-direction: column; }
       .thumb { width: 100%; height: 190px; }
       .data { margin-left: 0; width: 100%; }
@@ -462,13 +436,14 @@ MODELLO = """<!DOCTYPE html>
 </head>
 <body>
   <div class="sfondo" aria-hidden="true">
-    <div class="stelle"></div>
-    <div class="sole"></div>
-    <div class="orizzonte"></div>
+    <div class="bagliore"></div>
+    <svg class="skyline lontano" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300V231H42V300ZM20 231V202H22V231ZM42 300V114H87V300ZM87 300V195H114V300ZM99 195V166H101V195ZM117 300V178H142V300ZM128 178V148H130V178ZM142 300V176H200V300ZM200 300V233H257V300ZM227 233V218H229V233ZM261 300V179H302V300ZM280 179V149H282V179ZM306 300V226H368V300ZM368 300V243H426V300ZM430 300V151H479V300ZM482 300V212H527V300ZM503 212V193H505V212ZM527 300V212H585V300ZM590 300V214H640V300ZM614 214V186H616V214ZM643 300V154H675V300ZM678 300V98H702V300ZM708 300V207H750V300ZM754 300V242H805V300ZM808 300V98H874V300ZM876 300V177H939V300ZM941 300V201H1008V300ZM1011 300V229H1055V300ZM1056 300V234H1096V300ZM1102 300V240H1155V300ZM1157 300V195H1187V300ZM1171 195V170H1173V195ZM1189 300V202H1254V300ZM1220 202V185H1222V202ZM1255 300V166H1291V300ZM1295 300V217H1328V300ZM1310 217V188H1312V217ZM1330 300V178H1391V300ZM1359 178V150H1361V178ZM1395 300V164H1458V300ZM1464 300V179H1529V300ZM1529 300V169H1581V300ZM1554 169V151H1556V169ZM1584 300V236H1616V300ZM1599 236V224H1601V236Z" fill="#150c25"/><path d="M309 267h3v4h-3ZM207 223h3v4h-3ZM1256 136h3v4h-3ZM144 183h3v4h-3ZM1257 226h3v4h-3ZM304 194h3v4h-3ZM711 284h3v4h-3ZM745 251h3v4h-3ZM251 159h3v4h-3ZM999 249h3v4h-3ZM983 253h3v4h-3ZM638 151h3v4h-3ZM295 156h3v4h-3ZM1535 217h3v4h-3ZM1516 197h3v4h-3ZM980 171h3v4h-3ZM1057 135h3v4h-3ZM420 265h3v4h-3ZM740 167h3v4h-3ZM1413 269h3v4h-3ZM55 265h3v4h-3ZM610 153h3v4h-3ZM1425 196h3v4h-3ZM1061 223h3v4h-3ZM342 221h3v4h-3ZM1580 187h3v4h-3ZM1090 268h3v4h-3ZM1595 258h3v4h-3ZM675 187h3v4h-3ZM1255 179h3v4h-3ZM490 232h3v4h-3ZM1515 188h3v4h-3ZM409 262h3v4h-3ZM1009 221h3v4h-3ZM1497 137h3v4h-3ZM57 201h3v4h-3ZM967 196h3v4h-3ZM396 284h3v4h-3ZM705 244h3v4h-3ZM1480 219h3v4h-3ZM746 150h3v4h-3ZM451 156h3v4h-3ZM464 250h3v4h-3ZM402 216h3v4h-3ZM418 253h3v4h-3ZM1278 286h3v4h-3ZM3 252h3v4h-3ZM1337 218h3v4h-3ZM1317 151h3v4h-3ZM1352 160h3v4h-3ZM795 181h3v4h-3ZM979 175h3v4h-3ZM888 215h3v4h-3ZM177 231h3v4h-3ZM948 232h3v4h-3ZM1522 151h3v4h-3ZM1484 170h3v4h-3ZM348 162h3v4h-3ZM56 168h3v4h-3ZM1209 249h3v4h-3ZM1343 167h3v4h-3ZM1252 282h3v4h-3ZM971 219h3v4h-3ZM319 270h3v4h-3ZM1122 163h3v4h-3ZM43 133h3v4h-3ZM1487 156h3v4h-3ZM1078 165h3v4h-3ZM888 179h3v4h-3ZM432 137h3v4h-3Z" fill="#ffb36b" opacity="0.55"/></svg>
+    <svg class="skyline vicino" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300V249H32V300ZM37 300V245H77V300ZM83 300V224H135V300ZM136 300V242H190V300ZM190 300V252H212V300ZM215 300V266H241V300ZM242 300V197H278V300ZM283 300V236H331V300ZM333 300V244H389V300ZM394 300V274H439V300ZM445 300V268H472V300ZM472 300V265H523V300ZM525 300V244H572V300ZM577 300V245H601V300ZM602 300V226H628V300ZM633 300V227H697V300ZM701 300V271H769V300ZM772 300V223H829V300ZM831 300V241H862V300ZM864 300V243H914V300ZM917 300V237H963V300ZM963 300V230H995V300ZM998 300V216H1020V300ZM1024 300V242H1093V300ZM1097 300V240H1139V300ZM1139 300V233H1172V300ZM1174 300V253H1217V300ZM1219 300V269H1256V300ZM1262 300V226H1295V300ZM1296 300V273H1361V300ZM1366 300V249H1403V300ZM1404 300V207H1473V300ZM1475 300V243H1528V300ZM1529 300V265H1566V300ZM1569 300V226H1617V300Z" fill="#06040b"/></svg>
+    <div class="grana"></div>
     <svg class="palma sx" viewBox="0 0 260 400">
       <defs>
-        <g id="palma" fill="#08040f">
-          <path d="M100 400 C104 300 118 220 130 150" fill="none" stroke="#08040f" stroke-width="9"/>
+        <g id="palma" fill="#06040b">
+          <path d="M100 400 C104 300 118 220 130 150" fill="none" stroke="#06040b" stroke-width="8"/>
           <path d="M130 150 C105 105 60 100 17 135 C60 125 100 130 130 150Z"/>
           <path d="M130 150 C110 120 85 80 50 62 C80 90 105 115 130 150Z"/>
           <path d="M130 150 C135 110 145 75 165 48 C155 85 145 115 130 150Z"/>
@@ -483,7 +458,8 @@ MODELLO = """<!DOCTYPE html>
     <svg class="palma dx" viewBox="0 0 260 400"><use href="#palma"/></svg>
   </div>
   <header>
-    <h1>GTA 6 NEWS</h1>
+    <h1>GTA 6 News</h1>
+    <div class="filetto"></div>
     <p>Tutte le ultime notizie, raccolte in automatico</p>
     <div class="stato"><strong>{{NUMERO}}</strong> notizie raccolte &middot; aggiornato il {{AGGIORNATO}}</div>
   </header>
