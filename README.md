@@ -8,15 +8,14 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 
 ## Cosa offre
 
-- Le ultime notizie con immagine di anteprima, titolo, fonte e data
-- Etichetta **NUOVO** per le notizie delle ultime 24 ore
-- Etichette di verifica automatiche: **RUMOR**, **CONFERMATO**, **UFFICIALE** e l'etichetta neutra **NOTIZIA**
+- Le ultime notizie con immagine di anteprima, titolo, fonte e data ("Oggi", "Ieri" o la data)
+- Due etichette automatiche: **NOTIZIA** e **GUIDA**
 - Un **archivio** delle notizie più vecchie, raggruppate per mese
 - **Ricerca e filtri** per fonte, etichetta e argomento
-- Una **scheda rapida** con i dati ufficiali (uscita, piattaforme, versione PC)
+- Una **scheda rapida** nella colonna di sinistra, con il poster del gioco e i dati ufficiali (uscita, piattaforme, versione PC)
 - Anteprima con immagine quando il link viene condiviso su WhatsApp, Telegram e social
 - Fonti italiane e internazionali, con i titoli inglesi tradotti automaticamente in italiano
-- Grafica scura in stile GTA 6, adatta anche al telefono
+- Grafica scura in stile portale di notizie, con il tramonto di GTA 6 come accento e uno sfondo leggero con città e palme; adatta anche al telefono
 
 ## Come funziona
 
@@ -38,24 +37,22 @@ Ogni notizia rimanda all'articolo originale: titoli, testi e immagini appartengo
 
 Se un sito cambia o blocca il suo feed, compare come "NON RISPONDE" nel riepilogo di GitHub Actions e viene semplicemente saltato.
 
-## Etichette di verifica
+## Etichette
 
-Le etichette sono **assegnate in automatico** guardando la fonte e le parole del titolo. Non sono una verifica giornalistica e possono sbagliare.
+Ogni notizia ha una sola etichetta, **assegnata in automatico** dalle parole del titolo. Può sbagliare e non è una verifica dell'affidabilità: conviene sempre leggere l'articolo originale.
 
 | Etichetta | Quando compare |
 |---|---|
-| **UFFICIALE** | Il link porta a rockstargames.com o take2games.com |
-| **CONFERMATO** | Il titolo cita Rockstar o Take-Two insieme a parole come "conferma", "annuncia", "ufficiale" |
-| **RUMOR** | Il titolo parla di indiscrezioni, leak, voci o notizie non confermate |
-| **NOTIZIA** | Nessuno dei casi precedenti: nel titolo non ci sono segnali di rumor né di conferma ufficiale. Etichetta neutra (grigia): verificare sempre la fonte |
+| **NOTIZIA** | Tutti gli articoli di notizie (contorno grigio) |
+| **GUIDA** | Il titolo parla di guide, soluzioni di missioni, trucchi o consigli: le stesse parole dell'argomento "Guide" qui sotto (arancione) |
 
-Nel dubbio vince "rumor": un titolo ambiguo non viene mai presentato come una conferma. "Notizia" non è una garanzia di affidabilità. Nel codice e nei filtri queste notizie hanno il valore interno `nessuna` (attributo `data-verifica="nessuna"`); nel menu dei filtri compaiono come "Notizia". La legenda completa, con tutte le etichette, è sempre visibile in fondo alla pagina.
+La spiegazione è sempre visibile nella legenda in fondo alla pagina. Nel codice e nei filtri le due etichette hanno i valori `notizia` e `guida` (attributo `data-etichetta`).
 
 ## Ricerca e filtri
 
-Sopra l'elenco delle notizie c'è un campo di ricerca e tre menu: **fonte**, **etichetta** e **argomento**. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. La ricerca ignora maiuscole e accenti.
+La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu: **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono notizie su quell'argomento) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. La ricerca ignora maiuscole e accenti.
 
-Gli **argomenti** sono assegnati in automatico dalle parole del titolo (come le etichette di verifica) e possono sbagliare:
+Gli **argomenti** sono assegnati in automatico dalle parole del titolo e possono sbagliare. "Guide" decide l'etichetta GUIDA, quindi non compare anche nel menu degli argomenti:
 
 | Argomento | Parole che lo attivano (esempi) |
 |---|---|
@@ -67,7 +64,7 @@ Gli **argomenti** sono assegnati in automatico dalle parole del titolo (come le 
 
 ## Scheda rapida
 
-Il riquadro in cima alla pagina legge il file `stato.json`, che va **aggiornato a mano** quando cambia qualcosa di ufficiale (per esempio se viene annunciata la versione PC). Ogni riga è una voce con etichetta e valore:
+Il riquadro nella colonna di sinistra (in cima alla pagina sul telefono) legge il file `stato.json`, che va **aggiornato a mano** quando cambia qualcosa di ufficiale (per esempio se viene annunciata la versione PC). Ogni riga è una voce con etichetta e valore:
 
 ```json
 {
@@ -82,6 +79,8 @@ Il riquadro in cima alla pagina legge il file `stato.json`, che va **aggiornato 
 ```
 
 Si può aggiungere o togliere qualsiasi voce. Se `ultimo_controllo` ha più di 30 giorni, la scheda avvisa che i dati potrebbero non essere aggiornati. Se il file non esiste, la scheda non compare.
+
+Sopra i dati c'è il **poster** del gioco (l'unica grafica ufficiale ammessa sul sito, senza loghi di piattaforma): basta mettere un'immagine chiamata `poster.jpg` nella cartella principale del sito (verticale, circa 3:4) e farne il commit. Se il file manca, al suo posto compare una sfumatura al tramonto.
 
 ## Traduzione dei titoli
 
@@ -112,6 +111,8 @@ index.html                       pagina generata (non modificare a mano)
 notizie.json                     archivio delle notizie (generato)
 stato.json                       dati della scheda rapida (da aggiornare a mano)
 social.jpg                       immagine mostrata quando si condivide il link
+poster.jpg                       poster della scheda rapida (facoltativo, da aggiungere a mano)
+PRODUCT.md, DESIGN.md            descrizione del sito e dello stile grafico
 ```
 
 ## Aggiungere una fonte
@@ -120,6 +121,6 @@ In `genera_sito.py`, aggiungere l'indirizzo del feed RSS alla lista `FEED` (di s
 
 ## Note
 
-- `index.html` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse. `stato.json` e `social.jpg` no.
+- `index.html` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse. `stato.json`, `social.jpg` e `poster.jpg` no.
 - Se cambia l'indirizzo del sito, aggiornare `SITO_URL` in `genera_sito.py`, altrimenti l'anteprima dei link condivisi non trova l'immagine.
 - Gli aggiornamenti pianificati di GitHub possono arrivare con qualche minuto di ritardo.
