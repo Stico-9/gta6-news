@@ -12,6 +12,9 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 - Etichetta **NUOVO** per le notizie delle ultime 24 ore
 - Etichette di verifica automatiche: **RUMOR**, **CONFERMATO**, **UFFICIALE**
 - Un **archivio** delle notizie più vecchie, raggruppate per mese
+- **Ricerca e filtri** per fonte, etichetta e argomento
+- Una **scheda rapida** con i dati ufficiali (uscita, piattaforme, versione PC)
+- Anteprima con immagine quando il link viene condiviso su WhatsApp, Telegram e social
 - Fonti italiane e internazionali, con i titoli inglesi tradotti automaticamente in italiano
 - Grafica scura in stile GTA 6, adatta anche al telefono
 
@@ -45,7 +48,39 @@ Le etichette sono **assegnate in automatico** guardando la fonte e le parole del
 | **CONFERMATO** | Il titolo cita Rockstar o Take-Two insieme a parole come "conferma", "annuncia", "ufficiale" |
 | **RUMOR** | Il titolo parla di indiscrezioni, leak, voci o notizie non confermate |
 
-Nel dubbio vince "rumor": un titolo ambiguo non viene mai presentato come una conferma. La legenda completa è in fondo alla pagina.
+Nel dubbio vince "rumor": un titolo ambiguo non viene mai presentato come una conferma. La legenda completa, con tutte le etichette, è sempre visibile in fondo alla pagina.
+
+## Ricerca e filtri
+
+Sopra l'elenco delle notizie c'è un campo di ricerca e tre menu: **fonte**, **etichetta** e **argomento**. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. La ricerca ignora maiuscole e accenti.
+
+Gli **argomenti** sono assegnati in automatico dalle parole del titolo (come le etichette di verifica) e possono sbagliare:
+
+| Argomento | Parole che lo attivano (esempi) |
+|---|---|
+| Aggiornamenti e bug | patch, update, aggiornamento, hotfix, bug, glitch |
+| GTA Online | online, multiplayer |
+| Versione PC | pc, steam, windows |
+| Guide | guida, walkthrough, tips, come sbloccare |
+| Vendite e Take-Two | sales, vendite, copie, Take-Two, earnings |
+
+## Scheda rapida
+
+Il riquadro in cima alla pagina legge il file `stato.json`, che va **aggiornato a mano** quando cambia qualcosa di ufficiale (per esempio se viene annunciata la versione PC). Ogni riga è una voce con etichetta e valore:
+
+```json
+{
+  "titolo": "Scheda rapida",
+  "ultimo_controllo": "2026-12-03",
+  "voci": [
+    {"etichetta": "Stato", "valore": "Uscito il 19 novembre 2026"},
+    {"etichetta": "Versione PC", "valore": "Non annunciata"}
+  ],
+  "fonte": {"nome": "Rockstar Games", "url": "https://www.rockstargames.com/VI"}
+}
+```
+
+Si può aggiungere o togliere qualsiasi voce. Se `ultimo_controllo` ha più di 30 giorni, la scheda avvisa che i dati potrebbero non essere aggiornati. Se il file non esiste, la scheda non compare.
 
 ## Traduzione dei titoli
 
@@ -74,6 +109,8 @@ Su Windows, se `python` non viene riconosciuto, usare `py` al posto di `python`.
 genera_sito.py                   raccolta, archivio, etichette, traduzione, pagina
 index.html                       pagina generata (non modificare a mano)
 notizie.json                     archivio delle notizie (generato)
+stato.json                       dati della scheda rapida (da aggiornare a mano)
+social.jpg                       immagine mostrata quando si condivide il link
 ```
 
 ## Aggiungere una fonte
@@ -82,5 +119,6 @@ In `genera_sito.py`, aggiungere l'indirizzo del feed RSS alla lista `FEED` (di s
 
 ## Note
 
-- `index.html` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse.
+- `index.html` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse. `stato.json` e `social.jpg` no.
+- Se cambia l'indirizzo del sito, aggiornare `SITO_URL` in `genera_sito.py`, altrimenti l'anteprima dei link condivisi non trova l'immagine.
 - Gli aggiornamenti pianificati di GitHub possono arrivare con qualche minuto di ritardo.

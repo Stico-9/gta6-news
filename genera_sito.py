@@ -9,6 +9,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from datetime import datetime
@@ -72,7 +73,10 @@ EMAIL_MYMEMORY = os.environ.get("MYMEMORY_EMAIL", "").strip()
 # Traduzione migliore con DeepL: la chiave arriva da un "secret" di GitHub (mai scriverla nel codice!)
 CHIAVE_DEEPL = os.environ.get("DEEPL_API_KEY", "").strip()
 MAX_TRADUZIONI_PER_GIRO = 40     # per non consumare tutto il limite giornaliero in una volta
+TRADUZIONE_ATTIVA = True         # True = traduce in italiano i titoli inglesi. False = titoli nella lingua originale
 
+SITO_URL = "https://stico-9.github.io/gta6-news/"   # indirizzo del sito (serve per l'anteprima nei link condivisi)
+FILE_STATO = "stato.json"        # scheda rapida con i dati ufficiali, da aggiornare a mano
 FILE_ARCHIVIO = "notizie.json"   # qui si accumulano tutte le notizie
 MAX_ARCHIVIO = 2000              # numero massimo di notizie conservate
 ULTIME = 30                      # quante notizie mostrare "in grande" in alto
@@ -208,6 +212,39 @@ def attributo_originale(n):
     return ""
 
 
+# --- Argomenti (assegnati in automatico dalle parole del titolo) ---
+ARGOMENTI = {
+    "aggiornamenti": ("Aggiornamenti e bug", r"\b(patch|update|aggiornament|hotfix|bug|glitch|fix|correzion)"),
+    "online": ("GTA Online", r"\b(online|multiplayer|multigiocatore)"),
+    "pc": ("Versione PC", r"\b(pc|steam|windows|epic games)\b"),
+    "guide": ("Guide", r"\b(guid[ae]|walkthrough|how to|tips|trucchi|tutorial|dove trovare|where to find|come (ottenere|sbloccare|trovare|completare|guadagnare))"),
+    "vendite": ("Vendite e Take-Two", r"\b(sales|vendit|venduto|vendut|sold|copie|copies|record|take-two|take two|zelnick|bookings|earnings|fatturat|ricav|revenue|billion|miliard|million|milion)"),
+}
+
+
+def senza_accenti(testo):
+    """Minuscolo e senza accenti, per confronti e ricerche."""
+    scomposto = unicodedata.normalize("NFD", testo.lower())
+    return "".join(c for c in scomposto if not unicodedata.combining(c))
+
+
+def argomenti(titolo):
+    """Elenco degli argomenti di cui parla un titolo (può essere vuoto)."""
+    testo = senza_accenti(titolo)
+    return [chiave for chiave, (_, regola) in ARGOMENTI.items() if re.search(regola, testo)]
+
+
+def dati_notizia(n):
+    """Attributi HTML usati dalla ricerca e dai filtri della pagina."""
+    testo = senza_accenti(" ".join([n.get("titolo", ""), n.get("titolo_originale", ""), n.get("fonte", "")]))
+    return (
+        ' data-testo="' + html.escape(testo, quote=True) + '"'
+        ' data-fonte="' + html.escape(n.get("fonte", ""), quote=True) + '"'
+        ' data-verifica="' + (n.get("verifica") or "nessuna") + '"'
+        ' data-argomenti="' + " ".join(n.get("argomenti", [])) + '"'
+    )
+
+
 def data_da_timestamp(ts):
     return datetime.fromtimestamp(ts, FUSO)
 
@@ -298,6 +335,7 @@ for indirizzo in FEED:
                     "timestamp": timestamp,
                     "immagine": trova_immagine(articolo),
                     "verifica": classifica(titolo, link),
+                    "argomenti": argomenti(titolo),
                 })
     except Exception as errore:
         print("  Problema con questo feed:", errore)
@@ -315,6 +353,16 @@ archivio = carica_archivio()
 for vecchia in archivio:
     if "verifica" not in vecchia:
         vecchia["verifica"] = classifica(vecchia.get("titolo", ""), vecchia.get("link", ""))
+    if "argomenti" not in vecchia:
+        vecchia["argomenti"] = argomenti(vecchia.get("titolo_originale") or vecchia.get("titolo", ""))
+
+# Con la traduzione spenta, i titoli già tradotti in passato tornano all'originale
+if not TRADUZIONE_ATTIVA:
+    for vecchia in archivio:
+        if vecchia.get("tradotto") and vecchia.get("titolo_originale"):
+            vecchia["titolo"] = vecchia["titolo_originale"]
+            del vecchia["tradotto"]
+            del vecchia["titolo_originale"]
 per_link = {n["link"]: n for n in archivio if n.get("link")}
 
 nuove = 0
@@ -333,7 +381,7 @@ tutte = tutte[:MAX_ARCHIVIO]
 
 # --- Traduzione dei titoli inglesi (una sola volta per notizia, poi resta salvata) ---
 tradotte = 0
-for n in tutte:
+for n in (tutte if TRADUZIONE_ATTIVA else []):
     if e_italiano(n["link"]) or n.get("tradotto"):
         continue
     if tradotte >= MAX_TRADUZIONI_PER_GIRO:
@@ -347,7 +395,8 @@ for n in tutte:
     n["tradotto"] = True
     tradotte += 1
     time.sleep(0.3)
-print("Titoli tradotti in questo giro:", tradotte)
+if TRADUZIONE_ATTIVA:
+    print("Titoli tradotti in questo giro:", tradotte)
 
 with open(FILE_ARCHIVIO, "w", encoding="utf-8") as f:
     json.dump(tutte, f, ensure_ascii=False, indent=1)
@@ -377,7 +426,7 @@ for n in recenti:
         )
 
     schede += f"""
-    <a class="card" href="{html.escape(n['link'])}" target="_blank" rel="noopener">
+    <a class="card" href="{html.escape(n['link'])}" target="_blank" rel="noopener"{dati_notizia(n)}>
       {immagine}
       <div class="corpo">
         <div class="meta">
@@ -402,14 +451,14 @@ if vecchie:
         d = data_da_timestamp(n["timestamp"])
         gruppi.setdefault((d.year, d.month), []).append(n)
 
-    archivio_html = '<h2 class="sezione">Archivio</h2>'
+    archivio_html = '<section id="archivio"><h2 class="sezione">Archivio</h2>'
     for (anno, mese) in sorted(gruppi.keys(), reverse=True):
         voci = ""
         for n in gruppi[(anno, mese)]:
             d = data_da_timestamp(n["timestamp"]).strftime("%d/%m/%Y")
             badge_v = badge(n.get("verifica", ""))
             voci += f"""
-        <a class="riga" href="{html.escape(n['link'])}" target="_blank" rel="noopener">
+        <a class="riga" href="{html.escape(n['link'])}" target="_blank" rel="noopener"{dati_notizia(n)}>
           <span class="rt"{attributo_originale(n)}>{html.escape(n['titolo'])}</span>
           <span class="rm">{badge_v}{html.escape(n['fonte'])} &middot; {d}</span>
         </a>"""
@@ -418,27 +467,93 @@ if vecchie:
       <summary>{MESI[mese - 1]} {anno} <span class="conta">{len(gruppi[(anno, mese)])} notizie</span></summary>
       {voci}
     </details>"""
+    archivio_html += "</section>"
 
-DESCRIZIONI = {
-    "ufficiale": "pubblicata da Rockstar o Take-Two",
-    "confermato": "il titolo riporta una conferma di Rockstar o Take-Two",
-    "rumor": "indiscrezioni non confermate",
-}
-presenti = {n.get("verifica") for n in tutte}
-parti = [(k, DESCRIZIONI[k]) for k in ("ufficiale", "confermato", "rumor") if k in presenti]
-legenda = ""
-info = ""
-if parti:
-    righe = "".join(f'<div class="voce">{badge(k)} <span>{d}</span></div>' for k, d in parti)
-    legenda = (
-        '<div class="legenda" id="etichette">'
-        '<div class="titolo-legenda">Come leggere le etichette</div>'
-        + righe
-        + '<div class="nota">Assegnate in automatico da fonte e parole del titolo: '
-        'non sono una verifica giornalistica.</div></div>'
+# Legenda delle etichette: sempre visibile in fondo alla pagina, con tutte le etichette
+DESCRIZIONI = [
+    ('<span class="nuovo">NUOVO</span>', "pubblicata nelle ultime 24 ore"),
+    (badge("ufficiale"), "pubblicata direttamente da Rockstar Games o Take-Two"),
+    (badge("confermato"), "il titolo riporta una conferma o un annuncio di Rockstar o Take-Two"),
+    (badge("rumor"), "il titolo parla di indiscrezioni, leak o voci non confermate: da leggere con cautela"),
+]
+righe = "".join(f'<div class="voce">{etichetta} <span>{testo}</span></div>' for etichetta, testo in DESCRIZIONI)
+legenda = (
+    '<div class="legenda" id="etichette">'
+    '<div class="titolo-legenda">Come leggere le etichette</div>'
+    + righe
+    + '<div class="nota">Le etichette sono assegnate in automatico da fonte e parole del titolo: '
+    'non sono una verifica giornalistica e possono sbagliare. Nel dubbio vince "Rumor". '
+    'Le notizie senza etichetta non rientrano in nessuno di questi casi.</div></div>'
+)
+info = ('<a class="info" href="#etichette" title="Come funzionano le etichette" '
+        'aria-label="Come funzionano le etichette">i</a>')
+
+# --- Scheda rapida (dati inseriti a mano in stato.json) ---
+scheda_rapida = ""
+try:
+    with open(FILE_STATO, encoding="utf-8") as f:
+        stato = json.load(f)
+except Exception:
+    stato = None
+
+if isinstance(stato, dict) and stato.get("voci"):
+    elementi = ""
+    for voce in stato["voci"]:
+        elementi += (
+            '<div class="vs"><span class="vs-e">' + html.escape(str(voce.get("etichetta", ""))) + "</span>"
+            '<span class="vs-v">' + html.escape(str(voce.get("valore", ""))) + "</span></div>"
+        )
+    note = ["Dati inseriti a mano"]
+    try:
+        data_controllo = datetime.strptime(str(stato.get("ultimo_controllo", "")), "%Y-%m-%d").date()
+        note.append("verificati il " + data_controllo.strftime("%d/%m/%Y"))
+        if (datetime.now(FUSO).date() - data_controllo).days > 30:
+            note.append("potrebbero non essere aggiornati")
+    except ValueError:
+        pass
+    fonte_stato = stato.get("fonte") or {}
+    url_fonte = str(fonte_stato.get("url", ""))
+    if url_fonte.startswith(("http://", "https://")):
+        note.append(
+            'fonte: <a href="' + html.escape(url_fonte, quote=True) + '" target="_blank" rel="noopener">'
+            + html.escape(str(fonte_stato.get("nome", "link"))) + "</a>"
+        )
+    scheda_rapida = (
+        '<div class="scheda-rapida">'
+        '<div class="titolo-scheda">' + html.escape(str(stato.get("titolo", "Scheda rapida"))) + "</div>"
+        '<div class="voci-scheda">' + elementi + "</div>"
+        '<div class="nota-scheda">' + " &middot; ".join(note) + "</div></div>"
     )
-    info = ('<a class="info" href="#etichette" title="Come funzionano le etichette" '
-            'aria-label="Come funzionano le etichette">i</a>')
+
+# --- Barra di ricerca e filtri ---
+filtri = ""
+if tutte:
+    opzioni_fonti = "".join(
+        f'<option value="{html.escape(x, quote=True)}">{html.escape(x)}</option>'
+        for x in sorted({n["fonte"] for n in tutte}, key=str.lower)
+    )
+    nomi_ver = {"ufficiale": "Ufficiale", "confermato": "Confermato", "rumor": "Rumor", "nessuna": "Senza etichetta"}
+    pres_ver = {n.get("verifica") or "nessuna" for n in tutte}
+    opzioni_ver = "".join(f'<option value="{k}">{v}</option>' for k, v in nomi_ver.items() if k in pres_ver)
+    pres_arg = {a for n in tutte for a in n.get("argomenti", [])}
+    opzioni_arg = "".join(f'<option value="{k}">{ARGOMENTI[k][0]}</option>' for k in ARGOMENTI if k in pres_arg)
+    filtri = (
+        '<div class="filtri">'
+        '<input id="cerca" type="search" placeholder="Cerca nelle notizie..." '
+        'aria-label="Cerca nelle notizie" autocomplete="off">'
+        '<select id="f-fonte" aria-label="Filtra per fonte"><option value="">Tutte le fonti</option>' + opzioni_fonti + "</select>"
+        '<select id="f-verifica" aria-label="Filtra per etichetta"><option value="">Tutte le etichette</option>' + opzioni_ver + "</select>"
+        '<select id="f-argomento" aria-label="Filtra per argomento"><option value="">Tutti gli argomenti</option>' + opzioni_arg + "</select>"
+        '<button id="azzera" type="button" hidden>Azzera</button>'
+        "</div>"
+        '<div id="risultati" class="risultati" aria-live="polite"></div>'
+        '<p id="nessuno" class="vuoto" hidden>Nessuna notizia corrisponde ai filtri.</p>'
+    )
+
+descrizione = (
+    "Tutte le ultime notizie su GTA 6, raccolte in automatico da %d fonti italiane e internazionali "
+    "e aggiornate ogni ora." % len(FEED)
+)
 
 aggiornato = datetime.now(FUSO).strftime("%d/%m/%Y alle %H:%M")
 
@@ -448,6 +563,22 @@ MODELLO = """<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notizie su GTA 6</title>
+  <meta name="description" content="{{DESCRIZIONE}}">
+  <meta name="theme-color" content="#07050d">
+  <link rel="canonical" href="{{SITO_URL}}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="GTA 6 News">
+  <meta property="og:title" content="GTA 6 News: tutte le ultime notizie">
+  <meta property="og:description" content="{{DESCRIZIONE}}">
+  <meta property="og:url" content="{{SITO_URL}}">
+  <meta property="og:image" content="{{SITO_URL}}social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GTA 6 News: tutte le ultime notizie">
+  <meta name="twitter:description" content="{{DESCRIZIONE}}">
+  <meta name="twitter:image" content="{{SITO_URL}}social.jpg">
   <style>
     :root {
       --sfondo: #07050d;
@@ -672,6 +803,52 @@ MODELLO = """<!DOCTYPE html>
     .legenda .nota { margin-top: 10px; font-size: 12px; color: var(--testo-soft); }
     .rm .badge { margin-right: 6px; }
 
+    [hidden] { display: none !important; }
+
+    /* Scheda rapida */
+    .scheda-rapida {
+      margin: 18px 0 6px;
+      padding: 14px 18px;
+      background: var(--scheda);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-left: 3px solid var(--arancio);
+      border-radius: 6px;
+    }
+    .titolo-scheda {
+      margin-bottom: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--testo-soft);
+    }
+    .voci-scheda { display: flex; flex-wrap: wrap; gap: 14px 32px; }
+    .vs { display: flex; flex-direction: column; gap: 2px; }
+    .vs-e { font-size: 11px; color: var(--testo-soft); text-transform: uppercase; letter-spacing: 1px; }
+    .vs-v { font-size: 15px; font-weight: 700; }
+    .nota-scheda { margin-top: 10px; font-size: 12px; color: var(--testo-soft); }
+    .nota-scheda a { color: var(--arancio); }
+
+    /* Ricerca e filtri */
+    .filtri { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+    .filtri input, .filtri select, .filtri button {
+      font: inherit;
+      font-size: 14px;
+      color: var(--testo);
+      background: var(--scheda);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 9px 12px;
+    }
+    .filtri input { flex: 1 1 100%; min-width: 0; }
+    .filtri select { flex: 1 1 150px; min-width: 0; }
+    .filtri select option { background: #141120; color: #f1eef8; }
+    .filtri input:focus, .filtri select:focus, .filtri button:focus { outline: 2px solid var(--rosa); outline-offset: 1px; }
+    .filtri button { cursor: pointer; }
+    .filtri button:hover { background: var(--scheda-hover); }
+    .risultati { margin: 0 0 12px; font-size: 12px; color: var(--testo-soft); }
+    .risultati:empty { display: none; }
+
     /* Archivio */
     details {
       background: var(--scheda);
@@ -745,14 +922,67 @@ MODELLO = """<!DOCTYPE html>
     <div class="stato"><strong>{{NUMERO}}</strong> notizie raccolte &middot; aggiornato il {{AGGIORNATO}}</div>
   </header>
   <main>
+    {{SCHEDA_RAPIDA}}
     <h2 class="sezione">Ultime notizie{{INFO}}</h2>
+    {{FILTRI}}
     {{SCHEDE}}
     {{ARCHIVIO}}
   </main>
   <footer>
     {{LEGENDA}}
-    <span>Ogni notizia rimanda all'articolo originale; i titoli delle fonti inglesi sono tradotti automaticamente. Sito non ufficiale, non affiliato a Rockstar Games.</span>
+    <span>Ogni notizia rimanda all'articolo originale.{{NOTA}} Sito non ufficiale, non affiliato a Rockstar Games.</span>
   </footer>
+  <script>
+    (function () {
+      var cerca = document.getElementById('cerca');
+      if (!cerca) return;
+      var fFonte = document.getElementById('f-fonte');
+      var fVer = document.getElementById('f-verifica');
+      var fArg = document.getElementById('f-argomento');
+      var azzera = document.getElementById('azzera');
+      var risultati = document.getElementById('risultati');
+      var nessuno = document.getElementById('nessuno');
+      var arch = document.getElementById('archivio');
+      var voci = Array.prototype.slice.call(document.querySelectorAll('[data-testo]'));
+      var dettagli = Array.prototype.slice.call(document.querySelectorAll('details'));
+
+      function normalizza(s) {
+        return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+      }
+
+      function applica() {
+        var t = normalizza(cerca.value.trim());
+        var f = fFonte.value, v = fVer.value, a = fArg.value;
+        var attivo = !!(t || f || v || a);
+        var visibili = 0;
+        voci.forEach(function (el) {
+          var ok = (!t || el.getAttribute('data-testo').indexOf(t) !== -1) &&
+                   (!f || el.getAttribute('data-fonte') === f) &&
+                   (!v || el.getAttribute('data-verifica') === v) &&
+                   (!a || (' ' + el.getAttribute('data-argomenti') + ' ').indexOf(' ' + a + ' ') !== -1);
+          el.hidden = !ok;
+          if (ok) visibili++;
+        });
+        dettagli.forEach(function (d) {
+          var n = d.querySelectorAll('[data-testo]:not([hidden])').length;
+          d.hidden = attivo && n === 0;
+          d.open = attivo && n > 0;
+        });
+        if (arch) arch.hidden = attivo && arch.querySelectorAll('[data-testo]:not([hidden])').length === 0;
+        azzera.hidden = !attivo;
+        risultati.textContent = attivo ? (visibili === 1 ? 'Mostrata 1 notizia su ' : 'Mostrate ' + visibili + ' notizie su ') + voci.length : '';
+        nessuno.hidden = !(attivo && visibili === 0);
+      }
+
+      cerca.addEventListener('input', applica);
+      [fFonte, fVer, fArg].forEach(function (el) { el.addEventListener('change', applica); });
+      azzera.addEventListener('click', function () {
+        cerca.value = ''; fFonte.value = ''; fVer.value = ''; fArg.value = '';
+        applica();
+        cerca.focus();
+      });
+    })();
+  </script>
 </body>
 </html>
 """
@@ -762,6 +992,11 @@ pagina = (
     .replace("{{AGGIORNATO}}", aggiornato)
     .replace("{{LEGENDA}}", legenda)
     .replace("{{INFO}}", info)
+    .replace("{{SCHEDA_RAPIDA}}", scheda_rapida)
+    .replace("{{FILTRI}}", filtri)
+    .replace("{{DESCRIZIONE}}", descrizione)
+    .replace("{{SITO_URL}}", SITO_URL)
+    .replace("{{NOTA}}", " I titoli delle fonti inglesi sono tradotti automaticamente." if TRADUZIONE_ATTIVA else "")
     .replace("{{SCHEDE}}", schede)
     .replace("{{ARCHIVIO}}", archivio_html)
 )
