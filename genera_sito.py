@@ -10,6 +10,7 @@ import os
 import re
 import time
 from datetime import datetime
+from urllib.parse import urlparse
 
 import feedparser
 
@@ -36,6 +37,48 @@ ULTIME = 30                      # quante notizie mostrare "in grande" in alto
 
 MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio",
         "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"]
+
+
+# --- Etichette di verifica (automatiche, basate su fonte e titolo) ---
+DOMINI_UFFICIALI = ("rockstargames.com", "take2games.com")
+SOGGETTI = ["rockstar", "take-two", "take two"]
+RUMOR_PAROLE = [
+    "leak", "rumor", "rumour", "insider", "indiscrezion", "presunt", "trapel",
+    "fuga di notizie", "speculazion", "speculation", "unconfirmed", "non confermat",
+    "non conferma", "not confirm", "secondo fonti", "according to sources",
+    "reportedly", "vocifer", "voci di corridoio",
+]
+CONFERMA_PAROLE = [
+    "conferma", "confirm", "annunc", "announc", "ufficial", "official",
+    "comunicato", "statement", "dichiara",
+]
+ETICHETTE = {
+    "ufficiale": ("UFFICIALE", "Pubblicato da Rockstar Games o Take-Two."),
+    "confermato": ("CONFERMATO", "Il titolo riporta una conferma o un annuncio di Rockstar o Take-Two. Etichetta automatica."),
+    "rumor": ("RUMOR", "Il titolo parla di indiscrezioni o fughe di notizie: non confermato. Etichetta automatica."),
+}
+
+
+def classifica(titolo, link):
+    """Restituisce 'ufficiale', 'confermato', 'rumor' oppure '' (nessuna etichetta)."""
+    host = urlparse(link).netloc.lower()
+    for dominio in DOMINI_UFFICIALI:
+        if host == dominio or host.endswith("." + dominio):
+            return "ufficiale"
+    testo = titolo.lower()
+    # Il rumor ha la precedenza: nel dubbio non si dichiara una conferma
+    if any(parola in testo for parola in RUMOR_PAROLE):
+        return "rumor"
+    if any(s in testo for s in SOGGETTI) and any(parola in testo for parola in CONFERMA_PAROLE):
+        return "confermato"
+    return ""
+
+
+def badge(verifica):
+    if verifica in ETICHETTE:
+        testo, aiuto = ETICHETTE[verifica]
+        return f'<span class="badge v-{verifica}" title="{html.escape(aiuto)}">{testo}</span>'
+    return ""
 
 
 def data_da_timestamp(ts):
@@ -123,6 +166,7 @@ for indirizzo in FEED:
                     "fonte": fonte,
                     "timestamp": timestamp,
                     "immagine": trova_immagine(articolo),
+                    "verifica": classifica(titolo, link),
                 })
     except Exception as errore:
         print("  Problema con questo feed:", errore)
@@ -130,6 +174,9 @@ for indirizzo in FEED:
 # --- 2) Unione con l'archivio ---
 ora = time.time()
 archivio = carica_archivio()
+for vecchia in archivio:
+    if "verifica" not in vecchia:
+        vecchia["verifica"] = classifica(vecchia.get("titolo", ""), vecchia.get("link", ""))
 per_link = {n["link"]: n for n in archivio if n.get("link")}
 
 nuove = 0
@@ -163,6 +210,7 @@ for n in recenti:
     nuovo = ""
     if ora - n["timestamp"] < 86400:
         nuovo = '<span class="nuovo">NUOVO</span>'
+    badge_v = badge(n.get("verifica", ""))
 
     immagine = ""
     if n.get("immagine"):
@@ -179,6 +227,7 @@ for n in recenti:
         <div class="meta">
           <span class="fonte">{html.escape(n['fonte'])}</span>
           {nuovo}
+          {badge_v}
           <span class="data">{data_testo}</span>
         </div>
         <h3>{html.escape(n['titolo'])}</h3>
@@ -202,16 +251,32 @@ if vecchie:
         voci = ""
         for n in gruppi[(anno, mese)]:
             d = data_da_timestamp(n["timestamp"]).strftime("%d/%m/%Y")
+            badge_v = badge(n.get("verifica", ""))
             voci += f"""
         <a class="riga" href="{html.escape(n['link'])}" target="_blank" rel="noopener">
           <span class="rt">{html.escape(n['titolo'])}</span>
-          <span class="rm">{html.escape(n['fonte'])} &middot; {d}</span>
+          <span class="rm">{badge_v}{html.escape(n['fonte'])} &middot; {d}</span>
         </a>"""
         archivio_html += f"""
     <details>
       <summary>{MESI[mese - 1]} {anno} <span class="conta">{len(gruppi[(anno, mese)])} notizie</span></summary>
       {voci}
     </details>"""
+
+DESCRIZIONI = {
+    "ufficiale": "pubblicata da Rockstar o Take-Two",
+    "confermato": "il titolo riporta una conferma di Rockstar o Take-Two",
+    "rumor": "indiscrezioni non confermate",
+}
+presenti = {n.get("verifica") for n in recenti}
+parti = [badge(k) + " " + DESCRIZIONI[k] for k in ("ufficiale", "confermato", "rumor") if k in presenti]
+legenda = ""
+if parti:
+    legenda = (
+        '<p class="legenda">' + " &nbsp;&middot;&nbsp; ".join(parti)
+        + '<br><span>Etichette assegnate in automatico da fonte e parole del titolo: '
+        'non sono una verifica giornalistica.</span></p>'
+    )
 
 aggiornato = datetime.now(FUSO).strftime("%d/%m/%Y alle %H:%M")
 
@@ -391,6 +456,22 @@ MODELLO = """<!DOCTYPE html>
     .leggi { font-size: 13px; color: var(--arancio); font-weight: 600; margin-top: auto; }
     .vuoto { text-align: center; color: var(--testo-soft); padding: 40px 0; }
 
+    /* Etichette di verifica */
+    .badge {
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-weight: 800;
+      font-size: 10px;
+      letter-spacing: 1px;
+      cursor: help;
+    }
+    .v-ufficiale { background: #23805a; color: #fff; }
+    .v-confermato { background: #2f6fb5; color: #fff; }
+    .v-rumor { background: #d9902b; color: #1a1005; }
+    .legenda { margin: 0 0 16px; font-size: 12px; color: var(--testo-soft); line-height: 2; }
+    .legenda span { font-size: 11px; opacity: 0.85; }
+    .rm .badge { margin-right: 6px; }
+
     /* Archivio */
     details {
       background: var(--scheda);
@@ -465,6 +546,7 @@ MODELLO = """<!DOCTYPE html>
   </header>
   <main>
     <h2 class="sezione">Ultime notizie</h2>
+    {{LEGENDA}}
     {{SCHEDE}}
     {{ARCHIVIO}}
   </main>
@@ -478,6 +560,7 @@ MODELLO = """<!DOCTYPE html>
 pagina = (
     MODELLO.replace("{{NUMERO}}", str(len(tutte)))
     .replace("{{AGGIORNATO}}", aggiornato)
+    .replace("{{LEGENDA}}", legenda)
     .replace("{{SCHEDE}}", schede)
     .replace("{{ARCHIVIO}}", archivio_html)
 )
