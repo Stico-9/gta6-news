@@ -410,40 +410,97 @@ print("Notizie nuove aggiunte:", nuove, "| Totale in archivio:", len(tutte))
 # --- 3) Costruzione della pagina ---
 recenti = tutte[:ULTIME]
 vecchie = tutte[ULTIME:]
+# La griglia sotto l'apertura (1 grande + 4 laterali) tiene un multiplo di 6 notizie, così le
+# righe sono sempre piene a 3, 2 o 1 colonna; quelle che avanzano passano all'archivio.
+in_griglia = max(0, (len(recenti) - 5) // 6 * 6)
+vecchie = recenti[5 + in_griglia:] + vecchie
+recenti = recenti[:5 + in_griglia]
+oggi = datetime.now(FUSO).date()
 
-schede = ""
-for n in recenti:
-    data_testo = data_da_timestamp(n["timestamp"]).strftime("%d/%m/%Y %H:%M")
 
-    nuovo = ""
-    if ora - n["timestamp"] < 86400:
-        nuovo = '<span class="nuovo">NUOVO</span>'
-    badge_v = badge(n.get("verifica", ""))
+def quando(n, con_ora=True):
+    """'Oggi, 22:45', 'Ieri, 18:10' oppure '01/12/2026'."""
+    d = data_da_timestamp(n["timestamp"])
+    giorni = (oggi - d.date()).days
+    if giorni == 0:
+        return "Oggi, " + d.strftime("%H:%M") if con_ora else "Oggi"
+    if giorni == 1:
+        return "Ieri, " + d.strftime("%H:%M") if con_ora else "Ieri"
+    return d.strftime("%d/%m/%Y")
 
-    immagine = ""
-    if n.get("immagine"):
-        # onerror: se l'immagine non si carica, la togliamo senza lasciare buchi
-        immagine = (
-            f'<img class="thumb" src="{html.escape(n["immagine"])}" alt="" '
-            f'loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+
+def immagine_di(n, classe="foto"):
+    """L'anteprima della fonte; se non si carica, resta il segnaposto colorato sotto."""
+    if not n.get("immagine"):
+        return ""
+    return (
+        f'<img class="{classe}" src="{html.escape(n["immagine"])}" alt="" '
+        f'loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+    )
+
+
+def etichette_di(n):
+    nuovo = '<span class="nuovo">NUOVO</span>' if ora - n["timestamp"] < 86400 else ""
+    return nuovo + badge(n.get("verifica", ""))
+
+
+def link_di(n, classe):
+    return f'<a class="{classe}" href="{html.escape(n["link"])}" target="_blank" rel="noopener"{dati_notizia(n)}>'
+
+
+def titolo_di(n, tag):
+    titolo = re.sub(r"\b(GTA) (6|VI)\b", r"\1&nbsp;\2", html.escape(n["titolo"]))
+    return f'<{tag}{attributo_originale(n)}>{titolo}</{tag}>'
+
+
+def fonte_e_data(n):
+    return (f'<span class="fonte">{html.escape(n["fonte"])}</span>'
+            f'<span class="data">{quando(n)}</span>')
+
+
+# Apertura: la notizia più recente in grande, le quattro successive a lato
+apertura = ""
+if recenti:
+    n = recenti[0]
+    laterali = ""
+    for m in recenti[1:5]:
+        laterali += (
+            link_di(m, "laterale")
+            + f'<span class="mini">{immagine_di(m)}</span>'
+            + '<span class="laterale-testo">'
+            + f'<span class="etichette">{etichette_di(m)}</span>'
+            + titolo_di(m, "h3")
+            + f'<span class="meta">{fonte_e_data(m)}</span>'
+            + "</span></a>"
         )
+    apertura = (
+        '<section class="apertura" aria-label="Notizie principali">'
+        + link_di(n, "principale")
+        + f'<span class="media">{immagine_di(n)}</span>'
+        + '<span class="principale-testo">'
+        + f'<span class="etichette">{etichette_di(n)}</span>'
+        + titolo_di(n, "h2")
+        + f'<span class="meta">{fonte_e_data(n)}</span>'
+        + "</span></a>"
+        + f'<div class="laterali">{laterali}</div>'
+        + "</section>"
+    )
 
-    schede += f"""
-    <a class="card" href="{html.escape(n['link'])}" target="_blank" rel="noopener"{dati_notizia(n)}>
-      {immagine}
-      <div class="corpo">
-        <div class="meta">
-          <span class="fonte">{html.escape(n['fonte'])}</span>
-          {nuovo}
-          {badge_v}
-          <span class="data">{data_testo}</span>
-        </div>
-        <h3{attributo_originale(n)}>{html.escape(n['titolo'])}</h3>
-        <span class="leggi">Leggi l'articolo &rarr;</span>
-      </div>
-    </a>"""
-
-if not schede:
+# Griglia: le altre notizie recenti
+schede = ""
+for n in recenti[5:]:
+    schede += (
+        link_di(n, "card")
+        + f'<span class="media">{immagine_di(n)}</span>'
+        + '<span class="corpo">'
+        + f'<span class="etichette">{etichette_di(n)}</span>'
+        + titolo_di(n, "h3")
+        + f'<span class="meta">{fonte_e_data(n)}</span>'
+        + "</span></a>"
+    )
+if schede:
+    schede = f'<div class="griglia">{schede}</div>'
+if not recenti:
     schede = '<p class="vuoto">Nessuna notizia trovata al momento. Riprova tra poco.</p>'
 
 # Archivio: le notizie più vecchie, raggruppate per mese
@@ -454,22 +511,22 @@ if vecchie:
         d = data_da_timestamp(n["timestamp"])
         gruppi.setdefault((d.year, d.month), []).append(n)
 
-    archivio_html = '<section id="archivio"><h2 class="sezione">Archivio</h2>'
+    archivio_html = '<section id="archivio" class="blocco"><h2 class="titolo-sezione">Archivio</h2>'
     for (anno, mese) in sorted(gruppi.keys(), reverse=True):
         voci = ""
         for n in gruppi[(anno, mese)]:
-            d = data_da_timestamp(n["timestamp"]).strftime("%d/%m/%Y")
-            badge_v = badge(n.get("verifica", ""))
-            voci += f"""
-        <a class="riga" href="{html.escape(n['link'])}" target="_blank" rel="noopener"{dati_notizia(n)}>
-          <span class="rt"{attributo_originale(n)}>{html.escape(n['titolo'])}</span>
-          <span class="rm">{badge_v}{html.escape(n['fonte'])} &middot; {d}</span>
-        </a>"""
-        archivio_html += f"""
-    <details>
-      <summary>{MESI[mese - 1]} {anno} <span class="conta">{len(gruppi[(anno, mese)])} notizie</span></summary>
-      {voci}
-    </details>"""
+            voci += (
+                link_di(n, "riga")
+                + f'<span class="riga-data">{data_da_timestamp(n["timestamp"]).strftime("%d/%m")}</span>'
+                + f'<span class="rt"{attributo_originale(n)}>{re.sub(r"\b(GTA) (6|VI)\b", r"\1&nbsp;\2", html.escape(n["titolo"]))}</span>'
+                + f'<span class="rm">{badge(n.get("verifica", ""))}<span class="fonte">{html.escape(n["fonte"])}</span></span>'
+                + "</a>"
+            )
+        archivio_html += (
+            f'<details><summary>{MESI[mese - 1]} {anno} '
+            f'<span class="conta">{len(gruppi[(anno, mese)])} notizie</span></summary>'
+            f'<div class="righe">{voci}</div></details>'
+        )
     archivio_html += "</section>"
 
 # Legenda delle etichette: sempre visibile in fondo alla pagina, con tutte le etichette
@@ -480,18 +537,19 @@ DESCRIZIONI = [
     (badge("rumor"), "il titolo parla di indiscrezioni, leak o voci non confermate: da leggere con cautela"),
     (badge("nessuna"), "nessun segnale di rumor né di conferma ufficiale nel titolo: verifica sempre la fonte"),
 ]
-righe = "".join(f'<div class="voce">{etichetta} <span>{testo}</span></div>' for etichetta, testo in DESCRIZIONI)
+righe = "".join(f'<li>{etichetta}<span>{testo}</span></li>' for etichetta, testo in DESCRIZIONI)
 legenda = (
-    '<div class="legenda" id="etichette">'
-    '<div class="titolo-legenda">Come leggere le etichette</div>'
-    + righe
-    + '<div class="nota">Le etichette sono assegnate in automatico da fonte e parole del titolo: '
+    '<section class="legenda" id="etichette" aria-labelledby="titolo-legenda">'
+    '<h2 class="titolo-sezione" id="titolo-legenda">Come leggere le etichette</h2>'
+    f"<ul>{righe}</ul>"
+    '<p class="nota">Le etichette sono assegnate in automatico da fonte e parole del titolo: '
     'non sono una verifica giornalistica e possono sbagliare. Nel dubbio vince "Rumor". '
     '"Notizia" non è una garanzia di affidabilità: indica solo che il titolo non contiene '
-    'segnali di rumor né di conferma ufficiale.</div></div>'
+    "segnali di rumor né di conferma ufficiale.</p></section>"
 )
 info = ('<a class="info" href="#etichette" title="Come funzionano le etichette" '
-        'aria-label="Come funzionano le etichette">i</a>')
+        'aria-label="Come funzionano le etichette"><svg viewBox="0 0 16 16" aria-hidden="true">'
+        '<circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4.2"/><circle class="punto" cx="8" cy="4.9" r=".55"/></svg></a>')
 
 # --- Scheda rapida (dati inseriti a mano in stato.json) ---
 scheda_rapida = ""
@@ -505,8 +563,8 @@ if isinstance(stato, dict) and stato.get("voci"):
     elementi = ""
     for voce in stato["voci"]:
         elementi += (
-            '<div class="vs"><span class="vs-e">' + html.escape(str(voce.get("etichetta", ""))) + "</span>"
-            '<span class="vs-v">' + html.escape(str(voce.get("valore", ""))) + "</span></div>"
+            '<div class="vs"><dt>' + html.escape(str(voce.get("etichetta", ""))) + "</dt>"
+            "<dd>" + html.escape(str(voce.get("valore", ""))) + "</dd></div>"
         )
     note = ["Dati inseriti a mano"]
     try:
@@ -524,14 +582,15 @@ if isinstance(stato, dict) and stato.get("voci"):
             + html.escape(str(fonte_stato.get("nome", "link"))) + "</a>"
         )
     scheda_rapida = (
-        '<div class="scheda-rapida">'
-        '<div class="titolo-scheda">' + html.escape(str(stato.get("titolo", "Scheda rapida"))) + "</div>"
-        '<div class="voci-scheda">' + elementi + "</div>"
-        '<div class="nota-scheda">' + " &middot; ".join(note) + "</div></div>"
+        '<section class="scheda-rapida" aria-label="' + html.escape(str(stato.get("titolo", "Scheda rapida")), quote=True) + '">'
+        '<h2>' + html.escape(str(stato.get("titolo", "Scheda rapida"))) + "</h2>"
+        "<dl>" + elementi + "</dl>"
+        '<p class="nota-scheda">' + " &middot; ".join(note) + "</p></section>"
     )
 
-# --- Barra di ricerca e filtri ---
+# --- Ricerca e filtri ---
 filtri = ""
+ricerca = ""
 if tutte:
     opzioni_fonti = "".join(
         f'<option value="{html.escape(x, quote=True)}">{html.escape(x)}</option>'
@@ -542,34 +601,46 @@ if tutte:
     opzioni_ver = "".join(f'<option value="{k}">{v}</option>' for k, v in nomi_ver.items() if k in pres_ver)
     pres_arg = {a for n in tutte for a in n.get("argomenti", [])}
     opzioni_arg = "".join(f'<option value="{k}">{ARGOMENTI[k][0]}</option>' for k in ARGOMENTI if k in pres_arg)
+    ricerca = (
+        '<label class="cerca"><span class="sr">Cerca nelle notizie</span>'
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'
+        '<input id="cerca" type="search" placeholder="Cerca nelle notizie" autocomplete="off"></label>'
+    )
     filtri = (
         '<div class="filtri">'
-        '<input id="cerca" type="search" placeholder="Cerca nelle notizie..." '
-        'aria-label="Cerca nelle notizie" autocomplete="off">'
         '<select id="f-fonte" aria-label="Filtra per fonte"><option value="">Tutte le fonti</option>' + opzioni_fonti + "</select>"
         '<select id="f-verifica" aria-label="Filtra per etichetta"><option value="">Tutte le etichette</option>' + opzioni_ver + "</select>"
         '<select id="f-argomento" aria-label="Filtra per argomento"><option value="">Tutti gli argomenti</option>' + opzioni_arg + "</select>"
-        '<button id="azzera" type="button" hidden>Azzera</button>'
+        '<button id="azzera" type="button" hidden>Azzera filtri</button>'
+        '<span id="risultati" class="risultati" aria-live="polite"></span>'
         "</div>"
-        '<div id="risultati" class="risultati" aria-live="polite"></div>'
         '<p id="nessuno" class="vuoto" hidden>Nessuna notizia corrisponde ai filtri.</p>'
     )
+
+# Scorciatoie per argomento nella barra in alto (solo quelli presenti in archivio)
+scorciatoie = "".join(
+    f'<a href="#ultime" data-argomento="{k}">{ARGOMENTI[k][0]}</a>'
+    for k in ("guide", "online", "pc")
+    if tutte and any(k in n.get("argomenti", []) for n in tutte)
+)
 
 descrizione = (
     "Tutte le ultime notizie su GTA 6, raccolte in automatico da %d fonti italiane e internazionali "
     "e aggiornate ogni ora." % len(FEED)
 )
 
-aggiornato = datetime.now(FUSO).strftime("%d/%m/%Y alle %H:%M")
+adesso = datetime.now(FUSO)
+aggiornato = adesso.strftime("%d/%m/%Y alle %H:%M")
+aggiornato_breve = adesso.strftime("%H:%M")
 
 MODELLO = """<!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Notizie su GTA 6</title>
+  <title>GTA 6 News: tutte le ultime notizie</title>
   <meta name="description" content="{{DESCRIZIONE}}">
-  <meta name="theme-color" content="#07050d">
+  <meta name="theme-color" content="#0e0f13">
   <link rel="canonical" href="{{SITO_URL}}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="it_IT">
@@ -584,437 +655,304 @@ MODELLO = """<!DOCTYPE html>
   <meta name="twitter:title" content="GTA 6 News: tutte le ultime notizie">
   <meta name="twitter:description" content="{{DESCRIZIONE}}">
   <meta name="twitter:image" content="{{SITO_URL}}social.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --sfondo: #07050d;
-      --scheda: #141120;
-      --scheda-hover: #1c1830;
-      --testo: #f1eef8;
-      --testo-soft: #a9a3c2;
-      --rosa: #ee4a8c;
-      --arancio: #f2913f;
+      --fondo: #0e0f13;
+      --superficie: #1a1c23;
+      --superficie-2: #1f222a;
+      --linea: #2a2e38;
+      --testo: #f4f2ee;
+      --testo-2: #a3a7b6;
+      --rosa: #ff4f86;
+      --arancio: #ff9a55;
+      --tramonto: linear-gradient(160deg, #1a0c30 0%, #5a1745 38%, #c23f5e 70%, #ff9a55 100%);
+      --largh: 1240px;
+      color-scheme: dark;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
     body {
       margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-      background: var(--sfondo);
+      font-family: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 16px;
+      background: var(--fondo);
       color: var(--testo);
       line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      caret-color: var(--rosa);
+      scrollbar-color: #3a3e4a var(--fondo);
     }
-
-    /* Sfondo: la baia di notte, col sole che tramonta dietro i grattacieli e si specchia nel mare */
-    .sfondo {
-      --orizzonte: 15vh;            /* altezza del mare: i grattacieli poggiano qui */
-      --sole: min(46vw, 520px);     /* diametro del sole */
-      --sole-x: 66%;                /* posizione orizzontale del sole */
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
-      background: linear-gradient(180deg,
-        #04030a 0%, #0a0719 24%, #1a0c30 46%, #3d1242 62%,
-        #7a1d52 74%, #c23f5e 83%, #f07a55 90%, #ffb070 100%);
-    }
-    .stelle {
-      position: absolute;
-      inset: 0 0 auto 0;
-      width: 100%;
-      height: 55vh;
-      opacity: 0.85;
-      -webkit-mask-image: linear-gradient(#000 30%, transparent);
-      mask-image: linear-gradient(#000 30%, transparent);
-    }
-    .bagliore {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: var(--orizzonte);
-      height: 75vh;
-      background:
-        radial-gradient(ellipse 38% 55% at var(--sole-x) 100%, rgba(255, 196, 120, 0.55) 0%, transparent 70%),
-        radial-gradient(ellipse 85% 100% at 50% 100%, rgba(255, 110, 80, 0.55) 0%, rgba(210, 50, 115, 0.3) 45%, transparent 80%);
-    }
-    .sole {
-      position: absolute;
-      left: var(--sole-x);
-      bottom: calc(var(--orizzonte) - var(--sole) * 0.22);
-      width: var(--sole);
-      aspect-ratio: 1;
-      transform: translateX(-50%);
-      border-radius: 50%;
-      background: linear-gradient(180deg, #fff1b0 0%, #ffc66e 30%, #ff8a55 58%, #ff4f86 82%, #e8327a 100%);
-      /* fasce orizzontali nella metà bassa del sole, sempre più larghe verso l'orizzonte */
-      -webkit-mask-image: linear-gradient(180deg, #000 0 50%, transparent 50% 53%, #000 53% 60%, transparent 60% 64.5%,
-        #000 64.5% 70.5%, transparent 70.5% 76%, #000 76% 81%, transparent 81% 87.5%, #000 87.5%);
-      mask-image: linear-gradient(180deg, #000 0 50%, transparent 50% 53%, #000 53% 60%, transparent 60% 64.5%,
-        #000 64.5% 70.5%, transparent 70.5% 76%, #000 76% 81%, transparent 81% 87.5%, #000 87.5%);
-    }
-    .mare {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: var(--orizzonte);
-      overflow: hidden;
-      background: linear-gradient(180deg, #5a1745 0%, #2a0d2e 35%, #0e0716 100%);
-      border-top: 1px solid rgba(255, 190, 130, 0.55);
-    }
-    .riflesso {
-      position: absolute;
-      top: 0;
-      left: var(--sole-x);
-      width: calc(var(--sole) * 1.15);
-      height: 100%;
-      transform: translateX(-50%);
-      background: repeating-linear-gradient(180deg, rgba(255, 190, 120, 0.75) 0 2px, transparent 2px 7px);
-      -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 25%, transparent 72%);
-      mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 25%, transparent 72%);
-      animation: luccica 5s ease-in-out infinite alternate;
-    }
-    .riflesso.secondo {
-      width: calc(var(--sole) * 1.6);
-      opacity: 0.35;
-      background: repeating-linear-gradient(180deg, rgba(255, 110, 160, 0.8) 0 1px, transparent 1px 9px);
-      animation-duration: 7s;
-      animation-direction: alternate-reverse;
-    }
-    @keyframes luccica {
-      from { transform: translateX(-50%) scaleX(0.92); opacity: 0.75; }
-      to { transform: translateX(-50%) scaleX(1.06); opacity: 1; }
-    }
-    .sfondo::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at 50% 35%, transparent 50%, rgba(0, 0, 0, 0.5) 100%);
-    }
-    .grana {
-      position: absolute;
-      inset: 0;
-      opacity: 0.07;
-      background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27200%27%20height%3D%27200%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.8%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E");
-    }
-    .skyline {
-      position: absolute;
-      left: 0;
-      width: 100%;
-    }
-    .skyline.lontano { bottom: var(--orizzonte); height: 34vh; opacity: 0.95; }
-    .skyline.vicino { bottom: var(--orizzonte); height: 17vh; }
-    .palma {
-      position: absolute;
-      bottom: -6px;
-      height: min(50vh, 460px);
-      aspect-ratio: 260 / 400;
-      transform-origin: 38% 100%;
-      animation: ondeggia 9s ease-in-out infinite alternate;
-    }
-    .palma.sx { left: -3vw; }
-    .palma.sx2 { left: 8vw; height: min(38vh, 350px); animation-duration: 11s; animation-delay: -4s; }
-    .palma.dx { right: -4vw; height: min(40vh, 370px); transform: scaleX(-1); animation-duration: 10s; animation-delay: -2s; }
-    @keyframes ondeggia {
-      from { rotate: -1.2deg; }
-      to { rotate: 1.5deg; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .palma, .riflesso { animation: none; }
-    }
-
-    header { text-align: center; padding: 52px 20px 34px; }
-    header h1 {
-      margin: 0;
-      font-size: clamp(1.9rem, 6vw, 3rem);
-      font-weight: 800;
-      letter-spacing: 6px;
-      text-transform: uppercase;
-      color: #fff;
-      text-shadow: 0 2px 24px rgba(238, 74, 140, 0.35);
-    }
-    .filetto {
-      width: 72px;
-      height: 3px;
-      margin: 14px auto 14px;
-      background: linear-gradient(90deg, var(--arancio), var(--rosa));
-    }
-    header p {
-      margin: 0;
-      font-size: 13px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #cfc8e6;
-    }
-    .stato {
-      display: inline-block;
-      margin-top: 18px;
-      padding: 6px 14px;
-      border-radius: 4px;
-      background: rgba(7, 5, 13, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 13px;
-      color: #cfc8e6;
-    }
-    .stato strong { color: #fff; }
-
-    main {
-      width: min(820px, calc(100% - 24px));
-      margin: 0 auto 40px;
-      padding: 8px 18px 28px;
-      background: rgba(7, 5, 13, 0.78);
-      -webkit-backdrop-filter: blur(5px);
-      backdrop-filter: blur(5px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-    }
-    .sezione {
-      margin: 30px 0 14px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 3px;
-      color: var(--testo-soft);
-    }
-
-    /* Schede con immagine */
-    .card {
-      display: flex;
-      background: var(--scheda);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-left: 3px solid var(--rosa);
-      border-radius: 6px;
-      margin-bottom: 12px;
-      overflow: hidden;
-      text-decoration: none;
-      color: inherit;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .card:hover { background: var(--scheda-hover); border-left-color: var(--arancio); }
-    .thumb {
-      width: 220px;
-      flex-shrink: 0;
-      object-fit: cover;
-      background: #0e0b1a;
-    }
-    .corpo { padding: 16px 20px; display: flex; flex-direction: column; min-width: 0; }
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      margin-bottom: 8px;
-    }
-    .fonte {
-      padding: 2px 8px;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.09);
-      color: #d8d2ec;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-    .nuovo {
-      padding: 2px 7px;
-      border-radius: 3px;
-      background: var(--rosa);
-      color: #fff;
-      font-weight: 800;
-      font-size: 10px;
-      letter-spacing: 1px;
-    }
-    .data { color: var(--testo-soft); margin-left: auto; }
-    .card h3 { margin: 0 0 10px; font-size: 1.1rem; line-height: 1.35; font-weight: 700; }
-    .leggi { font-size: 13px; color: var(--arancio); font-weight: 600; margin-top: auto; }
-    .vuoto { text-align: center; color: var(--testo-soft); padding: 40px 0; }
-
-    /* Etichette di verifica */
-    .badge {
-      padding: 2px 7px;
-      border-radius: 3px;
-      font-weight: 800;
-      font-size: 10px;
-      letter-spacing: 1px;
-      cursor: help;
-    }
-    .v-ufficiale { background: #23805a; color: #fff; }
-    .v-confermato { background: #2f6fb5; color: #fff; }
-    .v-rumor { background: #d9902b; color: #1a1005; }
-    .v-nessuna { background: #4f4b5e; color: #f1eef8; }
-    .info {
-      display: inline-block;
-      width: 18px;
-      height: 18px;
-      margin-left: 10px;
-      border: 1px solid var(--testo-soft);
-      border-radius: 50%;
-      font-size: 11px;
-      font-weight: 700;
-      font-style: italic;
-      line-height: 16px;
-      text-align: center;
-      text-transform: none;
-      letter-spacing: 0;
-      color: var(--testo-soft);
-      text-decoration: none;
-      vertical-align: middle;
-    }
-    .info:hover { color: #fff; border-color: #fff; }
-    .legenda {
-      width: min(820px, calc(100% - 24px));
-      margin: 0 auto 14px;
-      padding: 14px 18px;
-      text-align: left;
-      background: rgba(7, 5, 13, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    .legenda .titolo-legenda {
-      margin-bottom: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: var(--testo-soft);
-    }
-    .legenda .voce { margin: 6px 0; }
-    .legenda .voce span { color: #d8d2ec; margin-left: 4px; }
-    .legenda .nota { margin-top: 10px; font-size: 12px; color: var(--testo-soft); }
-    .rm .badge { margin-right: 6px; }
-
+    ::selection { background: var(--rosa); color: #14060c; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--rosa); outline-offset: 3px; border-radius: 4px; }
     [hidden] { display: none !important; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .contenitore { width: min(var(--largh), calc(100% - 40px)); margin: 0 auto; }
+
+    /* Barra in alto */
+    .barra {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(14, 15, 19, 0.92);
+      -webkit-backdrop-filter: saturate(140%) blur(10px);
+      backdrop-filter: saturate(140%) blur(10px);
+      border-bottom: 0;
+    }
+    .barra::after { content: ""; display: block; height: 3px; background: linear-gradient(90deg, #5a1745 0%, #c23f5e 35%, #ff4f86 60%, #ff9a55 100%); }
+    .barra .contenitore { display: flex; align-items: center; gap: 28px; height: 64px; }
+    .logo { font-weight: 800; font-size: 22px; letter-spacing: 0.06em; text-decoration: none; text-transform: uppercase; white-space: nowrap; }
+    .logo b { color: var(--rosa); font-weight: 800; }
+    .naviga { display: flex; gap: 22px; }
+    .naviga a { font-weight: 600; font-size: 15px; color: var(--testo-2); text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
+    .naviga a:hover { color: var(--testo); border-bottom-color: var(--rosa); }
+    .cerca { position: relative; margin-left: auto; width: min(340px, 34vw); }
+    .cerca svg { position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--testo-2); stroke-width: 2; stroke-linecap: round; }
+    .cerca input {
+      width: 100%;
+      font: inherit;
+      font-size: 15px;
+      color: var(--testo);
+      background: var(--superficie-2);
+      border: 1px solid var(--linea);
+      border-radius: 8px;
+      padding: 9px 12px 9px 38px;
+    }
+    .cerca input::placeholder { color: #8f93a3; }
+    .cerca input:focus { outline: none; border-color: var(--rosa); background: var(--superficie); }
+    .aggiornato { font-size: 13px; color: var(--testo-2); white-space: nowrap; }
+    .aggiornato strong { color: var(--testo); font-weight: 600; }
+
+    /* Etichette */
+    .etichette { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nuovo, .badge {
+      display: inline-block;
+      padding: 3px 7px 2px;
+      border-radius: 4px;
+      font-family: "Barlow Condensed", "Barlow", sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+    }
+    .nuovo { background: var(--rosa); color: #14060c; }
+    .badge { cursor: help; }
+    .v-ufficiale { background: #1a7a4f; color: #fff; }
+    .v-confermato { background: #2f6fb5; color: #fff; }
+    .v-rumor { background: #e09a2f; color: #1a1005; }
+    .v-nessuna { background: transparent; color: #b9bccb; box-shadow: inset 0 0 0 1px #464a58; }
+    .principale .v-nessuna { background: rgba(14, 15, 19, 0.72); color: #e8e9ef; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+    .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--testo-2); }
+    .meta .fonte { font-weight: 600; color: var(--testo); }
+
+    /* Segnaposto quando manca la foto della fonte */
+    .media, .mini { display: block; position: relative; overflow: hidden; background: var(--tramonto); }
+    .media img, .mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(.2, .8, .2, 1); }
+
+    /* Apertura */
+    .apertura { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; margin-top: 28px; }
+    .principale { position: relative; display: block; min-height: 460px; border-radius: 12px; overflow: hidden; text-decoration: none; }
+    .principale .media { position: absolute; inset: 0; }
+    .principale .media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 8, 12, 0) 35%, rgba(8, 8, 12, 0.6) 62%, rgba(8, 8, 12, 0.94) 100%); }
+    .principale-testo { position: absolute; left: 0; right: 0; bottom: 0; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+    .principale h2 { margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.35rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.01em; max-width: 26ch; text-wrap: balance; }
+    .principale .meta { color: #d3d5de; }
+    .principale:hover img, .card:hover img, .laterale:hover img { transform: scale(1.04); }
+    .principale:hover h2 { text-decoration: underline; text-decoration-color: var(--rosa); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+    .laterali { display: flex; flex-direction: column; }
+    .laterale { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--linea); text-decoration: none; }
+    .laterale:first-child { padding-top: 0; }
+    .laterale:last-child { border-bottom: 0; }
+    .mini { aspect-ratio: 16 / 10; border-radius: 8px; }
+    .laterale-testo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .laterale h3 { margin: 0; font-size: 17px; line-height: 1.28; font-weight: 700; }
+    .laterale:hover h3, .card:hover h3 { color: #ffd1df; }
+    .laterale .meta { font-size: 13px; }
 
     /* Scheda rapida */
     .scheda-rapida {
-      margin: 18px 0 6px;
-      padding: 14px 18px;
-      background: var(--scheda);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-left: 3px solid var(--arancio);
-      border-radius: 6px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 6px 28px;
+      margin-top: 28px;
+      padding: 18px 24px;
+      background:
+        radial-gradient(120% 180% at 100% 100%, rgba(255, 154, 85, 0.22) 0%, transparent 55%),
+        linear-gradient(100deg, rgba(90, 23, 69, 0.55) 0%, rgba(194, 63, 94, 0.28) 55%, rgba(26, 28, 35, 0.9) 100%),
+        var(--superficie);
+      border: 1px solid rgba(255, 154, 85, 0.28);
+      border-radius: 12px;
     }
-    .titolo-scheda {
-      margin-bottom: 10px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: var(--testo-soft);
-    }
-    .voci-scheda { display: flex; flex-wrap: wrap; gap: 14px 32px; }
-    .vs { display: flex; flex-direction: column; gap: 2px; }
-    .vs-e { font-size: 11px; color: var(--testo-soft); text-transform: uppercase; letter-spacing: 1px; }
-    .vs-v { font-size: 15px; font-weight: 700; }
-    .nota-scheda { margin-top: 10px; font-size: 12px; color: var(--testo-soft); }
-    .nota-scheda a { color: var(--arancio); }
+    .scheda-rapida h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.02em; }
+    .scheda-rapida dl { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 36px; }
+    .vs dt { font-size: 13px; color: var(--testo-2); }
+    .vs dd { margin: 0; font-size: 16px; font-weight: 700; }
+    .nota-scheda { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; color: var(--testo-2); }
+    .nota-scheda a { color: var(--arancio); text-underline-offset: 3px; }
 
-    /* Ricerca e filtri */
-    .filtri { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-    .filtri input, .filtri select, .filtri button {
-      font: inherit;
-      font-size: 14px;
-      color: var(--testo);
-      background: var(--scheda);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 6px;
-      padding: 9px 12px;
+    /* Sezioni */
+    .blocco { margin-top: 56px; }
+    .titolo-sezione { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 26px; font-weight: 800; letter-spacing: -0.005em; }
+    .titolo-sezione::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(135deg, #ff4f86, #ff9a55); }
+    .info {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--linea);
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--testo-2);
+      text-decoration: none;
     }
-    .filtri input { flex: 1 1 100%; min-width: 0; }
-    .filtri select { flex: 1 1 150px; min-width: 0; }
-    .filtri select option { background: #141120; color: #f1eef8; }
-    .filtri input:focus, .filtri select:focus, .filtri button:focus { outline: 2px solid var(--rosa); outline-offset: 1px; }
-    .filtri button { cursor: pointer; }
-    .filtri button:hover { background: var(--scheda-hover); }
-    .risultati { margin: 0 0 12px; font-size: 12px; color: var(--testo-soft); }
+    .info:hover { color: var(--testo); border-color: var(--testo-2); }
+    .info svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+    .info .punto { fill: currentColor; }
+    .fresco { margin-left: auto; font-size: 14px; font-weight: 500; color: var(--testo-2); display: none; }
+    .fresco strong { color: var(--testo); font-weight: 600; }
+
+    /* Filtri */
+    .filtri { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 22px; }
+    .filtri select, .filtri button {
+      font: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--testo);
+      background: var(--superficie-2);
+      border: 1px solid var(--linea);
+      border-radius: 8px;
+      padding: 9px 34px 9px 12px;
+      min-width: 0;
+    }
+    .filtri select {
+      -webkit-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23a3a7b6' stroke-width='1.6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 12px 8px;
+      cursor: pointer;
+    }
+    .filtri select option { background: #17191f; color: #f4f2ee; }
+    .filtri select:hover, .filtri button:hover { border-color: #444958; }
+    .filtri button { padding-right: 12px; cursor: pointer; color: var(--rosa); }
+    .risultati { font-size: 14px; color: var(--testo-2); }
     .risultati:empty { display: none; }
+    .vuoto { text-align: center; color: var(--testo-2); padding: 40px 0; }
+
+    /* Griglia */
+    .griglia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+    .card { display: flex; flex-direction: column; gap: 14px; text-decoration: none; }
+    .card .media { aspect-ratio: 16 / 9; border-radius: 10px; }
+    .corpo { display: flex; flex-direction: column; gap: 8px; }
+    .card h3 { margin: 0; font-size: 19px; line-height: 1.28; font-weight: 700; text-wrap: pretty; }
 
     /* Archivio */
-    details {
-      background: var(--scheda);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 6px;
-      margin-bottom: 8px;
-      overflow: hidden;
-    }
-    summary { cursor: pointer; padding: 13px 18px; font-weight: 700; list-style: none; }
+    details { border-top: 1px solid var(--linea); }
+    details:last-child { border-bottom: 1px solid var(--linea); }
+    summary { display: flex; align-items: baseline; gap: 12px; padding: 16px 4px; cursor: pointer; list-style: none; font-size: 19px; font-weight: 700; }
     summary::-webkit-details-marker { display: none; }
-    summary::before { content: "\\25B8  "; color: var(--rosa); }
-    details[open] summary::before { content: "\\25BE  "; }
-    .conta { color: var(--testo-soft); font-weight: 400; font-size: 13px; margin-left: 8px; }
-    .riga {
-      display: block;
-      padding: 10px 18px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      text-decoration: none;
-      color: inherit;
+    summary::after {
+      content: "";
+      margin-left: auto;
+      align-self: center;
+      width: 14px;
+      height: 14px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1 7h12M7 1v12' fill='none' stroke='%23a3a7b6' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
     }
-    .riga:hover { background: var(--scheda-hover); }
-    .rt { display: block; font-size: 15px; }
-    .rm { display: block; font-size: 12px; color: var(--testo-soft); margin-top: 2px; }
+    details[open] summary::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1 7h12' fill='none' stroke='%23a3a7b6' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    summary:hover { color: #ffd1df; }
+    .conta { font-size: 14px; font-weight: 500; color: var(--testo-2); }
+    .righe { padding-bottom: 12px; }
+    .riga { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 11px 4px; border-top: 1px solid #1f222a; text-decoration: none; }
+    .riga:hover { background: var(--superficie); }
+    .riga:hover .rt { color: #ffd1df; }
+    .riga-data { font-size: 14px; color: var(--testo-2); font-variant-numeric: tabular-nums; }
+    .rt { font-size: 16px; font-weight: 500; line-height: 1.35; }
+    .rm { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--testo-2); white-space: nowrap; }
 
-    footer { text-align: center; padding: 0 20px 40px; color: #cfc8e6; font-size: 12px; }
-    footer > span {
-      display: inline-block;
-      padding: 8px 16px;
-      border-radius: 4px;
-      background: rgba(7, 5, 13, 0.75);
+    /* Legenda e piè di pagina */
+    .legenda { margin-top: 56px; padding: 24px; background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; }
+    .legenda .titolo-sezione { font-size: 20px; }
+    .legenda ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .legenda li { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; color: #d3d5de; }
+    .legenda li > :first-child { flex: 0 0 auto; min-width: 92px; text-align: center; }
+    .legenda .nota { margin: 16px 0 0; font-size: 14px; color: var(--testo-2); max-width: 75ch; }
+    footer { margin: 40px 0 0; padding: 24px 0 40px; border-top: 1px solid var(--linea); font-size: 14px; color: var(--testo-2); }
+    footer .contenitore { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+    footer .logo { font-size: 16px; color: var(--testo); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .media img, .mini img { transition: none; }
     }
-
+    @media (max-width: 1080px) {
+      .naviga, .aggiornato { display: none; }
+      .fresco { display: inline; }
+      .griglia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .apertura { grid-template-columns: 1fr; }
+      .principale { min-height: 380px; }
+      .scheda-rapida { grid-template-columns: 1fr; }
+    }
     @media (max-width: 600px) {
-      .sfondo { --orizzonte: 11vh; --sole: 78vw; --sole-x: 58%; }
-      .skyline.lontano { height: 24vh; }
-      .skyline.vicino { height: 12vh; }
-      .palma { opacity: 0.8; }
-      .palma.sx2 { display: none; }
-      header h1 { letter-spacing: 4px; }
-      .card { flex-direction: column; }
-      .thumb { width: 100%; height: 190px; }
-      .data { margin-left: 0; width: 100%; }
+      .contenitore { width: calc(100% - 28px); }
+      .barra .contenitore { gap: 14px; height: 58px; }
+      .logo { font-size: 19px; }
+      .cerca { width: auto; flex: 1; }
+      .principale { min-height: 340px; border-radius: 10px; }
+      .principale-testo { padding: 20px; }
+      .laterale { grid-template-columns: 104px minmax(0, 1fr); }
+      .griglia { grid-template-columns: 1fr; gap: 28px; }
+      .griglia .card:nth-child(n+4) { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding-top: 16px; border-top: 1px solid var(--linea); margin-top: -12px; }
+      .griglia .card:nth-child(n+4) .media { aspect-ratio: 16 / 10; border-radius: 8px; }
+      .griglia .card:nth-child(n+4) h3 { font-size: 17px; }
+      .griglia .card:nth-child(n+4) .meta { font-size: 13px; }
+      .filtri select { flex: 1 1 calc(50% - 10px); }
+      .riga { grid-template-columns: 44px minmax(0, 1fr); }
+      .rm { grid-column: 2; white-space: normal; }
+      .blocco { margin-top: 44px; }
     }
   </style>
 </head>
 <body>
-  <div class="sfondo" aria-hidden="true">
-    <svg class="stelle" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMin slice"><g fill="#fff2e0"><circle cx="1175" cy="420" r="0.8" opacity="0.9"/><circle cx="1561" cy="133" r="0.8" opacity="0.35"/><circle cx="298" cy="339" r="1.2" opacity="0.9"/><circle cx="1555" cy="376" r="1" opacity="0.7"/><circle cx="1577" cy="11" r="1" opacity="0.9"/><circle cx="405" cy="373" r="1" opacity="0.35"/><circle cx="395" cy="288" r="1.2" opacity="0.7"/><circle cx="1357" cy="411" r="1.2" opacity="0.35"/><circle cx="869" cy="171" r="0.8" opacity="0.7"/><circle cx="839" cy="412" r="1" opacity="0.9"/><circle cx="1432" cy="48" r="0.8" opacity="0.7"/><circle cx="199" cy="23" r="1.2" opacity="0.5"/><circle cx="1342" cy="184" r="1" opacity="0.5"/><circle cx="1054" cy="294" r="1.6" opacity="0.35"/><circle cx="1297" cy="185" r="0.8" opacity="0.9"/><circle cx="623" cy="182" r="1.2" opacity="0.35"/><circle cx="183" cy="256" r="1.6" opacity="0.5"/><circle cx="239" cy="311" r="1.6" opacity="0.7"/><circle cx="639" cy="368" r="0.8" opacity="0.9"/><circle cx="990" cy="114" r="0.8" opacity="0.5"/><circle cx="1429" cy="267" r="0.8" opacity="0.5"/><circle cx="1593" cy="86" r="0.8" opacity="0.7"/><circle cx="1142" cy="343" r="1.2" opacity="0.7"/><circle cx="767" cy="193" r="1.2" opacity="0.9"/><circle cx="592" cy="64" r="1.6" opacity="0.9"/><circle cx="110" cy="94" r="1" opacity="0.9"/><circle cx="196" cy="225" r="0.8" opacity="0.35"/><circle cx="1235" cy="343" r="1" opacity="0.9"/><circle cx="778" cy="407" r="0.8" opacity="0.9"/><circle cx="964" cy="155" r="1.6" opacity="0.9"/><circle cx="175" cy="98" r="1.6" opacity="0.7"/><circle cx="924" cy="249" r="1.6" opacity="0.5"/><circle cx="37" cy="11" r="1.2" opacity="0.35"/><circle cx="514" cy="301" r="1" opacity="0.5"/><circle cx="524" cy="257" r="1" opacity="0.7"/><circle cx="1058" cy="130" r="1" opacity="0.9"/><circle cx="1253" cy="248" r="1" opacity="0.9"/><circle cx="1344" cy="245" r="1" opacity="0.5"/><circle cx="1477" cy="193" r="1" opacity="0.7"/><circle cx="1299" cy="412" r="1" opacity="0.7"/><circle cx="750" cy="337" r="0.8" opacity="0.9"/><circle cx="1422" cy="308" r="1" opacity="0.7"/><circle cx="1323" cy="203" r="1" opacity="0.5"/><circle cx="595" cy="286" r="0.8" opacity="0.9"/><circle cx="116" cy="93" r="0.8" opacity="0.35"/><circle cx="1396" cy="367" r="1" opacity="0.7"/><circle cx="1018" cy="301" r="0.8" opacity="0.5"/><circle cx="316" cy="137" r="1.2" opacity="0.35"/><circle cx="864" cy="412" r="1.2" opacity="0.9"/><circle cx="155" cy="240" r="0.8" opacity="0.35"/><circle cx="759" cy="185" r="0.8" opacity="0.5"/><circle cx="1242" cy="162" r="0.8" opacity="0.35"/><circle cx="1286" cy="342" r="0.8" opacity="0.35"/><circle cx="92" cy="330" r="1" opacity="0.9"/><circle cx="1482" cy="35" r="1.6" opacity="0.35"/><circle cx="1436" cy="282" r="0.8" opacity="0.35"/><circle cx="329" cy="316" r="1.6" opacity="0.7"/><circle cx="1339" cy="231" r="1" opacity="0.35"/><circle cx="1305" cy="70" r="0.8" opacity="0.9"/><circle cx="981" cy="398" r="1" opacity="0.9"/><circle cx="1143" cy="141" r="1" opacity="0.35"/><circle cx="597" cy="186" r="1" opacity="0.7"/><circle cx="69" cy="42" r="1.2" opacity="0.7"/><circle cx="573" cy="140" r="1" opacity="0.9"/><circle cx="909" cy="190" r="0.8" opacity="0.35"/><circle cx="511" cy="417" r="1.2" opacity="0.5"/><circle cx="1096" cy="381" r="0.8" opacity="0.5"/><circle cx="688" cy="189" r="0.8" opacity="0.35"/><circle cx="1515" cy="391" r="0.8" opacity="0.9"/><circle cx="703" cy="39" r="0.8" opacity="0.35"/></g></svg>
-    <div class="bagliore"></div>
-    <div class="sole"></div>
-    <svg class="skyline lontano" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300V231H42V300ZM20 231V202H22V231ZM42 300V114H87V300ZM87 300V195H114V300ZM99 195V166H101V195ZM117 300V178H142V300ZM128 178V148H130V178ZM142 300V176H200V300ZM200 300V233H257V300ZM227 233V218H229V233ZM261 300V179H302V300ZM280 179V149H282V179ZM306 300V226H368V300ZM368 300V243H426V300ZM430 300V151H479V300ZM482 300V212H527V300ZM503 212V193H505V212ZM527 300V212H585V300ZM590 300V214H640V300ZM614 214V186H616V214ZM643 300V154H675V300ZM678 300V98H702V300ZM708 300V207H750V300ZM754 300V242H805V300ZM808 300V98H874V300ZM876 300V177H939V300ZM941 300V201H1008V300ZM1011 300V229H1055V300ZM1056 300V234H1096V300ZM1102 300V240H1155V300ZM1157 300V195H1187V300ZM1171 195V170H1173V195ZM1189 300V202H1254V300ZM1220 202V185H1222V202ZM1255 300V166H1291V300ZM1295 300V217H1328V300ZM1310 217V188H1312V217ZM1330 300V178H1391V300ZM1359 178V150H1361V178ZM1395 300V164H1458V300ZM1464 300V179H1529V300ZM1529 300V169H1581V300ZM1554 169V151H1556V169ZM1584 300V236H1616V300ZM1599 236V224H1601V236Z" fill="#150c25"/><path d="M19 250h3v4h-3ZM47 143h3v4h-3ZM47 263h3v4h-3ZM54 203h3v4h-3ZM54 243h3v4h-3ZM68 153h3v4h-3ZM68 213h3v4h-3ZM75 213h3v4h-3ZM75 263h3v4h-3ZM99 224h3v4h-3ZM122 207h3v4h-3ZM129 197h3v4h-3ZM129 227h3v4h-3ZM161 195h3v4h-3ZM161 215h3v4h-3ZM161 235h3v4h-3ZM168 205h3v4h-3ZM168 275h3v4h-3ZM175 225h3v4h-3ZM247 272h3v4h-3ZM280 228h3v4h-3ZM318 255h3v4h-3ZM325 265h3v4h-3ZM353 235h3v4h-3ZM353 255h3v4h-3ZM435 240h3v4h-3ZM442 250h3v4h-3ZM449 160h3v4h-3ZM449 210h3v4h-3ZM456 290h3v4h-3ZM508 221h3v4h-3ZM508 261h3v4h-3ZM595 233h3v4h-3ZM595 263h3v4h-3ZM595 273h3v4h-3ZM623 273h3v4h-3ZM648 203h3v4h-3ZM662 163h3v4h-3ZM662 193h3v4h-3ZM683 167h3v4h-3ZM690 107h3v4h-3ZM690 277h3v4h-3ZM727 286h3v4h-3ZM741 216h3v4h-3ZM813 147h3v4h-3ZM820 207h3v4h-3ZM820 287h3v4h-3ZM834 187h3v4h-3ZM841 167h3v4h-3ZM848 167h3v4h-3ZM855 147h3v4h-3ZM862 107h3v4h-3ZM862 207h3v4h-3ZM902 246h3v4h-3ZM909 226h3v4h-3ZM909 276h3v4h-3ZM916 266h3v4h-3ZM916 276h3v4h-3ZM946 230h3v4h-3ZM960 210h3v4h-3ZM960 290h3v4h-3ZM974 220h3v4h-3ZM1044 258h3v4h-3ZM1075 253h3v4h-3ZM1169 204h3v4h-3ZM1201 241h3v4h-3ZM1215 251h3v4h-3ZM1260 195h3v4h-3ZM1267 245h3v4h-3ZM1274 265h3v4h-3ZM1281 225h3v4h-3ZM1281 265h3v4h-3ZM1300 266h3v4h-3ZM1335 217h3v4h-3ZM1342 217h3v4h-3ZM1349 207h3v4h-3ZM1349 267h3v4h-3ZM1349 277h3v4h-3ZM1363 217h3v4h-3ZM1414 283h3v4h-3ZM1421 283h3v4h-3ZM1428 253h3v4h-3ZM1428 263h3v4h-3ZM1449 253h3v4h-3ZM1490 188h3v4h-3ZM1497 278h3v4h-3ZM1534 218h3v4h-3ZM1534 268h3v4h-3ZM1541 208h3v4h-3ZM1541 248h3v4h-3ZM1541 268h3v4h-3ZM1541 288h3v4h-3ZM1548 198h3v4h-3ZM1548 208h3v4h-3ZM1548 228h3v4h-3ZM1548 248h3v4h-3ZM1555 198h3v4h-3ZM1562 258h3v4h-3ZM1569 218h3v4h-3ZM1603 275h3v4h-3Z" fill="#ffb36b" opacity="0.7"/><path d="M33 250h3v4h-3ZM33 260h3v4h-3ZM33 270h3v4h-3ZM47 273h3v4h-3ZM54 183h3v4h-3ZM61 173h3v4h-3ZM61 253h3v4h-3ZM68 243h3v4h-3ZM75 273h3v4h-3ZM92 214h3v4h-3ZM122 247h3v4h-3ZM154 235h3v4h-3ZM212 262h3v4h-3ZM240 242h3v4h-3ZM240 252h3v4h-3ZM280 238h3v4h-3ZM346 275h3v4h-3ZM360 235h3v4h-3ZM435 170h3v4h-3ZM435 190h3v4h-3ZM456 230h3v4h-3ZM456 240h3v4h-3ZM463 180h3v4h-3ZM595 223h3v4h-3ZM616 223h3v4h-3ZM616 263h3v4h-3ZM630 273h3v4h-3ZM630 283h3v4h-3ZM648 283h3v4h-3ZM655 223h3v4h-3ZM655 253h3v4h-3ZM655 273h3v4h-3ZM683 187h3v4h-3ZM683 287h3v4h-3ZM690 267h3v4h-3ZM734 216h3v4h-3ZM813 137h3v4h-3ZM813 157h3v4h-3ZM827 247h3v4h-3ZM862 227h3v4h-3ZM881 186h3v4h-3ZM881 286h3v4h-3ZM888 276h3v4h-3ZM895 216h3v4h-3ZM902 226h3v4h-3ZM916 286h3v4h-3ZM923 206h3v4h-3ZM946 210h3v4h-3ZM988 250h3v4h-3ZM995 240h3v4h-3ZM1068 283h3v4h-3ZM1107 259h3v4h-3ZM1114 269h3v4h-3ZM1135 289h3v4h-3ZM1194 281h3v4h-3ZM1201 271h3v4h-3ZM1208 251h3v4h-3ZM1243 251h3v4h-3ZM1267 235h3v4h-3ZM1307 236h3v4h-3ZM1321 246h3v4h-3ZM1321 266h3v4h-3ZM1335 227h3v4h-3ZM1335 237h3v4h-3ZM1342 237h3v4h-3ZM1349 227h3v4h-3ZM1363 237h3v4h-3ZM1363 287h3v4h-3ZM1377 197h3v4h-3ZM1377 207h3v4h-3ZM1384 197h3v4h-3ZM1400 223h3v4h-3ZM1400 233h3v4h-3ZM1400 253h3v4h-3ZM1414 253h3v4h-3ZM1428 223h3v4h-3ZM1428 283h3v4h-3ZM1476 268h3v4h-3ZM1511 188h3v4h-3ZM1518 218h3v4h-3ZM1518 288h3v4h-3ZM1534 278h3v4h-3ZM1541 238h3v4h-3ZM1562 198h3v4h-3ZM1569 228h3v4h-3ZM1589 265h3v4h-3Z" fill="#ffb36b" opacity="0.35"/></svg>
-    <svg class="skyline vicino" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300V249H32V300ZM37 300V245H77V300ZM83 300V224H135V300ZM136 300V242H190V300ZM190 300V252H212V300ZM215 300V266H241V300ZM242 300V197H278V300ZM283 300V236H331V300ZM333 300V244H389V300ZM394 300V274H439V300ZM445 300V268H472V300ZM472 300V265H523V300ZM525 300V244H572V300ZM577 300V245H601V300ZM602 300V226H628V300ZM633 300V227H697V300ZM701 300V271H769V300ZM772 300V223H829V300ZM831 300V241H862V300ZM864 300V243H914V300ZM917 300V237H963V300ZM963 300V230H995V300ZM998 300V216H1020V300ZM1024 300V242H1093V300ZM1097 300V240H1139V300ZM1139 300V233H1172V300ZM1174 300V253H1217V300ZM1219 300V269H1256V300ZM1262 300V226H1295V300ZM1296 300V273H1361V300ZM1366 300V249H1403V300ZM1404 300V207H1473V300ZM1475 300V243H1528V300ZM1529 300V265H1566V300ZM1569 300V226H1617V300Z" fill="#06040b"/></svg>
-    <div class="mare"><div class="riflesso secondo"></div><div class="riflesso"></div></div>
-    <div class="grana"></div>
-    <svg class="palma sx" viewBox="0 0 260 400">
-      <defs>
-        <g id="palma" fill="#06040b">
-          <path d="M100 400 C104 300 118 220 130 150" fill="none" stroke="#06040b" stroke-width="8"/>
-          <path d="M130 150 C105 105 60 100 17 135 C60 125 100 130 130 150Z"/>
-          <path d="M130 150 C110 120 85 80 50 62 C80 90 105 115 130 150Z"/>
-          <path d="M130 150 C135 110 145 75 165 48 C155 85 145 115 130 150Z"/>
-          <path d="M130 150 C155 110 200 100 243 130 C200 125 160 132 130 150Z"/>
-          <path d="M130 150 C150 125 190 95 222 85 C195 110 160 130 130 150Z"/>
-          <path d="M130 150 C95 150 50 170 25 215 C60 180 95 165 130 150Z"/>
-          <path d="M130 150 C165 150 210 170 235 215 C200 180 165 165 130 150Z"/>
-        </g>
-      </defs>
-      <use href="#palma"/>
-    </svg>
-    <svg class="palma sx2" viewBox="0 0 260 400"><use href="#palma"/></svg>
-    <svg class="palma dx" viewBox="0 0 260 400"><use href="#palma"/></svg>
-  </div>
-  <header>
-    <h1>GTA 6 News</h1>
-    <div class="filetto"></div>
-    <p>Tutte le ultime notizie, raccolte in automatico</p>
-    <div class="stato"><strong>{{NUMERO}}</strong> notizie raccolte &middot; aggiornato il {{AGGIORNATO}}</div>
+  <header class="barra">
+    <div class="contenitore">
+      <a class="logo" href="#">GTA <b>6</b> News</a>
+      <nav class="naviga" aria-label="Sezioni">
+        <a href="#ultime">Ultime</a>
+        <a href="#archivio">Archivio</a>
+        {{SCORCIATOIE}}
+        <a href="#etichette">Etichette</a>
+      </nav>
+      {{RICERCA}}
+      <span class="aggiornato">Aggiornato alle <strong>{{AGGIORNATO_BREVE}}</strong> &middot; {{NUMERO}} notizie</span>
+    </div>
   </header>
-  <main>
+  <main class="contenitore">
+    <h1 class="sr">GTA 6 News: tutte le ultime notizie su GTA 6, aggiornate il {{AGGIORNATO}}</h1>
+    {{APERTURA}}
     {{SCHEDA_RAPIDA}}
-    <h2 class="sezione">Ultime notizie{{INFO}}</h2>
-    {{FILTRI}}
-    {{SCHEDE}}
+    <section id="ultime" class="blocco">
+      <h2 class="titolo-sezione">Ultime notizie {{INFO}}<span class="fresco">Aggiornato alle <strong>{{AGGIORNATO_BREVE}}</strong></span></h2>
+      {{FILTRI}}
+      {{SCHEDE}}
+    </section>
     {{ARCHIVIO}}
+    {{LEGENDA}}
   </main>
   <footer>
-    {{LEGENDA}}
-    <span>Ogni notizia rimanda all'articolo originale.{{NOTA}} Sito non ufficiale, non affiliato a Rockstar Games.</span>
+    <div class="contenitore">
+      <span class="logo">GTA <b>6</b> News</span>
+      <span>Ogni notizia rimanda all'articolo originale.{{NOTA}} Sito non ufficiale, non affiliato a Rockstar Games. Aggiornato il {{AGGIORNATO}}.</span>
+    </div>
   </footer>
   <script>
     (function () {
@@ -1027,6 +965,7 @@ MODELLO = """<!DOCTYPE html>
       var risultati = document.getElementById('risultati');
       var nessuno = document.getElementById('nessuno');
       var arch = document.getElementById('archivio');
+      var apertura = document.querySelector('.apertura');
       var voci = Array.prototype.slice.call(document.querySelectorAll('[data-testo]'));
       var dettagli = Array.prototype.slice.call(document.querySelectorAll('details'));
 
@@ -1053,13 +992,28 @@ MODELLO = """<!DOCTYPE html>
           d.open = attivo && n > 0;
         });
         if (arch) arch.hidden = attivo && arch.querySelectorAll('[data-testo]:not([hidden])').length === 0;
+        if (apertura) apertura.hidden = attivo && apertura.querySelectorAll('[data-testo]:not([hidden])').length === 0;
         azzera.hidden = !attivo;
         risultati.textContent = attivo ? (visibili === 1 ? 'Mostrata 1 notizia su ' : 'Mostrate ' + visibili + ' notizie su ') + voci.length : '';
         nessuno.hidden = !(attivo && visibili === 0);
       }
 
-      cerca.addEventListener('input', applica);
+      cerca.addEventListener('input', function () {
+        applica();
+        if (cerca.value.trim()) {
+          var ultime = document.getElementById('ultime');
+          if (ultime && ultime.getBoundingClientRect().top > window.innerHeight) ultime.scrollIntoView();
+        }
+      });
       [fFonte, fVer, fArg].forEach(function (el) { el.addEventListener('change', applica); });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-argomento]'), function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          fArg.value = a.getAttribute('data-argomento');
+          applica();
+          document.getElementById('ultime').scrollIntoView();
+        });
+      });
       azzera.addEventListener('click', function () {
         cerca.value = ''; fFonte.value = ''; fVer.value = ''; fArg.value = '';
         applica();
@@ -1073,14 +1027,18 @@ MODELLO = """<!DOCTYPE html>
 
 pagina = (
     MODELLO.replace("{{NUMERO}}", str(len(tutte)))
+    .replace("{{AGGIORNATO_BREVE}}", aggiornato_breve)
     .replace("{{AGGIORNATO}}", aggiornato)
     .replace("{{LEGENDA}}", legenda)
     .replace("{{INFO}}", info)
     .replace("{{SCHEDA_RAPIDA}}", scheda_rapida)
+    .replace("{{RICERCA}}", ricerca)
+    .replace("{{SCORCIATOIE}}", scorciatoie)
     .replace("{{FILTRI}}", filtri)
     .replace("{{DESCRIZIONE}}", descrizione)
     .replace("{{SITO_URL}}", SITO_URL)
     .replace("{{NOTA}}", " I titoli delle fonti inglesi sono tradotti automaticamente." if TRADUZIONE_ATTIVA else "")
+    .replace("{{APERTURA}}", apertura)
     .replace("{{SCHEDE}}", schede)
     .replace("{{ARCHIVIO}}", archivio_html)
 )
