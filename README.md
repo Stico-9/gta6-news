@@ -10,7 +10,7 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 
 - Le ultime notizie con immagine di anteprima, titolo, fonte e data
 - Etichetta **NUOVO** per le notizie delle ultime 24 ore
-- Etichette di verifica automatiche: **RUMOR**, **CONFERMATO**, **UFFICIALE**
+- Etichette di verifica automatiche: **RUMOR**, **CONFERMATO**, **UFFICIALE** e l'etichetta neutra **NOTIZIA**
 - Un **archivio** delle notizie più vecchie, raggruppate per mese
 - **Ricerca e filtri** per fonte, etichetta e argomento
 - Una **scheda rapida** con i dati ufficiali (uscita, piattaforme, versione PC)
@@ -47,8 +47,9 @@ Le etichette sono **assegnate in automatico** guardando la fonte e le parole del
 | **UFFICIALE** | Il link porta a rockstargames.com o take2games.com |
 | **CONFERMATO** | Il titolo cita Rockstar o Take-Two insieme a parole come "conferma", "annuncia", "ufficiale" |
 | **RUMOR** | Il titolo parla di indiscrezioni, leak, voci o notizie non confermate |
+| **NOTIZIA** | Nessuno dei casi precedenti: nel titolo non ci sono segnali di rumor né di conferma ufficiale. Etichetta neutra (grigia): verificare sempre la fonte |
 
-Nel dubbio vince "rumor": un titolo ambiguo non viene mai presentato come una conferma. La legenda completa, con tutte le etichette, è sempre visibile in fondo alla pagina.
+Nel dubbio vince "rumor": un titolo ambiguo non viene mai presentato come una conferma. "Notizia" non è una garanzia di affidabilità. Nel codice e nei filtri queste notizie hanno il valore interno `nessuna` (attributo `data-verifica="nessuna"`); nel menu dei filtri compaiono come "Notizia". La legenda completa, con tutte le etichette, è sempre visibile in fondo alla pagina.
 
 ## Ricerca e filtri
 
