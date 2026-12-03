@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T00:00:00Z",
+  "generatedAt": "2026-12-04T00:00:00Z",
   "title": "Design System: GTA 6 News",
   "extensions": {
     "colorMeta": {
@@ -10,64 +10,79 @@
       "linea": { "role": "neutral", "displayName": "Linea", "canonical": "#2a2e38", "tonalRamp": ["#1f222a", "#2a2e38", "#3c404b", "#555c6c", "#8d95a8", "#afb4c1", "#d1d3da", "#f1f2f3"] },
       "testo": { "role": "neutral", "displayName": "Bianco Caldo", "canonical": "#f4f2ee", "tonalRamp": ["#2b2821", "#4e4739", "#72664f", "#978664", "#afa286", "#c5bcab", "#dcd7ce", "#f4f2ee"] },
       "testo-2": { "role": "neutral", "displayName": "Grigio Metadati", "canonical": "#a3a7b6", "tonalRamp": ["#232529", "#3e4049", "#575b6a", "#70768b", "#a3a7b6", "#b1b4bf", "#d2d3d9", "#f1f2f3"] },
+      "grigio-chiaro": { "role": "neutral", "displayName": "Grigio Chiaro", "canonical": "#d3d5de", "tonalRamp": ["#22232a", "#3b3e4b", "#555a6c", "#7a8096", "#a3a8b9", "#bfc2ce", "#d3d5de", "#f1f2f5"] },
+      "lilla-scheda": { "role": "neutral", "displayName": "Lilla Scheda", "canonical": "#c9bfd0", "tonalRamp": ["#26212a", "#41374a", "#5d4f69", "#7c6b8a", "#a092ab", "#b8acc1", "#c9bfd0", "#f3f0f5"] },
       "rosa-tramonto": { "role": "primary", "displayName": "Rosa Tramonto", "canonical": "#ff4f86", "tonalRamp": ["#3f0e1d", "#751131", "#b20f42", "#f50651", "#ff4f86", "#f47ca1", "#f4b6c9", "#faeaef"] },
       "rosa-chiaro": { "role": "primary", "displayName": "Rosa Chiaro (hover titoli)", "canonical": "#ffd1df", "tonalRamp": ["#3f0e1d", "#751130", "#b20f41", "#f5064f", "#fa3c76", "#f47ca0", "#ffd1df", "#faeaef"] },
       "arancio": { "role": "secondary", "displayName": "Arancio Tramonto", "canonical": "#ff9a55", "tonalRamp": ["#3f220e", "#753a11", "#b2510f", "#f56706", "#ff9a55", "#f4ad7c", "#f4cfb6", "#faf1ea"] },
+      "viola-notte": { "role": "tertiary", "displayName": "Viola Notte", "canonical": "#1a0c30", "tonalRamp": ["#1a0c30", "#2e1a52", "#45287a", "#5f3aa3", "#8463c0", "#a691d3", "#cbc0e5", "#f1edf8"] },
       "prugna": { "role": "tertiary", "displayName": "Prugna", "canonical": "#5a1745", "tonalRamp": ["#35182c", "#5a1745", "#913073", "#c43798", "#d362b0", "#dc94c5", "#e8c3dc", "#f7edf4"] },
+      "prugna-bagliore": { "role": "tertiary", "displayName": "Prugna Bagliore", "canonical": "#7a1d52", "tonalRamp": ["#33101f", "#5a1745", "#7a1d52", "#a8306f", "#cc5a93", "#db8db5", "#eabfd6", "#f8eef3"] },
       "cremisi": { "role": "tertiary", "displayName": "Cremisi", "canonical": "#c23f5e", "tonalRamp": ["#331a20", "#5d2936", "#8b364a", "#c23f5e", "#cc6a81", "#d799a8", "#e5c5cd", "#f6eef0"] },
+      "sagoma-citta": { "role": "neutral", "displayName": "Sagoma Città", "canonical": "#160f20" },
+      "sagoma-palma": { "role": "neutral", "displayName": "Sagoma Palma", "canonical": "#170f21" },
       "inchiostro-su-rosa": { "role": "neutral", "displayName": "Inchiostro su rosa", "canonical": "#14060c" },
-      "ufficiale": { "role": "semantic", "displayName": "Verde Ufficiale", "canonical": "#1a7a4f", "tonalRamp": ["#163628", "#1a7a4f", "#2c9566", "#30cb86", "#5dd8a1", "#91dfbc", "#c1e9d7", "#edf8f3"] },
-      "confermato": { "role": "semantic", "displayName": "Blu Confermato", "canonical": "#2f6fb5", "tonalRamp": ["#182635", "#264261", "#2f6fb5", "#387bc4", "#6398d3", "#95b6db", "#c3d4e7", "#edf2f7"] },
-      "rumor": { "role": "semantic", "displayName": "Ambra Rumor", "canonical": "#e09a2f", "tonalRamp": ["#382a14", "#684b1e", "#9d6d24", "#d69025", "#e09a2f", "#e4c18b", "#ecdabe", "#f8f4ec"] },
-      "inchiostro-su-rumor": { "role": "neutral", "displayName": "Inchiostro su ambra", "canonical": "#1a1005" },
-      "bordo-notizia": { "role": "neutral", "displayName": "Bordo Notizia", "canonical": "#464a58" }
+      "inchiostro-su-arancio": { "role": "neutral", "displayName": "Inchiostro su arancio", "canonical": "#1d0e04" },
+      "testo-notizia": { "role": "neutral", "displayName": "Testo Notizia", "canonical": "#c3c6d3" },
+      "bordo-notizia": { "role": "neutral", "displayName": "Bordo Notizia", "canonical": "#4a4e5c" }
     },
     "typographyMeta": {
       "display": { "displayName": "Display", "purpose": "Solo il titolo della notizia d'apertura, max 26ch, text-wrap: balance." },
-      "headline": { "displayName": "Headline", "purpose": "Titoli di sezione con marcatore tramonto; 20px in scheda rapida e legenda." },
+      "headline": { "displayName": "Headline", "purpose": "Titoli di sezione con marcatore tramonto; 24px su mobile; 20px in scheda rapida e legenda." },
       "title": { "displayName": "Title", "purpose": "Titoli delle schede in griglia e dei mesi d'archivio." },
       "title-sm": { "displayName": "Title piccolo", "purpose": "Titoli dei laterali dell'apertura e delle schede compatte su mobile." },
-      "body": { "displayName": "Body", "purpose": "Testo corrente; righe d'archivio a peso 500." },
-      "meta": { "displayName": "Meta", "purpose": "Fonte, data, conteggi; 13px nei laterali." },
-      "label": { "displayName": "Label", "purpose": "Etichette di stato NUOVO / UFFICIALE / CONFERMATO / RUMOR / NOTIZIA, maiuscolo." },
+      "body": { "displayName": "Body", "purpose": "Testo corrente; righe d'archivio a peso 500; valori della scheda rapida a 700." },
+      "meta": { "displayName": "Meta", "purpose": "Fonte, data, conteggi; 13px nei laterali e nella scheda rapida." },
+      "label": { "displayName": "Label", "purpose": "Etichette NOTIZIA e GUIDA, maiuscolo." },
       "logo": { "displayName": "Logo", "purpose": "Wordmark 'GTA 6 News' maiuscolo con il 6 in rosa tramonto." }
     },
     "gradients": [
-      { "name": "tramonto", "value": "linear-gradient(160deg, #1a0c30 0%, #5a1745 38%, #c23f5e 70%, #ff9a55 100%)", "purpose": "Fondo di ogni contenitore di foto: segnaposto quando manca l'immagine della fonte." },
+      { "name": "tramonto", "value": "linear-gradient(160deg, #1a0c30 0%, #5a1745 38%, #c23f5e 70%, #ff9a55 100%)", "purpose": "Fondo di ogni contenitore di foto e del poster: segnaposto quando manca l'immagine." },
       { "name": "riga-barra", "value": "linear-gradient(90deg, #5a1745 0%, #c23f5e 35%, #ff4f86 60%, #ff9a55 100%)", "purpose": "Riga di 3px sotto la barra fissa; una sola per pagina." },
       { "name": "marcatore-sezione", "value": "linear-gradient(135deg, #ff4f86, #ff9a55)", "purpose": "Quadrato 12px (angoli 3px) davanti ai titoli di sezione." },
-      { "name": "velatura-scheda-rapida", "value": "radial-gradient(120% 180% at 100% 100%, rgba(255,154,85,0.22) 0%, transparent 55%), linear-gradient(100deg, rgba(90,23,69,0.55) 0%, rgba(194,63,94,0.28) 55%, rgba(26,28,35,0.9) 100%), #1a1c23", "purpose": "Fondo della scheda rapida." },
-      { "name": "velatura-apertura", "value": "linear-gradient(180deg, rgba(8,8,12,0) 35%, rgba(8,8,12,0.6) 62%, rgba(8,8,12,0.94) 100%)", "purpose": "Scurisce il fondo della foto d'apertura per il titolo." }
+      { "name": "velatura-scheda-rapida", "value": "radial-gradient(120% 70% at 100% 100%, rgba(255,154,85,0.22) 0%, transparent 60%), linear-gradient(170deg, rgba(90,23,69,0.6) 0%, rgba(194,63,94,0.26) 55%, rgba(26,28,35,0.92) 100%), #1a1c23", "purpose": "Fondo della scheda rapida." },
+      { "name": "velatura-poster", "value": "linear-gradient(180deg, transparent, rgba(26,12,32,0.55)) sul 30% inferiore", "purpose": "Raccorda il poster con i dati della scheda rapida." },
+      { "name": "velatura-apertura", "value": "linear-gradient(180deg, rgba(8,8,12,0) 35%, rgba(8,8,12,0.6) 62%, rgba(8,8,12,0.94) 100%)", "purpose": "Scurisce il fondo della foto d'apertura per il titolo." },
+      { "name": "sfondo-bagliori", "value": "radial-gradient(55% 45% at 88% -8%, rgba(255,79,134,0.13) 0%, transparent 70%), radial-gradient(45% 40% at 6% -12%, rgba(255,154,85,0.08) 0%, transparent 70%), radial-gradient(80% 55% at 50% 118%, rgba(122,29,82,0.34) 0%, rgba(90,23,69,0.12) 45%, transparent 75%)", "purpose": "Sfondo fisso della pagina sotto città e palme; mai sopra la soglia dell'attenzione." }
     ],
     "shadows": [
-      { "name": "contorno-notizia", "value": "inset 0 0 0 1px #464a58", "purpose": "Bordo dell'etichetta neutra NOTIZIA; non è elevazione." },
-      { "name": "barra-traslucida", "value": "background: rgba(14,15,19,0.92); backdrop-filter: saturate(140%) blur(10px)", "purpose": "Materiale della barra fissa." }
+      { "name": "contorno-notizia", "value": "inset 0 0 0 1px #4a4e5c", "purpose": "Bordo dell'etichetta neutra NOTIZIA; non è elevazione." },
+      { "name": "contorno-notizia-su-foto", "value": "background: rgba(14,15,19,0.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3); color: #e8e9ef", "purpose": "Etichetta NOTIZIA sopra la foto d'apertura." },
+      { "name": "barra-traslucida", "value": "background: rgba(14,15,19,0.9); backdrop-filter: saturate(140%) blur(10px)", "purpose": "Materiale della barra fissa." },
+      { "name": "pannelli-traslucidi", "value": "legenda rgba(26,28,35,0.92); piè di pagina rgba(14,15,19,0.85); riga d'archivio al passaggio rgba(26,28,35,0.8)", "purpose": "Superfici leggermente trasparenti sopra lo sfondo fisso." }
     ],
     "motion": [
       { "name": "zoom-foto", "value": "transform 0.5s cubic-bezier(.2, .8, .2, 1); scale(1.04) al passaggio", "purpose": "Ingrandimento lieve della foto su schede, laterali e apertura; disattivato con prefers-reduced-motion." },
       { "name": "scroll-morbido", "value": "scroll-behavior: smooth; scroll-padding-top: 84px", "purpose": "Ancore sotto la barra fissa; automatico con prefers-reduced-motion." }
     ],
     "breakpoints": [
+      { "name": "laterale-stretta", "value": "1280px" },
       { "name": "griglia-due", "value": "1080px" },
-      { "name": "apertura-colonna", "value": "860px" },
+      { "name": "pagina-una-colonna", "value": "900px" },
       { "name": "mobile", "value": "600px" }
+    ],
+    "layout": [
+      { "name": "largh", "value": "1360px", "purpose": "Larghezza massima del contenitore." },
+      { "name": "lato", "value": "280px (250px sotto i 1280px)", "purpose": "Colonna della scheda rapida." },
+      { "name": "alto-testa", "value": "118px", "purpose": "Titolo 'Ultime notizie' e filtri sopra l'apertura." },
+      { "name": "alto-apertura", "value": "440px / 380px sotto i 900px / 340px sotto i 600px", "purpose": "Altezza della notizia d'apertura; la scheda rapida è alta alto-testa + alto-apertura." }
     ]
   },
   "components": [
     {
-      "name": "Etichette di stato",
+      "name": "Etichette",
       "kind": "chip",
-      "refersTo": "label-nuovo",
-      "description": "Chip condensati maiuscoli: NUOVO pieno rosa, UFFICIALE verde, CONFERMATO blu, RUMOR ambra, NOTIZIA a contorno.",
-      "html": "<span class=\"ds-etichette\"><span class=\"ds-chip ds-nuovo\">NUOVO</span><span class=\"ds-chip ds-ufficiale\">UFFICIALE</span><span class=\"ds-chip ds-confermato\">CONFERMATO</span><span class=\"ds-chip ds-rumor\">RUMOR</span><span class=\"ds-chip ds-notizia\">NOTIZIA</span></span>",
-      "css": ".ds-etichette { display: flex; flex-wrap: wrap; gap: 6px; } .ds-chip { display: inline-block; padding: 3px 7px 2px; border-radius: 4px; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 12px; line-height: 1.2; letter-spacing: 0.08em; } .ds-nuovo { background: #ff4f86; color: #14060c; } .ds-ufficiale { background: #1a7a4f; color: #fff; } .ds-confermato { background: #2f6fb5; color: #fff; } .ds-rumor { background: #e09a2f; color: #1a1005; } .ds-notizia { background: transparent; color: #b9bccb; box-shadow: inset 0 0 0 1px #464a58; }"
+      "refersTo": "label-notizia",
+      "description": "Chip condensati maiuscoli di tipo: NOTIZIA a contorno, GUIDA piena arancio.",
+      "html": "<span class=\"ds-etichette\"><span class=\"ds-chip ds-notizia\">NOTIZIA</span><span class=\"ds-chip ds-guida\">GUIDA</span></span>",
+      "css": ".ds-etichette { display: flex; flex-wrap: wrap; gap: 6px; } .ds-chip { display: inline-block; padding: 3px 7px 2px; border-radius: 4px; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 12px; line-height: 1.2; letter-spacing: 0.08em; cursor: help; } .ds-notizia { background: transparent; color: #c3c6d3; box-shadow: inset 0 0 0 1px #4a4e5c; } .ds-guida { background: #ff9a55; color: #1d0e04; }"
     },
     {
       "name": "Campo di ricerca",
       "kind": "input",
       "refersTo": "input-ricerca",
       "description": "Ricerca nella barra fissa con lente SVG; a fuoco bordo rosa e fondo superficie.",
-      "html": "<label class=\"ds-cerca\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4\"/></svg><input type=\"search\" placeholder=\"Cerca tra le notizie\"></label>",
+      "html": "<label class=\"ds-cerca\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5 21 21\"/></svg><input type=\"search\" placeholder=\"Cerca nelle notizie\"></label>",
       "css": ".ds-cerca { position: relative; display: block; width: 340px; max-width: 100%; } .ds-cerca svg { position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: #a3a7b6; stroke-width: 2; stroke-linecap: round; } .ds-cerca input { width: 100%; font: 15px 'Barlow', system-ui, sans-serif; color: #f4f2ee; background: #1f222a; border: 1px solid #2a2e38; border-radius: 8px; padding: 9px 12px 9px 38px; } .ds-cerca input::placeholder { color: #8f93a3; } .ds-cerca input:focus { outline: none; border-color: #ff4f86; background: #1a1c23; }"
     },
     {
@@ -75,40 +90,40 @@
       "kind": "button",
       "refersTo": "filtro-select",
       "description": "Select scura con freccia SVG; il bottone azzera ha la stessa forma e testo rosa.",
-      "html": "<div class=\"ds-filtri\"><select class=\"ds-select\"><option>Tutte le fonti</option></select><button class=\"ds-azzera\" type=\"button\">Azzera filtri</button></div>",
-      "css": ".ds-filtri { display: flex; flex-wrap: wrap; gap: 10px; } .ds-select, .ds-azzera { font: 500 15px 'Barlow', system-ui, sans-serif; color: #f4f2ee; background: #1f222a; border: 1px solid #2a2e38; border-radius: 8px; padding: 9px 34px 9px 12px; } .ds-select { appearance: none; -webkit-appearance: none; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23a3a7b6' stroke-width='1.6'/%3E%3C/svg%3E\"); background-repeat: no-repeat; background-position: right 12px center; background-size: 12px 8px; cursor: pointer; } .ds-azzera { padding-right: 12px; color: #ff4f86; cursor: pointer; } .ds-select:hover, .ds-azzera:hover { border-color: #444958; } .ds-select:focus-visible, .ds-azzera:focus-visible { outline: 2px solid #ff4f86; outline-offset: 3px; }"
+      "html": "<div class=\"ds-filtri\"><select class=\"ds-select\"><option>Tutte le fonti</option></select><select class=\"ds-select\"><option>Tutte le etichette</option></select><button class=\"ds-azzera\" type=\"button\">Azzera filtri</button></div>",
+      "css": ".ds-filtri { display: flex; flex-wrap: wrap; gap: 10px; } .ds-select, .ds-azzera { font: 500 15px 'Barlow', system-ui, sans-serif; color: #f4f2ee; background-color: #1f222a; border: 1px solid #2a2e38; border-radius: 8px; padding: 9px 34px 9px 12px; } .ds-select { appearance: none; -webkit-appearance: none; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23a3a7b6' stroke-width='1.6'/%3E%3C/svg%3E\"); background-repeat: no-repeat; background-position: right 12px center; background-size: 12px 8px; cursor: pointer; } .ds-azzera { padding-right: 12px; color: #ff4f86; cursor: pointer; } .ds-select:hover, .ds-azzera:hover { border-color: #444958; } .ds-select:focus-visible, .ds-azzera:focus-visible { outline: 2px solid #ff4f86; outline-offset: 3px; }"
     },
     {
       "name": "Barra di navigazione",
       "kind": "nav",
       "refersTo": "logo",
-      "description": "Barra fissa traslucida con logo, link e riga tramonto di 3px sotto.",
-      "html": "<header class=\"ds-barra\"><div class=\"ds-barra-in\"><a class=\"ds-logo\" href=\"#\">GTA <b>6</b> News</a><nav class=\"ds-naviga\"><a href=\"#\">Ultime</a><a href=\"#\">Archivio</a><a href=\"#\">Etichette</a></nav></div></header>",
-      "css": ".ds-barra { background: rgba(14,15,19,0.92); backdrop-filter: saturate(140%) blur(10px); -webkit-backdrop-filter: saturate(140%) blur(10px); font-family: 'Barlow', system-ui, sans-serif; } .ds-barra::after { content: ''; display: block; height: 3px; background: linear-gradient(90deg, #5a1745 0%, #c23f5e 35%, #ff4f86 60%, #ff9a55 100%); } .ds-barra-in { display: flex; align-items: center; gap: 28px; height: 64px; padding: 0 20px; } .ds-logo { font-weight: 800; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #f4f2ee; } .ds-logo b { color: #ff4f86; } .ds-naviga { display: flex; gap: 22px; } .ds-naviga a { font-weight: 600; font-size: 15px; color: #a3a7b6; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; } .ds-naviga a:hover { color: #f4f2ee; border-bottom-color: #ff4f86; } .ds-naviga a:focus-visible, .ds-logo:focus-visible { outline: 2px solid #ff4f86; outline-offset: 3px; border-radius: 4px; }"
+      "description": "Barra fissa traslucida con logo, link (Ultime, Archivio, scorciatoie per argomento) e riga tramonto di 3px sotto.",
+      "html": "<header class=\"ds-barra\"><div class=\"ds-barra-in\"><a class=\"ds-logo\" href=\"#\">GTA <b>6</b> News</a><nav class=\"ds-naviga\"><a href=\"#\">Ultime</a><a href=\"#\">Archivio</a><a href=\"#\">Guide</a><a href=\"#\">GTA Online</a></nav></div></header>",
+      "css": ".ds-barra { background: rgba(14,15,19,0.9); backdrop-filter: saturate(140%) blur(10px); -webkit-backdrop-filter: saturate(140%) blur(10px); font-family: 'Barlow', system-ui, sans-serif; } .ds-barra::after { content: ''; display: block; height: 3px; background: linear-gradient(90deg, #5a1745 0%, #c23f5e 35%, #ff4f86 60%, #ff9a55 100%); } .ds-barra-in { display: flex; align-items: center; gap: 28px; height: 64px; padding: 0 20px; } .ds-logo { font-weight: 800; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #f4f2ee; white-space: nowrap; } .ds-logo b { color: #ff4f86; } .ds-naviga { display: flex; gap: 22px; } .ds-naviga a { font-weight: 600; font-size: 15px; color: #a3a7b6; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; } .ds-naviga a:hover { color: #f4f2ee; border-bottom-color: #ff4f86; } .ds-naviga a:focus-visible, .ds-logo:focus-visible { outline: 2px solid #ff4f86; outline-offset: 3px; border-radius: 4px; }"
     },
     {
       "name": "Scheda notizia",
       "kind": "card",
       "refersTo": "card-notizia",
-      "description": "Foto 16:9 con segnaposto tramonto, etichette, titolo e meta; zoom foto e titolo rosa chiaro al passaggio.",
-      "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-media\"></span><span class=\"ds-corpo\"><span class=\"ds-chip-n\">NUOVO</span><h3>Titolo della notizia tradotto dalla fonte</h3><span class=\"ds-meta\"><b>IGN Italia</b><span>3 dicembre</span></span></span></a>",
-      "css": ".ds-card { display: flex; flex-direction: column; gap: 14px; width: 340px; text-decoration: none; color: #f4f2ee; font-family: 'Barlow', system-ui, sans-serif; } .ds-media { display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: linear-gradient(160deg, #1a0c30 0%, #5a1745 38%, #c23f5e 70%, #ff9a55 100%); transition: transform 0.5s cubic-bezier(.2,.8,.2,1); } .ds-corpo { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; } .ds-chip-n { padding: 3px 7px 2px; border-radius: 4px; background: #ff4f86; color: #14060c; font: 700 12px/1.2 'Barlow Condensed', 'Barlow', sans-serif; letter-spacing: 0.08em; } .ds-card h3 { margin: 0; font-size: 19px; line-height: 1.28; font-weight: 700; } .ds-meta { display: flex; gap: 12px; font-size: 14px; color: #a3a7b6; } .ds-meta b { font-weight: 600; color: #f4f2ee; } .ds-card:hover h3 { color: #ffd1df; } .ds-card:focus-visible { outline: 2px solid #ff4f86; outline-offset: 3px; border-radius: 4px; }"
+      "description": "Foto 16:9 con segnaposto tramonto, titolo e meta con etichetta; zoom foto e titolo rosa chiaro al passaggio.",
+      "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-media\"></span><span class=\"ds-corpo\"><h3>Titolo della notizia tradotto dalla fonte</h3><span class=\"ds-meta\"><span class=\"ds-chip-n\">NOTIZIA</span><b>IGN Italia</b><span>Oggi, 10:24</span></span></span></a>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 14px; width: 340px; text-decoration: none; color: #f4f2ee; font-family: 'Barlow', system-ui, sans-serif; } .ds-media { display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: linear-gradient(160deg, #1a0c30 0%, #5a1745 38%, #c23f5e 70%, #ff9a55 100%); } .ds-corpo { display: flex; flex-direction: column; gap: 10px; } .ds-chip-n { padding: 3px 7px 2px; border-radius: 4px; color: #c3c6d3; box-shadow: inset 0 0 0 1px #4a4e5c; font: 700 12px/1.2 'Barlow Condensed', 'Barlow', sans-serif; letter-spacing: 0.08em; } .ds-card h3 { margin: 0; font-size: 19px; line-height: 1.28; font-weight: 700; } .ds-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; color: #a3a7b6; } .ds-meta b { font-weight: 600; color: #f4f2ee; } .ds-card:hover h3 { color: #ffd1df; } .ds-card:focus-visible { outline: 2px solid #ff4f86; outline-offset: 3px; border-radius: 4px; }"
     },
     {
       "name": "Notizia d'apertura",
       "kind": "card",
       "refersTo": "apertura",
-      "description": "Foto a tutta cornice con velatura scura e titolo Display in basso; sottolineatura rosa al passaggio.",
-      "html": "<a class=\"ds-apertura\" href=\"#\"><span class=\"ds-apertura-media\"></span><span class=\"ds-apertura-testo\"><h2>La notizia più recente su GTA 6 in grande</h2><span class=\"ds-apertura-meta\"><b>Eurogamer</b> 2 ore fa</span></span></a>",
-      "css": ".ds-apertura { position: relative; display: block; min-height: 380px; border-radius: 12px; overflow: hidden; text-decoration: none; color: #f4f2ee; font-family: 'Barlow', system-ui, sans-serif; } .ds-apertura-media { position: absolute; inset: 0; background: linear-gradient(160deg, #1a0c30 0%, #5a1745 38%, #c23f5e 70%, #ff9a55 100%); } .ds-apertura-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,8,12,0) 35%, rgba(8,8,12,0.6) 62%, rgba(8,8,12,0.94) 100%); } .ds-apertura-testo { position: absolute; left: 0; right: 0; bottom: 0; padding: 32px; display: flex; flex-direction: column; gap: 12px; } .ds-apertura h2 { margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.35rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.01em; max-width: 26ch; } .ds-apertura-meta { font-size: 14px; color: #d3d5de; } .ds-apertura-meta b { font-weight: 600; color: #f4f2ee; } .ds-apertura:hover h2 { text-decoration: underline; text-decoration-color: #ff4f86; text-decoration-thickness: 2px; text-underline-offset: 5px; } .ds-apertura:focus-visible { outline: 2px solid #ff4f86; outline-offset: 3px; }"
+      "description": "Foto a tutta cornice ad altezza fissa con velatura scura e titolo Display in basso; sottolineatura rosa al passaggio.",
+      "html": "<a class=\"ds-apertura\" href=\"#\"><span class=\"ds-apertura-media\"></span><span class=\"ds-apertura-testo\"><h3>La notizia più recente su GTA 6 in grande</h3><span class=\"ds-apertura-meta\"><span class=\"ds-chip-f\">NOTIZIA</span><b>Eurogamer</b> Oggi, 09:10</span></span></a>",
+      "css": ".ds-apertura { position: relative; display: block; height: 440px; border-radius: 12px; overflow: hidden; text-decoration: none; color: #f4f2ee; font-family: 'Barlow', system-ui, sans-serif; } .ds-apertura-media { position: absolute; inset: 0; background: linear-gradient(160deg, #1a0c30 0%, #5a1745 38%, #c23f5e 70%, #ff9a55 100%); } .ds-apertura-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,8,12,0) 35%, rgba(8,8,12,0.6) 62%, rgba(8,8,12,0.94) 100%); } .ds-apertura-testo { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px; display: flex; flex-direction: column; gap: 12px; } .ds-apertura h3 { margin: 0; font-size: clamp(1.6rem, 2.3vw, 2.25rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.01em; max-width: 26ch; text-wrap: balance; } .ds-apertura-meta { display: flex; align-items: center; gap: 6px 12px; font-size: 14px; color: #d3d5de; } .ds-apertura-meta b { font-weight: 600; color: #fff; } .ds-chip-f { padding: 3px 7px 2px; border-radius: 4px; background: rgba(14,15,19,0.72); color: #e8e9ef; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3); font: 700 12px/1.2 'Barlow Condensed', 'Barlow', sans-serif; letter-spacing: 0.08em; } .ds-apertura:hover h3 { text-decoration: underline; text-decoration-color: #ff4f86; text-decoration-thickness: 2px; text-underline-offset: 5px; } .ds-apertura:focus-visible { outline: 2px solid #ff4f86; outline-offset: 3px; }"
     },
     {
       "name": "Scheda rapida",
       "kind": "custom",
       "refersTo": "scheda-rapida",
-      "description": "Striscia di stato del gioco con velatura tramonto e bordo arancio.",
-      "html": "<section class=\"ds-scheda\"><h2>Scheda rapida</h2><dl><div><dt>Uscita</dt><dd>Data annunciata</dd></div><div><dt>Piattaforme</dt><dd>PS5, Xbox Series</dd></div></dl></section>",
-      "css": ".ds-scheda { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 28px; padding: 18px 24px; color: #f4f2ee; font-family: 'Barlow', system-ui, sans-serif; background: radial-gradient(120% 180% at 100% 100%, rgba(255,154,85,0.22) 0%, transparent 55%), linear-gradient(100deg, rgba(90,23,69,0.55) 0%, rgba(194,63,94,0.28) 55%, rgba(26,28,35,0.9) 100%), #1a1c23; border: 1px solid rgba(255,154,85,0.28); border-radius: 12px; } .ds-scheda h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.02em; } .ds-scheda dl { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 36px; } .ds-scheda dt { font-size: 13px; color: #a3a7b6; } .ds-scheda dd { margin: 0; font-size: 16px; font-weight: 700; }"
+      "description": "Colonna laterale fissa con poster in alto (o sfumatura tramonto) e dati del gioco sotto; velatura prugna e bordo arancio.",
+      "html": "<aside class=\"ds-scheda\"><div class=\"ds-poster\"></div><div class=\"ds-scheda-testo\"><h2>Scheda rapida</h2><dl><div><dt>Uscita</dt><dd>Data annunciata</dd></div><div><dt>Piattaforme</dt><dd>PS5, Xbox Series X|S</dd></div></dl><p class=\"ds-nota\">Dati inseriti a mano &middot; fonte: <a href=\"#\">Rockstar</a></p></div></aside>",
+      "css": ".ds-scheda { display: flex; flex-direction: column; width: 280px; height: 558px; overflow: hidden; color: #f4f2ee; font-family: 'Barlow', system-ui, sans-serif; background: radial-gradient(120% 70% at 100% 100%, rgba(255,154,85,0.22) 0%, transparent 60%), linear-gradient(170deg, rgba(90,23,69,0.6) 0%, rgba(194,63,94,0.26) 55%, rgba(26,28,35,0.92) 100%), #1a1c23; border: 1px solid rgba(255,154,85,0.28); border-radius: 12px; } .ds-poster { position: relative; flex: 1 1 0; min-height: 0; background: linear-gradient(160deg, #1a0c30 0%, #5a1745 38%, #c23f5e 70%, #ff9a55 100%); } .ds-poster::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(180deg, transparent, rgba(26,12,32,0.55)); } .ds-scheda-testo { padding: 18px 20px 20px; } .ds-scheda h2 { margin: 0 0 12px; font-size: 20px; font-weight: 800; letter-spacing: 0.02em; } .ds-scheda dl { margin: 0; display: grid; gap: 12px; } .ds-scheda dt { font-size: 13px; color: #c9bfd0; } .ds-scheda dd { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; } .ds-nota { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 13px; color: #c9bfd0; } .ds-nota a { color: #ff9a55; text-underline-offset: 3px; }"
     },
     {
       "name": "Titolo di sezione",
@@ -117,40 +132,51 @@
       "description": "Headline 26px con marcatore quadrato a sfumatura rosa-arancio.",
       "html": "<h2 class=\"ds-titolo-sezione\">Ultime notizie</h2>",
       "css": ".ds-titolo-sezione { display: flex; align-items: center; gap: 12px; margin: 0; font: 800 26px 'Barlow', system-ui, sans-serif; letter-spacing: -0.005em; color: #f4f2ee; } .ds-titolo-sezione::before { content: ''; width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(135deg, #ff4f86, #ff9a55); }"
+    },
+    {
+      "name": "Legenda",
+      "kind": "custom",
+      "refersTo": "legenda",
+      "description": "Pannello finale che spiega NOTIZIA e GUIDA e avverte che le etichette sono automatiche.",
+      "html": "<section class=\"ds-legenda\"><h2>Come leggere le etichette</h2><ul><li><span class=\"ds-l-chip ds-l-notizia\">NOTIZIA</span><span>Articolo di notizie su GTA 6: verifica sempre la fonte</span></li><li><span class=\"ds-l-chip ds-l-guida\">GUIDA</span><span>Guida, soluzione di una missione, trucchi o consigli per giocare</span></li></ul></section>",
+      "css": ".ds-legenda { padding: 24px; background: rgba(26,28,35,0.92); border: 1px solid #2a2e38; border-radius: 12px; color: #f4f2ee; font-family: 'Barlow', system-ui, sans-serif; } .ds-legenda h2 { margin: 0 0 18px; font-size: 20px; font-weight: 800; } .ds-legenda ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .ds-legenda li { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; color: #d3d5de; } .ds-l-chip { flex: 0 0 auto; min-width: 76px; text-align: center; padding: 3px 7px 2px; border-radius: 4px; font: 700 12px/1.2 'Barlow Condensed', 'Barlow', sans-serif; letter-spacing: 0.08em; } .ds-l-notizia { color: #c3c6d3; box-shadow: inset 0 0 0 1px #4a4e5c; } .ds-l-guida { background: #ff9a55; color: #1d0e04; }"
     }
   ],
   "narrative": {
     "northStar": "La redazione al tramonto",
-    "overview": "Un portale di notizie gaming costruito secondo lo standard di categoria (il riferimento di qualità è IGN): fondo grafite quasi nero, foto delle fonti grandi e non ritoccate, gerarchia netta tra notizia di apertura, quattro laterali e griglia. Il calore arriva da una sola fonte, il tramonto di GTA 6, ridotto a una famiglia ristretta di toni (rosa, arancio, prugna, cremisi) che compare dove serve a orientare: la novità, il link attivo, la riga sotto la barra fissa, i marcatori di sezione, la scheda rapida, il segnaposto quando manca la foto.\n\nLa densità è quella di una home di testata: molte notizie visibili, ritmo regolare, nessuna decorazione che non porti informazione. Le foto delle fonti fanno il lavoro visivo; l'interfaccia resta in secondo piano, scura e calma, e si accende solo per dire \"questo è nuovo\" o \"qui puoi cliccare\". Il sito è dichiaratamente non ufficiale: nessun logo, carattere o grafica Rockstar, il tramonto è un'evocazione cromatica, non un materiale del gioco.",
+    "overview": "Un portale di notizie gaming costruito secondo lo standard di categoria (il riferimento di qualità è IGN): fondo grafite quasi nero, foto delle fonti grandi e non ritoccate, gerarchia netta tra notizia di apertura, quattro laterali e griglia, con la scheda rapida del gioco fissa nella colonna di sinistra. Il calore arriva da una sola fonte, il tramonto di GTA 6, ridotto a una famiglia ristretta di toni (viola notte, prugna, cremisi, rosa, arancio) che compare dove serve a orientare: il link attivo, la riga sotto la barra fissa, i marcatori di sezione, la scheda rapida, l'etichetta GUIDA, il segnaposto quando manca la foto, e un bagliore lieve sullo sfondo della pagina.\n\nLa densità è quella di una home di testata: molte notizie visibili, ritmo regolare, nessuna decorazione che non porti informazione. Le foto delle fonti fanno il lavoro visivo; l'interfaccia resta in secondo piano, scura e calma, e si accende solo per dire \"qui puoi cliccare\". L'unica atmosfera è lo sfondo fisso appena accennato (bagliori del tramonto, profilo della città e due palme in sagoma scura), che resta sotto i contenuti senza competere con le foto. Il sito è dichiaratamente non ufficiale: nessun logo né carattere Rockstar, e il tramonto è un'evocazione cromatica, non un materiale del gioco. L'unica immagine ufficiale ammessa è il poster di GTA 6 nella scheda rapida (`poster.jpg`, senza loghi di piattaforma), scelto e aggiunto dal proprietario del sito.",
     "keyCharacteristics": [
       "Fondo grafite e superfici a strati tonali, nessuna ombra.",
       "Un solo accento caldo (rosa tramonto) con l'arancio come secondo tono.",
       "Foto delle fonti a tutta cornice; sfumatura tramonto come segnaposto.",
       "Barlow in tutta la pagina, Barlow Condensed solo per le etichette.",
-      "Etichette di stato con colori semantici fissi, legenda sempre presente."
+      "Due sole etichette di tipo (NOTIZIA a contorno, GUIDA piena arancio), legenda sempre presente.",
+      "Scheda rapida con poster fissa a sinistra, alta esattamente quanto testa e apertura."
     ],
     "rules": [
-      { "name": "The One Sunset Rule", "body": "Il calore viene solo dal tramonto. Rosa e arancio sono gli unici toni caldi dell'interfaccia; ogni sfumatura percorre prugna, cremisi, rosa, arancio in quest'ordine, dal freddo al caldo.", "section": "colors" },
-      { "name": "The Semantic Lock Rule", "body": "Verde, blu e ambra appartengono alle etichette UFFICIALE, CONFERMATO e RUMOR e a nient'altro. Non diventano colori di bottoni, link o decorazioni.", "section": "colors" },
-      { "name": "The Sunset Placeholder Rule", "body": "Ogni contenitore di foto ha la sfumatura tramonto (160deg, #1a0c30, #5a1745, #c23f5e, #ff9a55) come fondo: quando la foto della fonte manca, la scheda resta piena e calda invece di mostrare un vuoto.", "section": "colors" },
-      { "name": "The Condensed Is For Labels Rule", "body": "Barlow Condensed compare solo nelle etichette di stato. Titoli, navigazione e metadati restano in Barlow normale.", "section": "typography" },
+      { "name": "The One Sunset Rule", "body": "Il calore viene solo dal tramonto. Rosa e arancio sono gli unici toni caldi dell'interfaccia; ogni sfumatura lineare percorre viola notte, prugna, cremisi, rosa, arancio in quest'ordine, dal freddo al caldo.", "section": "colors" },
+      { "name": "The Sunset Placeholder Rule", "body": "Ogni contenitore di foto, poster compreso, ha la sfumatura tramonto (160deg, #1a0c30, #5a1745, #c23f5e, #ff9a55) come fondo: quando la foto manca, il riquadro resta pieno e caldo invece di mostrare un vuoto.", "section": "colors" },
+      { "name": "The Quiet Backdrop Rule", "body": "Lo sfondo fisso resta sotto la soglia dell'attenzione: bagliori tra l'8% e il 34% di opacità, sagome quasi nere a un passo dal fondo grafite. Non porta mai informazione e non compete con le foto.", "section": "colors" },
+      { "name": "The Condensed Is For Labels Rule", "body": "Barlow Condensed compare solo nelle etichette. Titoli, navigazione e metadati restano in Barlow normale.", "section": "typography" },
       { "name": "The Flat Newsroom Rule", "body": "Niente ombre portate. Si separa con il tono della superficie e con una linea da 1px, mai sollevando.", "section": "elevation" },
       { "name": "The Sunset Rule Line", "body": "La barra fissa poggia su una riga di 3px a sfumatura orizzontale (prugna, cremisi, rosa, arancio). È la firma della pagina e compare una volta sola.", "section": "elevation" }
     ],
     "dos": [
-      "Do usare il rosa tramonto (#ff4f86) solo per novità, stati attivi e focus; l'arancio (#ff9a55) come secondo tono.",
-      "Do costruire ogni sfumatura con i toni del tramonto in ordine prugna, cremisi, rosa, arancio.",
-      "Do dare a ogni contenitore di foto la sfumatura tramonto come fondo di riserva.",
+      "Do usare il rosa tramonto (#ff4f86) solo per stati attivi, focus e la cifra del logo; l'arancio (#ff9a55) come secondo tono e come fondo dell'etichetta GUIDA.",
+      "Do costruire ogni sfumatura lineare con i toni del tramonto in ordine viola notte, prugna, cremisi, rosa, arancio.",
+      "Do dare a ogni contenitore di foto, poster compreso, la sfumatura tramonto come fondo di riserva.",
       "Do separare le superfici con il tono (#0e0f13, #1a1c23, #1f222a) e linee da 1px (#2a2e38).",
-      "Do usare Barlow Condensed 700 maiuscolo solo per le etichette di stato, sempre accompagnate dalla legenda.",
+      "Do usare Barlow Condensed 700 maiuscolo solo per le etichette, sempre accompagnate dalla legenda.",
+      "Do tenere la scheda rapida alta quanto testa della sezione più apertura, così le due colonne finiscono alla stessa altezza.",
       "Do mostrare le foto delle fonti a tutta cornice, ritagliate in 16:9 o 16:10, senza filtri.",
       "Do dichiarare sempre che il sito non è ufficiale."
     ],
     "donts": [
       "Don't introdurre altri colori caldi o un secondo accento fuori dalla famiglia del tramonto.",
-      "Don't usare verde, blu o ambra delle etichette fuori dalle etichette.",
+      "Don't usare le etichette per dichiarare affidabilità o verifica: dicono solo il tipo di contenuto.",
       "Don't aggiungere ombre portate: il sistema è piatto.",
-      "Don't usare loghi, caratteri o grafiche ufficiali Rockstar o Take-Two.",
+      "Don't alzare lo sfondo fisso oltre la soglia dell'attenzione né metterci informazioni.",
+      "Don't usare loghi o caratteri ufficiali Rockstar o Take-Two, né altre grafiche ufficiali oltre al poster della scheda rapida.",
       "Don't ripetere la riga tramonto di 3px oltre la barra in alto."
     ]
   }
