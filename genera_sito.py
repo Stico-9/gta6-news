@@ -1013,8 +1013,8 @@ MODELLO = """<!DOCTYPE html>
       <a class="logo" href="./" title="Torna alla home">GTA <b>6</b> News</a>
       <nav class="naviga" aria-label="Sezioni">
         <a href="#ultime">Ultime</a>
-        <a href="#archivio">Archivio</a>
         {{SCORCIATOIE}}
+        <a href="#archivio">Archivio</a>
       </nav>
       {{RICERCA}}
       <span class="aggiornato">Aggiornato alle <strong>{{AGGIORNATO_BREVE}}</strong> &middot; {{NUMERO}} notizie</span>
