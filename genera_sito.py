@@ -9,8 +9,10 @@ import json
 import os
 import re
 import time
+import urllib.error
+import urllib.request
 from datetime import datetime
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 
 import feedparser
 
@@ -21,15 +23,55 @@ try:
 except Exception:
     FUSO = None
 
+# Fonti da controllare. Per aggiungerne una: nuova riga con l'indirizzo del feed RSS
+# (di solito si trova cliccando "RSS" in fondo al sito) e, se vuoi, il nome in NOMI qui sotto.
 FEED = [
+    # Italiane
     "https://multiplayer.it/feed/rss/news/",
     "https://www.everyeye.it/feed/feed_news_rss.asp",
+    "https://it.ign.com/feed.xml",
+    "https://www.spaziogames.it/feed",
+    # Internazionali
     "https://feeds.feedburner.com/ign/all",
     "https://www.eurogamer.net/feed",
     "https://www.gamespot.com/feeds/news/",
+    "https://www.videogameschronicle.com/feed/",
+    "https://www.pcgamer.com/feeds.xml",
+    "https://kotaku.com/feed",
+    "https://www.polygon.com/rss/index.xml",
+    "https://www.rockpapershotgun.com/feed",
+    "https://www.gamesindustry.biz/feed",
+    "https://insider-gaming.com/feed",
+    "https://www.gameinformer.com/rss.xml",
 ]
 
+# Nomi da mostrare sul sito (se un feed non è qui, si usa il titolo dichiarato dal feed)
+NOMI = {
+    "https://multiplayer.it/feed/rss/news/": "Multiplayer.it",
+    "https://www.everyeye.it/feed/feed_news_rss.asp": "Everyeye.it",
+    "https://it.ign.com/feed.xml": "IGN Italia",
+    "https://www.spaziogames.it/feed": "SpazioGames",
+    "https://feeds.feedburner.com/ign/all": "IGN",
+    "https://www.eurogamer.net/feed": "Eurogamer",
+    "https://www.gamespot.com/feeds/news/": "GameSpot",
+    "https://www.videogameschronicle.com/feed/": "VGC",
+    "https://www.pcgamer.com/feeds.xml": "PC Gamer",
+    "https://kotaku.com/feed": "Kotaku",
+    "https://www.polygon.com/rss/index.xml": "Polygon",
+    "https://www.rockpapershotgun.com/feed": "Rock Paper Shotgun",
+    "https://www.gamesindustry.biz/feed": "GamesIndustry.biz",
+    "https://insider-gaming.com/feed": "Insider Gaming",
+    "https://www.gameinformer.com/rss.xml": "Game Informer",
+}
+
 PAROLE_CHIAVE = ["gta 6", "gta vi", "gta6", "grand theft auto vi", "grand theft auto 6"]
+
+# Traduzione dei titoli inglesi (servizio gratuito MyMemory).
+# L'email serve solo per avere più traduzioni al giorno: arriva da un "secret" di GitHub.
+EMAIL_MYMEMORY = os.environ.get("MYMEMORY_EMAIL", "").strip()
+# Traduzione migliore con DeepL: la chiave arriva da un "secret" di GitHub (mai scriverla nel codice!)
+CHIAVE_DEEPL = os.environ.get("DEEPL_API_KEY", "").strip()
+MAX_TRADUZIONI_PER_GIRO = 40     # per non consumare tutto il limite giornaliero in una volta
 
 FILE_ARCHIVIO = "notizie.json"   # qui si accumulano tutte le notizie
 MAX_ARCHIVIO = 2000              # numero massimo di notizie conservate
@@ -78,6 +120,91 @@ def badge(verifica):
     if verifica in ETICHETTE:
         testo, aiuto = ETICHETTE[verifica]
         return f'<span class="badge v-{verifica}" title="{html.escape(aiuto)}">{testo}</span>'
+    return ""
+
+
+def e_italiano(link):
+    """Le fonti italiane (indirizzi che finiscono in .it) non vanno tradotte."""
+    host = urlparse(link).netloc.lower()
+    # Indirizzi italiani: finiscono in .it oppure iniziano con "it." (come it.ign.com)
+    return host.endswith(".it") or host.startswith("it.")
+
+
+def traduci_mymemory(testo):
+    """Piano B: traduce con MyMemory. Se non riesce restituisce ''."""
+    parametri = {"q": testo, "langpair": "en|it"}
+    if EMAIL_MYMEMORY:
+        parametri["de"] = EMAIL_MYMEMORY
+    url = "https://api.mymemory.translated.net/get?" + urlencode(parametri)
+    try:
+        richiesta = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(richiesta, timeout=15) as risposta:
+            dati = json.load(risposta)
+        risultato = html.unescape((dati.get("responseData") or {}).get("translatedText", "")).strip()
+        # Se il limite giornaliero è finito, il servizio scrive un avviso al posto della traduzione
+        if str(dati.get("responseStatus")) != "200" or not risultato or "MYMEMORY WARNING" in risultato.upper():
+            print("  Traduzione non disponibile:", str(dati.get("responseDetails", ""))[:100])
+            return ""
+        return risultato
+    except Exception as errore:
+        print("  Traduzione non riuscita:", errore)
+        return ""
+
+
+deepl_bloccato = False  # diventa True se DeepL rifiuta la chiave o il limite è finito
+
+
+def traduci_deepl(testo):
+    """Traduce con DeepL. Se non riesce (chiave errata, limite finito...) restituisce ''."""
+    global deepl_bloccato
+    # Le chiavi gratuite usano un indirizzo diverso da quelle a pagamento. Quelle che finiscono
+    # con ":fx" sono gratuite; per le altre proviamo prima l'indirizzo a pagamento e poi l'altro.
+    gratis, pagamento = "api-free.deepl.com", "api.deepl.com"
+    indirizzi = [gratis, pagamento] if CHIAVE_DEEPL.endswith(":fx") else [pagamento, gratis]
+    corpo = json.dumps({"text": [testo], "source_lang": "EN", "target_lang": "IT"}).encode("utf-8")
+    spiegazioni = {403: "chiave non valida", 456: "limite raggiunto", 429: "troppe richieste"}
+
+    for host in indirizzi:
+        richiesta = urllib.request.Request(
+            f"https://{host}/v2/translate",
+            data=corpo,
+            headers={
+                "Authorization": "DeepL-Auth-Key " + CHIAVE_DEEPL,
+                "Content-Type": "application/json",
+                "User-Agent": "gta6-news",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(richiesta, timeout=15) as risposta:
+                dati = json.load(risposta)
+            return dati["translations"][0]["text"].strip()
+        except urllib.error.HTTPError as errore:
+            if errore.code == 403 and host != indirizzi[-1]:
+                continue  # forse la chiave appartiene all'altro tipo di piano: proviamo l'altro indirizzo
+            print("  DeepL non disponibile:", errore.code, spiegazioni.get(errore.code, ""))
+            if errore.code in (403, 456):
+                deepl_bloccato = True  # inutile riprovare per le altre notizie di questo giro
+            return ""
+        except Exception as errore:
+            print("  DeepL non raggiungibile:", errore)
+            return ""
+    return ""
+
+
+def traduci(testo):
+    """Usa DeepL se c'è la chiave; altrimenti, o se DeepL non risponde, MyMemory."""
+    if CHIAVE_DEEPL and not deepl_bloccato:
+        risultato = traduci_deepl(testo)
+        if risultato:
+            return risultato
+    return traduci_mymemory(testo)
+
+
+def attributo_originale(n):
+    """Se il titolo è tradotto, il mouse sopra mostra il titolo originale."""
+    if n.get("tradotto") and n.get("titolo_originale"):
+        return f' title="Titolo originale: {html.escape(n["titolo_originale"], quote=True)}"'
     return ""
 
 
@@ -140,16 +267,20 @@ def carica_archivio():
 
 # --- 1) Raccolta dai feed ---
 trovate = []
+riepilogo = []  # per ogni fonte: nome, articoli letti, notizie su GTA 6 trovate
 
 for indirizzo in FEED:
     print("Controllo:", indirizzo)
+    letti = -1
+    prima = len(trovate)
     try:
         feed = feedparser.parse(indirizzo, agent="Mozilla/5.0")
-        print("  Articoli letti:", len(feed.entries))
+        letti = len(feed.entries)
+        print("  Articoli letti:", letti)
         if feed.bozo:
             print("  Avviso feed:", feed.get("bozo_exception"))
 
-        fonte = feed.feed.get("title", indirizzo)
+        fonte = NOMI.get(indirizzo) or feed.feed.get("title", indirizzo)
 
         for articolo in feed.entries:
             titolo = articolo.get("title", "")
@@ -170,6 +301,13 @@ for indirizzo in FEED:
                 })
     except Exception as errore:
         print("  Problema con questo feed:", errore)
+    riepilogo.append((NOMI.get(indirizzo, indirizzo), letti, len(trovate) - prima))
+
+print()
+print("RIEPILOGO FONTI (articoli letti / notizie su GTA 6):")
+for nome, letti, gta in riepilogo:
+    stato = "NON RISPONDE" if letti <= 0 else f"{letti} letti, {gta} su GTA 6"
+    print(f"  {nome:<22} {stato}")
 
 # --- 2) Unione con l'archivio ---
 ora = time.time()
@@ -192,6 +330,24 @@ for n in trovate:
 
 tutte = sorted(per_link.values(), key=lambda n: n.get("timestamp", 0), reverse=True)
 tutte = tutte[:MAX_ARCHIVIO]
+
+# --- Traduzione dei titoli inglesi (una sola volta per notizia, poi resta salvata) ---
+tradotte = 0
+for n in tutte:
+    if e_italiano(n["link"]) or n.get("tradotto"):
+        continue
+    if tradotte >= MAX_TRADUZIONI_PER_GIRO:
+        break
+    originale = n.get("titolo_originale") or n["titolo"]
+    italiano = traduci(originale)
+    if not italiano:
+        break  # servizio non disponibile o limite raggiunto: si riprova al prossimo giro
+    n["titolo_originale"] = originale
+    n["titolo"] = italiano
+    n["tradotto"] = True
+    tradotte += 1
+    time.sleep(0.3)
+print("Titoli tradotti in questo giro:", tradotte)
 
 with open(FILE_ARCHIVIO, "w", encoding="utf-8") as f:
     json.dump(tutte, f, ensure_ascii=False, indent=1)
@@ -230,7 +386,7 @@ for n in recenti:
           {badge_v}
           <span class="data">{data_testo}</span>
         </div>
-        <h3>{html.escape(n['titolo'])}</h3>
+        <h3{attributo_originale(n)}>{html.escape(n['titolo'])}</h3>
         <span class="leggi">Leggi l'articolo &rarr;</span>
       </div>
     </a>"""
@@ -254,7 +410,7 @@ if vecchie:
             badge_v = badge(n.get("verifica", ""))
             voci += f"""
         <a class="riga" href="{html.escape(n['link'])}" target="_blank" rel="noopener">
-          <span class="rt">{html.escape(n['titolo'])}</span>
+          <span class="rt"{attributo_originale(n)}>{html.escape(n['titolo'])}</span>
           <span class="rm">{badge_v}{html.escape(n['fonte'])} &middot; {d}</span>
         </a>"""
         archivio_html += f"""
@@ -595,7 +751,7 @@ MODELLO = """<!DOCTYPE html>
   </main>
   <footer>
     {{LEGENDA}}
-    <span>Ogni notizia rimanda all'articolo originale. Sito non ufficiale, non affiliato a Rockstar Games.</span>
+    <span>Ogni notizia rimanda all'articolo originale; i titoli delle fonti inglesi sono tradotti automaticamente. Sito non ufficiale, non affiliato a Rockstar Games.</span>
   </footer>
 </body>
 </html>
