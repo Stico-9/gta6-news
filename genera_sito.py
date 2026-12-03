@@ -268,15 +268,21 @@ DESCRIZIONI = {
     "confermato": "il titolo riporta una conferma di Rockstar o Take-Two",
     "rumor": "indiscrezioni non confermate",
 }
-presenti = {n.get("verifica") for n in recenti}
-parti = [badge(k) + " " + DESCRIZIONI[k] for k in ("ufficiale", "confermato", "rumor") if k in presenti]
+presenti = {n.get("verifica") for n in tutte}
+parti = [(k, DESCRIZIONI[k]) for k in ("ufficiale", "confermato", "rumor") if k in presenti]
 legenda = ""
+info = ""
 if parti:
+    righe = "".join(f'<div class="voce">{badge(k)} <span>{d}</span></div>' for k, d in parti)
     legenda = (
-        '<p class="legenda">' + " &nbsp;&middot;&nbsp; ".join(parti)
-        + '<br><span>Etichette assegnate in automatico da fonte e parole del titolo: '
-        'non sono una verifica giornalistica.</span></p>'
+        '<div class="legenda" id="etichette">'
+        '<div class="titolo-legenda">Come leggere le etichette</div>'
+        + righe
+        + '<div class="nota">Assegnate in automatico da fonte e parole del titolo: '
+        'non sono una verifica giornalistica.</div></div>'
     )
+    info = ('<a class="info" href="#etichette" title="Come funzionano le etichette" '
+            'aria-label="Come funzionano le etichette">i</a>')
 
 aggiornato = datetime.now(FUSO).strftime("%d/%m/%Y alle %H:%M")
 
@@ -468,8 +474,46 @@ MODELLO = """<!DOCTYPE html>
     .v-ufficiale { background: #23805a; color: #fff; }
     .v-confermato { background: #2f6fb5; color: #fff; }
     .v-rumor { background: #d9902b; color: #1a1005; }
-    .legenda { margin: 0 0 16px; font-size: 12px; color: var(--testo-soft); line-height: 2; }
-    .legenda span { font-size: 11px; opacity: 0.85; }
+    .info {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      margin-left: 10px;
+      border: 1px solid var(--testo-soft);
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      font-style: italic;
+      line-height: 16px;
+      text-align: center;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--testo-soft);
+      text-decoration: none;
+      vertical-align: middle;
+    }
+    .info:hover { color: #fff; border-color: #fff; }
+    .legenda {
+      width: min(820px, calc(100% - 24px));
+      margin: 0 auto 14px;
+      padding: 14px 18px;
+      text-align: left;
+      background: rgba(7, 5, 13, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .legenda .titolo-legenda {
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--testo-soft);
+    }
+    .legenda .voce { margin: 6px 0; }
+    .legenda .voce span { color: #d8d2ec; margin-left: 4px; }
+    .legenda .nota { margin-top: 10px; font-size: 12px; color: var(--testo-soft); }
     .rm .badge { margin-right: 6px; }
 
     /* Archivio */
@@ -497,7 +541,7 @@ MODELLO = """<!DOCTYPE html>
     .rm { display: block; font-size: 12px; color: var(--testo-soft); margin-top: 2px; }
 
     footer { text-align: center; padding: 0 20px 40px; color: #cfc8e6; font-size: 12px; }
-    footer span {
+    footer > span {
       display: inline-block;
       padding: 8px 16px;
       border-radius: 4px;
@@ -545,12 +589,12 @@ MODELLO = """<!DOCTYPE html>
     <div class="stato"><strong>{{NUMERO}}</strong> notizie raccolte &middot; aggiornato il {{AGGIORNATO}}</div>
   </header>
   <main>
-    <h2 class="sezione">Ultime notizie</h2>
-    {{LEGENDA}}
+    <h2 class="sezione">Ultime notizie{{INFO}}</h2>
     {{SCHEDE}}
     {{ARCHIVIO}}
   </main>
   <footer>
+    {{LEGENDA}}
     <span>Ogni notizia rimanda all'articolo originale. Sito non ufficiale, non affiliato a Rockstar Games.</span>
   </footer>
 </body>
@@ -561,6 +605,7 @@ pagina = (
     MODELLO.replace("{{NUMERO}}", str(len(tutte)))
     .replace("{{AGGIORNATO}}", aggiornato)
     .replace("{{LEGENDA}}", legenda)
+    .replace("{{INFO}}", info)
     .replace("{{SCHEDE}}", schede)
     .replace("{{ARCHIVIO}}", archivio_html)
 )
