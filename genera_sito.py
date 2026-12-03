@@ -102,6 +102,7 @@ ETICHETTE = {
     "ufficiale": ("UFFICIALE", "Pubblicato da Rockstar Games o Take-Two."),
     "confermato": ("CONFERMATO", "Il titolo riporta una conferma o un annuncio di Rockstar o Take-Two. Etichetta automatica."),
     "rumor": ("RUMOR", "Il titolo parla di indiscrezioni o fughe di notizie: non confermato. Etichetta automatica."),
+    "nessuna": ("NOTIZIA", "Nessun segnale di rumor né di conferma ufficiale nel titolo: verifica sempre la fonte. Etichetta automatica."),
 }
 
 
@@ -121,6 +122,8 @@ def classifica(titolo, link):
 
 
 def badge(verifica):
+    # Le notizie senza etichetta ('' o 'nessuna') mostrano l'etichetta neutra NOTIZIA
+    verifica = verifica or "nessuna"
     if verifica in ETICHETTE:
         testo, aiuto = ETICHETTE[verifica]
         return f'<span class="badge v-{verifica}" title="{html.escape(aiuto)}">{testo}</span>'
@@ -475,6 +478,7 @@ DESCRIZIONI = [
     (badge("ufficiale"), "pubblicata direttamente da Rockstar Games o Take-Two"),
     (badge("confermato"), "il titolo riporta una conferma o un annuncio di Rockstar o Take-Two"),
     (badge("rumor"), "il titolo parla di indiscrezioni, leak o voci non confermate: da leggere con cautela"),
+    (badge("nessuna"), "nessun segnale di rumor né di conferma ufficiale nel titolo: verifica sempre la fonte"),
 ]
 righe = "".join(f'<div class="voce">{etichetta} <span>{testo}</span></div>' for etichetta, testo in DESCRIZIONI)
 legenda = (
@@ -483,7 +487,8 @@ legenda = (
     + righe
     + '<div class="nota">Le etichette sono assegnate in automatico da fonte e parole del titolo: '
     'non sono una verifica giornalistica e possono sbagliare. Nel dubbio vince "Rumor". '
-    'Le notizie senza etichetta non rientrano in nessuno di questi casi.</div></div>'
+    '"Notizia" non è una garanzia di affidabilità: indica solo che il titolo non contiene '
+    'segnali di rumor né di conferma ufficiale.</div></div>'
 )
 info = ('<a class="info" href="#etichette" title="Come funzionano le etichette" '
         'aria-label="Come funzionano le etichette">i</a>')
@@ -532,7 +537,7 @@ if tutte:
         f'<option value="{html.escape(x, quote=True)}">{html.escape(x)}</option>'
         for x in sorted({n["fonte"] for n in tutte}, key=str.lower)
     )
-    nomi_ver = {"ufficiale": "Ufficiale", "confermato": "Confermato", "rumor": "Rumor", "nessuna": "Senza etichetta"}
+    nomi_ver = {"ufficiale": "Ufficiale", "confermato": "Confermato", "rumor": "Rumor", "nessuna": "Notizia"}
     pres_ver = {n.get("verifica") or "nessuna" for n in tutte}
     opzioni_ver = "".join(f'<option value="{k}">{v}</option>' for k, v in nomi_ver.items() if k in pres_ver)
     pres_arg = {a for n in tutte for a in n.get("argomenti", [])}
@@ -598,28 +603,91 @@ MODELLO = """<!DOCTYPE html>
       line-height: 1.45;
     }
 
-    /* Sfondo: città di notte al tramonto */
+    /* Sfondo: la baia di notte, col sole che tramonta dietro i grattacieli e si specchia nel mare */
     .sfondo {
+      --orizzonte: 15vh;            /* altezza del mare: i grattacieli poggiano qui */
+      --sole: min(46vw, 520px);     /* diametro del sole */
+      --sole-x: 66%;                /* posizione orizzontale del sole */
       position: fixed;
       inset: 0;
       z-index: -1;
       overflow: hidden;
-      background: linear-gradient(180deg, #05040a 0%, #0b0716 38%, #1b0c2a 68%, #3a1230 100%);
+      background: linear-gradient(180deg,
+        #04030a 0%, #0a0719 24%, #1a0c30 46%, #3d1242 62%,
+        #7a1d52 74%, #c23f5e 83%, #f07a55 90%, #ffb070 100%);
+    }
+    .stelle {
+      position: absolute;
+      inset: 0 0 auto 0;
+      width: 100%;
+      height: 55vh;
+      opacity: 0.85;
+      -webkit-mask-image: linear-gradient(#000 30%, transparent);
+      mask-image: linear-gradient(#000 30%, transparent);
     }
     .bagliore {
       position: absolute;
       left: 0;
       right: 0;
+      bottom: var(--orizzonte);
+      height: 75vh;
+      background:
+        radial-gradient(ellipse 38% 55% at var(--sole-x) 100%, rgba(255, 196, 120, 0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 85% 100% at 50% 100%, rgba(255, 110, 80, 0.55) 0%, rgba(210, 50, 115, 0.3) 45%, transparent 80%);
+    }
+    .sole {
+      position: absolute;
+      left: var(--sole-x);
+      bottom: calc(var(--orizzonte) - var(--sole) * 0.22);
+      width: var(--sole);
+      aspect-ratio: 1;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fff1b0 0%, #ffc66e 30%, #ff8a55 58%, #ff4f86 82%, #e8327a 100%);
+      /* fasce orizzontali nella metà bassa del sole, sempre più larghe verso l'orizzonte */
+      -webkit-mask-image: linear-gradient(180deg, #000 0 50%, transparent 50% 53%, #000 53% 60%, transparent 60% 64.5%,
+        #000 64.5% 70.5%, transparent 70.5% 76%, #000 76% 81%, transparent 81% 87.5%, #000 87.5%);
+      mask-image: linear-gradient(180deg, #000 0 50%, transparent 50% 53%, #000 53% 60%, transparent 60% 64.5%,
+        #000 64.5% 70.5%, transparent 70.5% 76%, #000 76% 81%, transparent 81% 87.5%, #000 87.5%);
+    }
+    .mare {
+      position: absolute;
+      left: 0;
+      right: 0;
       bottom: 0;
-      height: 70vh;
-      background: radial-gradient(ellipse 75% 100% at 50% 100%,
-        rgba(255, 118, 78, 0.8) 0%, rgba(210, 50, 115, 0.42) 40%, transparent 78%);
+      height: var(--orizzonte);
+      overflow: hidden;
+      background: linear-gradient(180deg, #5a1745 0%, #2a0d2e 35%, #0e0716 100%);
+      border-top: 1px solid rgba(255, 190, 130, 0.55);
+    }
+    .riflesso {
+      position: absolute;
+      top: 0;
+      left: var(--sole-x);
+      width: calc(var(--sole) * 1.15);
+      height: 100%;
+      transform: translateX(-50%);
+      background: repeating-linear-gradient(180deg, rgba(255, 190, 120, 0.75) 0 2px, transparent 2px 7px);
+      -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 25%, transparent 72%);
+      mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 25%, transparent 72%);
+      animation: luccica 5s ease-in-out infinite alternate;
+    }
+    .riflesso.secondo {
+      width: calc(var(--sole) * 1.6);
+      opacity: 0.35;
+      background: repeating-linear-gradient(180deg, rgba(255, 110, 160, 0.8) 0 1px, transparent 1px 9px);
+      animation-duration: 7s;
+      animation-direction: alternate-reverse;
+    }
+    @keyframes luccica {
+      from { transform: translateX(-50%) scaleX(0.92); opacity: 0.75; }
+      to { transform: translateX(-50%) scaleX(1.06); opacity: 1; }
     }
     .sfondo::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(ellipse at 50% 30%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+      background: radial-gradient(ellipse at 50% 35%, transparent 50%, rgba(0, 0, 0, 0.5) 100%);
     }
     .grana {
       position: absolute;
@@ -632,17 +700,26 @@ MODELLO = """<!DOCTYPE html>
       left: 0;
       width: 100%;
     }
-    .skyline.lontano { bottom: 0; height: 36vh; opacity: 0.95; }
-    .skyline.vicino { bottom: 0; height: 20vh; }
+    .skyline.lontano { bottom: var(--orizzonte); height: 34vh; opacity: 0.95; }
+    .skyline.vicino { bottom: var(--orizzonte); height: 17vh; }
     .palma {
       position: absolute;
       bottom: -6px;
-      height: min(44vh, 400px);
+      height: min(50vh, 460px);
       aspect-ratio: 260 / 400;
-      opacity: 0.95;
+      transform-origin: 38% 100%;
+      animation: ondeggia 9s ease-in-out infinite alternate;
     }
-    .palma.sx { left: -2vw; }
-    .palma.dx { right: -3vw; height: min(34vh, 310px); transform: scaleX(-1); }
+    .palma.sx { left: -3vw; }
+    .palma.sx2 { left: 8vw; height: min(38vh, 350px); animation-duration: 11s; animation-delay: -4s; }
+    .palma.dx { right: -4vw; height: min(40vh, 370px); transform: scaleX(-1); animation-duration: 10s; animation-delay: -2s; }
+    @keyframes ondeggia {
+      from { rotate: -1.2deg; }
+      to { rotate: 1.5deg; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .palma, .riflesso { animation: none; }
+    }
 
     header { text-align: center; padding: 52px 20px 34px; }
     header h1 {
@@ -761,6 +838,7 @@ MODELLO = """<!DOCTYPE html>
     .v-ufficiale { background: #23805a; color: #fff; }
     .v-confermato { background: #2f6fb5; color: #fff; }
     .v-rumor { background: #d9902b; color: #1a1005; }
+    .v-nessuna { background: #4f4b5e; color: #f1eef8; }
     .info {
       display: inline-block;
       width: 18px;
@@ -882,9 +960,11 @@ MODELLO = """<!DOCTYPE html>
     }
 
     @media (max-width: 600px) {
-      .skyline.lontano { height: 26vh; }
-      .skyline.vicino { height: 15vh; }
-      .palma { opacity: 0.75; }
+      .sfondo { --orizzonte: 11vh; --sole: 78vw; --sole-x: 58%; }
+      .skyline.lontano { height: 24vh; }
+      .skyline.vicino { height: 12vh; }
+      .palma { opacity: 0.8; }
+      .palma.sx2 { display: none; }
       header h1 { letter-spacing: 4px; }
       .card { flex-direction: column; }
       .thumb { width: 100%; height: 190px; }
@@ -894,9 +974,12 @@ MODELLO = """<!DOCTYPE html>
 </head>
 <body>
   <div class="sfondo" aria-hidden="true">
+    <svg class="stelle" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMin slice"><g fill="#fff2e0"><circle cx="1175" cy="420" r="0.8" opacity="0.9"/><circle cx="1561" cy="133" r="0.8" opacity="0.35"/><circle cx="298" cy="339" r="1.2" opacity="0.9"/><circle cx="1555" cy="376" r="1" opacity="0.7"/><circle cx="1577" cy="11" r="1" opacity="0.9"/><circle cx="405" cy="373" r="1" opacity="0.35"/><circle cx="395" cy="288" r="1.2" opacity="0.7"/><circle cx="1357" cy="411" r="1.2" opacity="0.35"/><circle cx="869" cy="171" r="0.8" opacity="0.7"/><circle cx="839" cy="412" r="1" opacity="0.9"/><circle cx="1432" cy="48" r="0.8" opacity="0.7"/><circle cx="199" cy="23" r="1.2" opacity="0.5"/><circle cx="1342" cy="184" r="1" opacity="0.5"/><circle cx="1054" cy="294" r="1.6" opacity="0.35"/><circle cx="1297" cy="185" r="0.8" opacity="0.9"/><circle cx="623" cy="182" r="1.2" opacity="0.35"/><circle cx="183" cy="256" r="1.6" opacity="0.5"/><circle cx="239" cy="311" r="1.6" opacity="0.7"/><circle cx="639" cy="368" r="0.8" opacity="0.9"/><circle cx="990" cy="114" r="0.8" opacity="0.5"/><circle cx="1429" cy="267" r="0.8" opacity="0.5"/><circle cx="1593" cy="86" r="0.8" opacity="0.7"/><circle cx="1142" cy="343" r="1.2" opacity="0.7"/><circle cx="767" cy="193" r="1.2" opacity="0.9"/><circle cx="592" cy="64" r="1.6" opacity="0.9"/><circle cx="110" cy="94" r="1" opacity="0.9"/><circle cx="196" cy="225" r="0.8" opacity="0.35"/><circle cx="1235" cy="343" r="1" opacity="0.9"/><circle cx="778" cy="407" r="0.8" opacity="0.9"/><circle cx="964" cy="155" r="1.6" opacity="0.9"/><circle cx="175" cy="98" r="1.6" opacity="0.7"/><circle cx="924" cy="249" r="1.6" opacity="0.5"/><circle cx="37" cy="11" r="1.2" opacity="0.35"/><circle cx="514" cy="301" r="1" opacity="0.5"/><circle cx="524" cy="257" r="1" opacity="0.7"/><circle cx="1058" cy="130" r="1" opacity="0.9"/><circle cx="1253" cy="248" r="1" opacity="0.9"/><circle cx="1344" cy="245" r="1" opacity="0.5"/><circle cx="1477" cy="193" r="1" opacity="0.7"/><circle cx="1299" cy="412" r="1" opacity="0.7"/><circle cx="750" cy="337" r="0.8" opacity="0.9"/><circle cx="1422" cy="308" r="1" opacity="0.7"/><circle cx="1323" cy="203" r="1" opacity="0.5"/><circle cx="595" cy="286" r="0.8" opacity="0.9"/><circle cx="116" cy="93" r="0.8" opacity="0.35"/><circle cx="1396" cy="367" r="1" opacity="0.7"/><circle cx="1018" cy="301" r="0.8" opacity="0.5"/><circle cx="316" cy="137" r="1.2" opacity="0.35"/><circle cx="864" cy="412" r="1.2" opacity="0.9"/><circle cx="155" cy="240" r="0.8" opacity="0.35"/><circle cx="759" cy="185" r="0.8" opacity="0.5"/><circle cx="1242" cy="162" r="0.8" opacity="0.35"/><circle cx="1286" cy="342" r="0.8" opacity="0.35"/><circle cx="92" cy="330" r="1" opacity="0.9"/><circle cx="1482" cy="35" r="1.6" opacity="0.35"/><circle cx="1436" cy="282" r="0.8" opacity="0.35"/><circle cx="329" cy="316" r="1.6" opacity="0.7"/><circle cx="1339" cy="231" r="1" opacity="0.35"/><circle cx="1305" cy="70" r="0.8" opacity="0.9"/><circle cx="981" cy="398" r="1" opacity="0.9"/><circle cx="1143" cy="141" r="1" opacity="0.35"/><circle cx="597" cy="186" r="1" opacity="0.7"/><circle cx="69" cy="42" r="1.2" opacity="0.7"/><circle cx="573" cy="140" r="1" opacity="0.9"/><circle cx="909" cy="190" r="0.8" opacity="0.35"/><circle cx="511" cy="417" r="1.2" opacity="0.5"/><circle cx="1096" cy="381" r="0.8" opacity="0.5"/><circle cx="688" cy="189" r="0.8" opacity="0.35"/><circle cx="1515" cy="391" r="0.8" opacity="0.9"/><circle cx="703" cy="39" r="0.8" opacity="0.35"/></g></svg>
     <div class="bagliore"></div>
+    <div class="sole"></div>
     <svg class="skyline lontano" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300V231H42V300ZM20 231V202H22V231ZM42 300V114H87V300ZM87 300V195H114V300ZM99 195V166H101V195ZM117 300V178H142V300ZM128 178V148H130V178ZM142 300V176H200V300ZM200 300V233H257V300ZM227 233V218H229V233ZM261 300V179H302V300ZM280 179V149H282V179ZM306 300V226H368V300ZM368 300V243H426V300ZM430 300V151H479V300ZM482 300V212H527V300ZM503 212V193H505V212ZM527 300V212H585V300ZM590 300V214H640V300ZM614 214V186H616V214ZM643 300V154H675V300ZM678 300V98H702V300ZM708 300V207H750V300ZM754 300V242H805V300ZM808 300V98H874V300ZM876 300V177H939V300ZM941 300V201H1008V300ZM1011 300V229H1055V300ZM1056 300V234H1096V300ZM1102 300V240H1155V300ZM1157 300V195H1187V300ZM1171 195V170H1173V195ZM1189 300V202H1254V300ZM1220 202V185H1222V202ZM1255 300V166H1291V300ZM1295 300V217H1328V300ZM1310 217V188H1312V217ZM1330 300V178H1391V300ZM1359 178V150H1361V178ZM1395 300V164H1458V300ZM1464 300V179H1529V300ZM1529 300V169H1581V300ZM1554 169V151H1556V169ZM1584 300V236H1616V300ZM1599 236V224H1601V236Z" fill="#150c25"/><path d="M19 250h3v4h-3ZM47 143h3v4h-3ZM47 263h3v4h-3ZM54 203h3v4h-3ZM54 243h3v4h-3ZM68 153h3v4h-3ZM68 213h3v4h-3ZM75 213h3v4h-3ZM75 263h3v4h-3ZM99 224h3v4h-3ZM122 207h3v4h-3ZM129 197h3v4h-3ZM129 227h3v4h-3ZM161 195h3v4h-3ZM161 215h3v4h-3ZM161 235h3v4h-3ZM168 205h3v4h-3ZM168 275h3v4h-3ZM175 225h3v4h-3ZM247 272h3v4h-3ZM280 228h3v4h-3ZM318 255h3v4h-3ZM325 265h3v4h-3ZM353 235h3v4h-3ZM353 255h3v4h-3ZM435 240h3v4h-3ZM442 250h3v4h-3ZM449 160h3v4h-3ZM449 210h3v4h-3ZM456 290h3v4h-3ZM508 221h3v4h-3ZM508 261h3v4h-3ZM595 233h3v4h-3ZM595 263h3v4h-3ZM595 273h3v4h-3ZM623 273h3v4h-3ZM648 203h3v4h-3ZM662 163h3v4h-3ZM662 193h3v4h-3ZM683 167h3v4h-3ZM690 107h3v4h-3ZM690 277h3v4h-3ZM727 286h3v4h-3ZM741 216h3v4h-3ZM813 147h3v4h-3ZM820 207h3v4h-3ZM820 287h3v4h-3ZM834 187h3v4h-3ZM841 167h3v4h-3ZM848 167h3v4h-3ZM855 147h3v4h-3ZM862 107h3v4h-3ZM862 207h3v4h-3ZM902 246h3v4h-3ZM909 226h3v4h-3ZM909 276h3v4h-3ZM916 266h3v4h-3ZM916 276h3v4h-3ZM946 230h3v4h-3ZM960 210h3v4h-3ZM960 290h3v4h-3ZM974 220h3v4h-3ZM1044 258h3v4h-3ZM1075 253h3v4h-3ZM1169 204h3v4h-3ZM1201 241h3v4h-3ZM1215 251h3v4h-3ZM1260 195h3v4h-3ZM1267 245h3v4h-3ZM1274 265h3v4h-3ZM1281 225h3v4h-3ZM1281 265h3v4h-3ZM1300 266h3v4h-3ZM1335 217h3v4h-3ZM1342 217h3v4h-3ZM1349 207h3v4h-3ZM1349 267h3v4h-3ZM1349 277h3v4h-3ZM1363 217h3v4h-3ZM1414 283h3v4h-3ZM1421 283h3v4h-3ZM1428 253h3v4h-3ZM1428 263h3v4h-3ZM1449 253h3v4h-3ZM1490 188h3v4h-3ZM1497 278h3v4h-3ZM1534 218h3v4h-3ZM1534 268h3v4h-3ZM1541 208h3v4h-3ZM1541 248h3v4h-3ZM1541 268h3v4h-3ZM1541 288h3v4h-3ZM1548 198h3v4h-3ZM1548 208h3v4h-3ZM1548 228h3v4h-3ZM1548 248h3v4h-3ZM1555 198h3v4h-3ZM1562 258h3v4h-3ZM1569 218h3v4h-3ZM1603 275h3v4h-3Z" fill="#ffb36b" opacity="0.7"/><path d="M33 250h3v4h-3ZM33 260h3v4h-3ZM33 270h3v4h-3ZM47 273h3v4h-3ZM54 183h3v4h-3ZM61 173h3v4h-3ZM61 253h3v4h-3ZM68 243h3v4h-3ZM75 273h3v4h-3ZM92 214h3v4h-3ZM122 247h3v4h-3ZM154 235h3v4h-3ZM212 262h3v4h-3ZM240 242h3v4h-3ZM240 252h3v4h-3ZM280 238h3v4h-3ZM346 275h3v4h-3ZM360 235h3v4h-3ZM435 170h3v4h-3ZM435 190h3v4h-3ZM456 230h3v4h-3ZM456 240h3v4h-3ZM463 180h3v4h-3ZM595 223h3v4h-3ZM616 223h3v4h-3ZM616 263h3v4h-3ZM630 273h3v4h-3ZM630 283h3v4h-3ZM648 283h3v4h-3ZM655 223h3v4h-3ZM655 253h3v4h-3ZM655 273h3v4h-3ZM683 187h3v4h-3ZM683 287h3v4h-3ZM690 267h3v4h-3ZM734 216h3v4h-3ZM813 137h3v4h-3ZM813 157h3v4h-3ZM827 247h3v4h-3ZM862 227h3v4h-3ZM881 186h3v4h-3ZM881 286h3v4h-3ZM888 276h3v4h-3ZM895 216h3v4h-3ZM902 226h3v4h-3ZM916 286h3v4h-3ZM923 206h3v4h-3ZM946 210h3v4h-3ZM988 250h3v4h-3ZM995 240h3v4h-3ZM1068 283h3v4h-3ZM1107 259h3v4h-3ZM1114 269h3v4h-3ZM1135 289h3v4h-3ZM1194 281h3v4h-3ZM1201 271h3v4h-3ZM1208 251h3v4h-3ZM1243 251h3v4h-3ZM1267 235h3v4h-3ZM1307 236h3v4h-3ZM1321 246h3v4h-3ZM1321 266h3v4h-3ZM1335 227h3v4h-3ZM1335 237h3v4h-3ZM1342 237h3v4h-3ZM1349 227h3v4h-3ZM1363 237h3v4h-3ZM1363 287h3v4h-3ZM1377 197h3v4h-3ZM1377 207h3v4h-3ZM1384 197h3v4h-3ZM1400 223h3v4h-3ZM1400 233h3v4h-3ZM1400 253h3v4h-3ZM1414 253h3v4h-3ZM1428 223h3v4h-3ZM1428 283h3v4h-3ZM1476 268h3v4h-3ZM1511 188h3v4h-3ZM1518 218h3v4h-3ZM1518 288h3v4h-3ZM1534 278h3v4h-3ZM1541 238h3v4h-3ZM1562 198h3v4h-3ZM1569 228h3v4h-3ZM1589 265h3v4h-3Z" fill="#ffb36b" opacity="0.35"/></svg>
     <svg class="skyline vicino" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path d="M0 300V249H32V300ZM37 300V245H77V300ZM83 300V224H135V300ZM136 300V242H190V300ZM190 300V252H212V300ZM215 300V266H241V300ZM242 300V197H278V300ZM283 300V236H331V300ZM333 300V244H389V300ZM394 300V274H439V300ZM445 300V268H472V300ZM472 300V265H523V300ZM525 300V244H572V300ZM577 300V245H601V300ZM602 300V226H628V300ZM633 300V227H697V300ZM701 300V271H769V300ZM772 300V223H829V300ZM831 300V241H862V300ZM864 300V243H914V300ZM917 300V237H963V300ZM963 300V230H995V300ZM998 300V216H1020V300ZM1024 300V242H1093V300ZM1097 300V240H1139V300ZM1139 300V233H1172V300ZM1174 300V253H1217V300ZM1219 300V269H1256V300ZM1262 300V226H1295V300ZM1296 300V273H1361V300ZM1366 300V249H1403V300ZM1404 300V207H1473V300ZM1475 300V243H1528V300ZM1529 300V265H1566V300ZM1569 300V226H1617V300Z" fill="#06040b"/></svg>
+    <div class="mare"><div class="riflesso secondo"></div><div class="riflesso"></div></div>
     <div class="grana"></div>
     <svg class="palma sx" viewBox="0 0 260 400">
       <defs>
@@ -913,6 +996,7 @@ MODELLO = """<!DOCTYPE html>
       </defs>
       <use href="#palma"/>
     </svg>
+    <svg class="palma sx2" viewBox="0 0 260 400"><use href="#palma"/></svg>
     <svg class="palma dx" viewBox="0 0 260 400"><use href="#palma"/></svg>
   </div>
   <header>
