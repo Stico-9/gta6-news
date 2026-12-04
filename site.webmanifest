@@ -1,0 +1,23 @@
+{
+  "name": "GTA 6 News",
+  "short_name": "GTA 6 News",
+  "description": "Tutte le ultime notizie su GTA 6, aggiornate ogni ora. Sito non ufficiale.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0f13",
+  "theme_color": "#0e0f13",
+  "icons": [
+    {
+      "src": "icona-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
