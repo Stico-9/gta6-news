@@ -55,7 +55,7 @@ La spiegazione è sempre visibile nella legenda in fondo alla pagina. Nel codice
 
 ## Ricerca e filtri
 
-La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu (sul telefono dietro il pulsante **Filtri**): **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono almeno 5 notizie su quell'argomento; lo stesso vale per Versione PC) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. Mentre un filtro è attivo, le notizie recenti diventano un unico elenco di righe uguali e la scheda rapida si nasconde. Il logo **GTA 6 News** e il link **Ultime** nella barra in alto tolgono ricerca e filtri e riportano in cima alla pagina. La ricerca ignora maiuscole e accenti.
+La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu (sul telefono dietro il pulsante **Filtri**): **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono almeno 5 notizie su quell'argomento; lo stesso vale per Versione PC) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. Mentre un filtro è attivo, le notizie recenti diventano un unico elenco di righe uguali e la scheda rapida si nasconde. Il logo **GTA 6 News** e il link **Ultime** nella barra in alto tolgono ricerca e filtri e riportano in cima alla pagina. La scorciatoia attiva è sottolineata in rosa, i menu con un valore scelto hanno il bordo rosa, e sul telefono il pulsante Filtri dice quale filtro è attivo. Se nessuna notizia corrisponde, un messaggio spiega perché e il pulsante **Mostra tutte le notizie** azzera tutto. L'orario dell'ultimo aggiornamento è relativo ("12 min fa", "ieri alle 13:22") e diventa arancio se l'aggiornamento automatico è in ritardo di oltre 2 ore. La ricerca ignora maiuscole e accenti.
 
 Gli **argomenti** sono assegnati in automatico dalle parole del titolo e possono sbagliare. "Guide" decide l'etichetta GUIDA, quindi non compare anche nel menu degli argomenti:
 
@@ -71,8 +71,8 @@ Gli **argomenti** sono assegnati in automatico dalle parole del titolo e possono
 
 Il browser di ogni visitatore ricorda quando è passato l'ultima volta (nella memoria del browser, `localStorage`: niente registrazione, niente dati inviati). Alla visita successiva le notizie arrivate nel frattempo mostrano un pallino rosa con la scritta **Nuova**, e accanto ai filtri compare il pulsante "N nuove dalla tua ultima visita" che mostra solo quelle.
 
-- Dopo l'ultima notizia nuova compare la riga **"Da qui le hai già viste"** con l'ora dell'ultima visita, così si capisce subito dove ci si era fermati.
-- Le visite a meno di 30 minuti l'una dall'altra contano come una sola, così il segnale non sparisce ricaricando la pagina.
+- Dopo l'ultima notizia nuova compare la riga **"Da qui le hai già viste"** con l'ora dell'ultima visita, così si capisce subito dove ci si era fermati. Il pulsante **Segna tutte come viste** toglie il segnale quando vuoi.
+- Le visite a meno di 2 ore l'una dall'altra contano come una sola, così il segnale non sparisce ricaricando la pagina o dopo una breve pausa.
 - Alla prima visita in assoluto non compare niente.
 - "Arrivata" vuol dire comparsa sul sito: lo script salva in `notizie.json` il momento in cui trova ogni notizia (campo `aggiunta`), così conta anche una notizia pubblicata prima della visita ma raccolta dopo.
 
@@ -94,7 +94,7 @@ Il riquadro accanto alla notizia principale (in cima alla pagina sul telefono, r
 
 Si può aggiungere o togliere qualsiasi voce. Se `ultimo_controllo` ha più di 30 giorni, la scheda avvisa che i dati potrebbero non essere aggiornati. Se il file non esiste, la scheda non compare.
 
-Sopra i dati c'è il **poster** del gioco (l'unica grafica ufficiale ammessa sul sito, senza loghi di piattaforma): basta mettere un'immagine chiamata `poster.jpg` nella cartella principale del sito (verticale, circa 3:4) e farne il commit. Se il file manca, al suo posto compare una sfumatura al tramonto.
+Sopra i dati c'è il **poster** del gioco (l'unica grafica ufficiale ammessa sul sito, senza loghi di piattaforma): basta mettere un'immagine chiamata `poster.jpg` nella cartella principale del sito (quadrata; nella scheda è mostrata in un riquadro quadrato con la scritta "Sito non ufficiale") e farne il commit. Se il file manca, al suo posto compare una sfumatura al tramonto.
 
 ## Traduzione dei titoli
 

@@ -721,7 +721,7 @@ if isinstance(stato, dict) and stato.get("voci"):
     titolo_scheda = html.escape(str(stato.get("titolo", "Scheda rapida")))
     scheda_rapida = (
         f'<aside class="scheda-rapida" aria-label="{titolo_scheda}">'
-        f'<div class="poster">{poster}</div>'
+        f'<div class="poster">{poster}<span class="poster-nota">Sito non ufficiale</span></div>'
         '<div class="scheda-testo">'
         f"<h2>{titolo_scheda}</h2>"
         "<dl>" + elementi + "</dl>"
@@ -761,7 +761,8 @@ if tutte:
         '<button id="azzera" type="button" hidden>Azzera filtri</button>'
         '<span id="risultati" class="risultati" aria-live="polite"></span>'
         "</div>"
-        '<p id="nessuno" class="vuoto" hidden>Nessuna notizia corrisponde ai filtri.</p>'
+        '<div id="nessuno" class="vuoto" hidden><p class="vuoto-testo"></p>'
+        '<button id="mostra-tutto" type="button">Mostra tutte le notizie</button></div>'
     )
     if any(tipo_di(n) == "guida" for n in tutte):
         scorciatoie += '<a href="#ultime" data-filtro="f-etichetta" data-valore="guida">Guide</a>'
@@ -896,6 +897,7 @@ MODELLO = """<!DOCTYPE html>
     .naviga { display: flex; gap: 22px; }
     .naviga a { font-weight: 600; font-size: 15px; color: var(--testo-2); text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
     .naviga a:hover { color: var(--testo); border-bottom-color: var(--rosa); }
+    .naviga a.attivo, .naviga-mobile a.attivo { color: var(--testo); border-bottom-color: var(--rosa); }
     .cerca { position: relative; margin-left: auto; width: min(340px, 34vw); }
     .cerca svg { position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--testo-2); stroke-width: 2; stroke-linecap: round; }
     .cerca input {
@@ -912,6 +914,7 @@ MODELLO = """<!DOCTYPE html>
     .cerca input:focus { outline: none; border-color: var(--rosa); background: var(--superficie); }
     .aggiornato { font-size: 13px; color: var(--testo-2); white-space: nowrap; }
     .aggiornato strong { color: var(--testo); font-weight: 600; }
+    .aggiornato strong.in-ritardo, .fresco strong.in-ritardo { color: var(--arancio); }
 
     /* Pagina: scheda rapida a sinistra, notizie a destra */
     .pagina { margin-top: 28px; }
@@ -936,10 +939,12 @@ MODELLO = """<!DOCTYPE html>
       border: 1px solid rgba(255, 154, 85, 0.28);
       border-radius: 12px;
     }
-    .poster { position: relative; flex: 1 1 0; min-height: 0; background: var(--tramonto); }
-    .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .poster { position: relative; flex: 0 1 auto; aspect-ratio: 1; min-height: 120px; background: var(--tramonto); }
+    .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 0; }
+    .poster-nota { position: absolute; left: 12px; bottom: 10px; z-index: 1; font-size: 12px; font-weight: 600; color: #e6dfe9; text-shadow: 0 1px 4px rgba(14, 15, 19, 0.8); }
     .poster::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(180deg, transparent, rgba(26, 12, 32, 0.55)); }
-    .scheda-testo { padding: 18px 20px 20px; }
+    .scheda-testo { padding: 18px 20px 20px; flex: 1 0 auto; display: flex; flex-direction: column; }
+    .scheda-testo .nota-scheda { margin-top: auto; }
     .scheda-rapida h2 { margin: 0 0 12px; font-size: 20px; font-weight: 800; letter-spacing: 0.02em; }
     .scheda-rapida dl { margin: 0; display: grid; gap: 12px; }
     .vs dt { font-size: 13px; color: #c9bfd0; }
@@ -1006,6 +1011,7 @@ MODELLO = """<!DOCTYPE html>
     }
     .filtri select option { background: #1a1c23; color: #f4f2ee; }
     .filtri select:hover, .filtri button:hover { border-color: #444958; }
+    .filtri select.attivo { border-color: var(--rosa); background-color: rgba(255, 79, 134, 0.08); color: var(--testo); }
     .filtri button { padding-right: 12px; cursor: pointer; color: var(--rosa); }
     /* Segnale "Nuova": notizie arrivate dopo l'ultima visita (lo calcola il browser) */
     .filtri button.nuove {
@@ -1026,6 +1032,14 @@ MODELLO = """<!DOCTYPE html>
     .gia-viste strong { color: var(--testo); font-weight: 700; }
     .gia-viste::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
     .griglia > .gia-viste { grid-column: 1 / -1; margin: -8px 0; }
+    /* Se le nuove finiscono a metà riga, la riga si completa con un riquadro: niente buchi nella griglia */
+    .griglia > .gia-viste.fine-riga {
+      margin: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px;
+      border: 1px dashed #3d4250; border-radius: 12px; padding: 24px; background: rgba(255, 255, 255, 0.02);
+    }
+    .gia-viste.fine-riga::after { display: none; }
+    .gia-viste.fine-riga .gia-sep { display: none; }
+    .gia-viste.fine-riga strong { display: block; font-size: 17px; margin-bottom: 4px; }
     .laterali > .gia-viste { padding: 10px 0; font-size: 13px; }
     .apri-filtri { display: none; }
     .filtri button.apri-filtri { align-items: center; gap: 8px; padding: 9px 14px; min-height: 42px; color: var(--testo); font-weight: 600; }
@@ -1036,6 +1050,17 @@ MODELLO = """<!DOCTYPE html>
     .risultati { font-size: 14px; color: var(--testo-2); }
     .risultati:empty { display: none; }
     .vuoto { text-align: center; color: var(--testo-2); padding: 40px 0; }
+    .vuoto-testo { margin: 0 0 16px; }
+    .vuoto button, .gia-viste button {
+      font: inherit; font-weight: 600; color: var(--testo); background: var(--superficie-2); border: 1px solid var(--linea);
+      border-radius: 999px; padding: 10px 18px; min-height: 42px; cursor: pointer;
+    }
+    .vuoto button:hover, .gia-viste button:hover { border-color: #444958; }
+    .gia-viste button { font-size: 13px; padding: 6px 14px; min-height: 34px; flex: none; }
+    .copiato input {
+      font: inherit; color: var(--testo); background: var(--superficie); border: 1px solid var(--linea);
+      border-radius: 6px; padding: 6px 10px; width: min(100%, 420px); margin-left: 8px;
+    }
 
     /* Apertura */
     .apertura { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; margin-bottom: 40px; }
@@ -1152,7 +1177,8 @@ MODELLO = """<!DOCTYPE html>
       #ultime > *, #ultime > .scheda-rapida { grid-column: 1; grid-row: auto; }
       #ultime > .scheda-rapida { margin-bottom: 24px; }
       .scheda-rapida { display: grid; grid-template-columns: 132px minmax(0, 1fr); height: auto; }
-      .poster { flex: none; min-height: 100%; }
+      .poster { flex: none; min-height: 100%; aspect-ratio: auto; }
+      .poster-nota { display: none; }
       .scheda-testo { padding: 14px 16px; }
       .scheda-rapida h2 { font-size: 17px; margin-bottom: 8px; }
       .scheda-rapida dl { gap: 6px; }
@@ -1261,15 +1287,15 @@ MODELLO = """<!DOCTYPE html>
     <div class="contenitore">
       <a class="logo" href="./" title="Torna alla home">GTA <b>6</b> News</a>
       <nav class="naviga" aria-label="Sezioni">
-        <a class="vai-home" href="#ultime">Ultime</a>
+        <a class="vai-home attivo" href="#ultime">Ultime</a>
         {{SCORCIATOIE}}
         <a href="#archivio">Archivio</a>
       </nav>
       {{RICERCA}}
-      <span class="aggiornato">Aggiornato alle <strong>{{AGGIORNATO_BREVE}}</strong> &middot; {{NUMERO}} notizie</span>
+      <span class="aggiornato">Aggiornato <strong data-ora="{{ORA_EPOCH}}">alle {{AGGIORNATO_BREVE}}</strong> &middot; {{NUMERO}} notizie salvate</span>
     </div>
     <nav class="naviga-mobile" aria-label="Sezioni">
-      <a class="vai-home" href="#ultime">Ultime</a>
+      <a class="vai-home attivo" href="#ultime">Ultime</a>
       {{SCORCIATOIE}}
       <a href="#archivio">Archivio</a>
     </nav>
@@ -1279,7 +1305,7 @@ MODELLO = """<!DOCTYPE html>
       <h1 class="sr">GTA 6 News: tutte le ultime notizie su GTA 6, aggiornate il {{AGGIORNATO}}</h1>
       <section id="ultime" class="blocco">
         {{SCHEDA_RAPIDA}}
-        <h2 class="titolo-sezione">Ultime notizie {{INFO}}<span class="fresco">Aggiornato alle <strong>{{AGGIORNATO_BREVE}}</strong></span></h2>
+        <h2 class="titolo-sezione">Ultime notizie {{INFO}}<span class="fresco">Aggiornato <strong data-ora="{{ORA_EPOCH}}">alle {{AGGIORNATO_BREVE}}</strong></span></h2>
         {{FILTRI}}
         {{APERTURA}}
         {{SCHEDE}}
@@ -1315,12 +1341,43 @@ MODELLO = """<!DOCTYPE html>
           document.body.appendChild(c); c.select();
           var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
           document.body.removeChild(c);
-          mostra(ok ? 'Link copiato: incollalo dove vuoi.' : 'Copia questo link: ' + url);
+          if (ok) { mostra('Link copiato: incollalo dove vuoi.'); return; }
+          clearTimeout(timer);
+          avviso.textContent = 'Copia questo link:';
+          var campo = document.createElement('input');
+          campo.value = url; campo.readOnly = true; campo.setAttribute('aria-label', 'Link del sito');
+          avviso.appendChild(campo);
+          campo.focus(); campo.select();
         }
         if (navigator.clipboard && window.isSecureContext) {
           navigator.clipboard.writeText(url).then(function () { mostra('Link copiato: incollalo dove vuoi.'); }, riserva);
         } else riserva();
       });
+      // F9: i salti alle sezioni tengono conto dell'altezza vera della barra (sul telefono è più alta)
+      var barra = document.querySelector('.barra');
+      function margineSalti() {
+        if (barra) document.documentElement.style.scrollPaddingTop = Math.ceil(barra.getBoundingClientRect().height + 16) + 'px';
+      }
+      margineSalti();
+      window.addEventListener('resize', margineSalti);
+      // Orario dell'aggiornamento: "adesso", "12 min fa", "alle 13:22", "ieri alle 13:22"
+      function due(n) { return ('0' + n).slice(-2); }
+      function orarioAggiornamento() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-ora]'), function (el) {
+          var t = +el.getAttribute('data-ora') * 1000, d = new Date(t), ora = new Date();
+          var min = Math.floor((ora - t) / 60000), ieri = new Date(); ieri.setDate(ora.getDate() - 1);
+          var hm = due(d.getHours()) + ':' + due(d.getMinutes());
+          el.textContent = min < 1 ? 'adesso' : min < 60 ? min + ' min fa'
+            : d.toDateString() === ora.toDateString() ? 'alle ' + hm
+            : d.toDateString() === ieri.toDateString() ? 'ieri alle ' + hm
+            : 'il ' + due(d.getDate()) + '/' + due(d.getMonth() + 1) + ' alle ' + hm;
+          var tardi = min > 120;
+          el.classList.toggle('in-ritardo', tardi);
+          el.title = tardi ? "L'aggiornamento automatico è in ritardo: le notizie più recenti potrebbero mancare." : '';
+        });
+      }
+      orarioAggiornamento();
+      setInterval(orarioAggiornamento, 60000);
       if (nativa && navigator.share) {
         nativa.hidden = false;
         nativa.addEventListener('click', function () {
@@ -1346,13 +1403,14 @@ MODELLO = """<!DOCTYPE html>
       var selettori = [fFonte, fEt, fArg].filter(Boolean);
       var soloNuove = document.getElementById('solo-nuove');
 
-      // Ultima visita: il browser ricorda quando sei passato. Le visite a meno di 30 minuti
-      // di distanza contano come una sola, così il segnale non sparisce ricaricando la pagina.
+      // Ultima visita: il browser ricorda quando sei passato. Le visite a meno di 2 ore
+      // di distanza contano come una sola, così il segnale non sparisce dopo una breve pausa;
+      // "Segna tutte come viste" lo azzera quando vuoi.
       var CHIAVE = 'gta6news-visita', adesso = Math.floor(Date.now() / 1000), base = 0;
       try {
         var salvata = JSON.parse(localStorage.getItem(CHIAVE) || 'null');
         if (salvata && salvata.vista) {
-          base = (adesso - salvata.vista < 1800) ? (salvata.base || 0) : salvata.vista;
+          base = (adesso - salvata.vista < 7200) ? (salvata.base || 0) : salvata.vista;
         }
         localStorage.setItem(CHIAVE, JSON.stringify({ base: base, vista: adesso }));
       } catch (e) {}
@@ -1388,8 +1446,29 @@ MODELLO = """<!DOCTYPE html>
           var riga = document.createElement('div');
           riga.className = 'gia-viste';
           riga.setAttribute('role', 'separator');
-          riga.innerHTML = '<span><strong>Da qui le hai già viste</strong> · ultima visita ' + giorno + ' alle ' + hm + '</span>';
+          riga.innerHTML = '<span><strong>Da qui le hai già viste</strong><span class="gia-sep"> · </span>ultima visita ' + giorno + ' alle ' + hm + '</span>'
+            + '<button type="button">Segna tutte come viste</button>';
           dopo.parentNode.insertBefore(riga, dopo);
+          // Nella griglia: se le nuove finiscono a metà riga, il divisorio completa la riga
+          var sistemaRiga = function () {
+            if (!riga.parentNode || !riga.parentNode.classList.contains('griglia')) return;
+            var colonne = getComputedStyle(riga.parentNode).gridTemplateColumns.split(' ').length;
+            var prima = 0, el = riga.previousElementSibling;
+            while (el) { prima++; el = el.previousElementSibling; }
+            var resto = prima % colonne;
+            riga.classList.toggle('fine-riga', resto > 0);
+            riga.style.gridColumn = resto > 0 ? 'span ' + (colonne - resto) : '';
+          };
+          sistemaRiga();
+          window.addEventListener('resize', sistemaRiga);
+          riga.querySelector('button').addEventListener('click', function () {
+            try { localStorage.setItem(CHIAVE, JSON.stringify({ base: adesso, vista: adesso })); } catch (e) {}
+            voci.forEach(function (v) { v.classList.remove('e-nuova'); });
+            Array.prototype.forEach.call(document.querySelectorAll('.segno-nuova'), function (x) { x.remove(); });
+            riga.remove();
+            if (soloNuove) { soloNuove.setAttribute('aria-pressed', 'false'); soloNuove.hidden = true; }
+            applica();
+          });
         }
       }
       if (soloNuove && quanteNuove) {
@@ -1405,8 +1484,10 @@ MODELLO = """<!DOCTYPE html>
       var apriFiltri = document.getElementById('apri-filtri');
       function etichettaFiltri() {
         if (!apriFiltri) return;
-        var attivi = selettori.filter(function (s) { return s.value; }).length;
-        apriFiltri.querySelector('span').textContent = attivi ? 'Filtri · ' + attivi : 'Filtri';
+        var scelti = selettori.filter(function (s) { return s.value; });
+        apriFiltri.querySelector('span').textContent = scelti.length === 1
+          ? 'Filtri · ' + scelti[0].options[scelti[0].selectedIndex].text
+          : scelti.length ? 'Filtri · ' + scelti.length : 'Filtri';
       }
       if (apriFiltri) apriFiltri.addEventListener('click', function () {
         var aperti = apriFiltri.parentNode.classList.toggle('aperti');
@@ -1450,13 +1531,33 @@ MODELLO = """<!DOCTYPE html>
         azzera.hidden = !attivo;
         risultati.textContent = attivo ? (visibili === 1 ? 'Mostrata 1 notizia su ' : 'Mostrate ' + visibili + ' notizie su ') + voci.length : '';
         nessuno.hidden = !(attivo && visibili === 0);
+        if (!nessuno.hidden) {
+          var parola = cerca.value.trim();
+          var conFiltri = !!(f || e || a || sn);
+          nessuno.querySelector('.vuoto-testo').textContent = parola
+            ? 'Nessuna notizia contiene “' + parola + '”' + (conFiltri ? ' con i filtri scelti' : '') + ' tra le ' + voci.length + ' salvate sul sito.'
+            : 'Nessuna notizia corrisponde ai filtri scelti.';
+        }
+        // Menu con un valore scelto e scorciatoia attiva ben visibili
+        selettori.forEach(function (s) { s.classList.toggle('attivo', !!s.value); });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-filtro]'), function (link) {
+          var sel = document.getElementById(link.getAttribute('data-filtro'));
+          var on = !!sel && sel.value === link.getAttribute('data-valore') && !t;
+          link.classList.toggle('attivo', on);
+          if (on) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.barra a.vai-home'), function (link) {
+          link.classList.toggle('attivo', !attivo);
+        });
       }
 
       cerca.addEventListener('input', function () {
         applica();
         if (cerca.value.trim()) {
           var ultime = document.getElementById('ultime');
-          if (ultime && ultime.getBoundingClientRect().top > window.innerHeight) ultime.scrollIntoView();
+          var alto = document.querySelector('.barra').getBoundingClientRect().height;
+          var y = ultime ? ultime.getBoundingClientRect().top : 0;
+          if (ultime && (y < alto || y > window.innerHeight)) ultime.scrollIntoView();
         }
       });
       selettori.forEach(function (el) { el.addEventListener('change', applica); });
@@ -1482,6 +1583,11 @@ MODELLO = """<!DOCTYPE html>
           window.scrollTo(0, 0);
         });
       });
+      document.getElementById('mostra-tutto').addEventListener('click', function () {
+        azzeraTutto();
+        applica();
+        cerca.focus();
+      });
       azzera.addEventListener('click', function () {
         azzeraTutto();
         applica();
@@ -1496,6 +1602,7 @@ MODELLO = """<!DOCTYPE html>
 pagina = (
     MODELLO.replace("{{NUMERO}}", str(len(tutte)))
     .replace("{{AGGIORNATO_BREVE}}", aggiornato_breve)
+    .replace("{{ORA_EPOCH}}", str(int(adesso.timestamp())))
     .replace("{{AGGIORNATO}}", aggiornato)
     .replace("{{SKYLINE}}", skyline())
     .replace("{{LEGENDA}}", legenda)
