@@ -28,7 +28,7 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 4. **GitHub Actions** (`.github/workflows/aggiorna.yml`) esegue lo script ogni mezz'ora e salva i file aggiornati.
 5. **GitHub Pages** pubblica il sito.
 
-Sulla pagina compaiono solo le notizie che nel titolo nominano GTA, Grand Theft Auto, Rockstar, Vice City o Leonida, e mai le promozioni (#AD, "Amazon:", offerte, sconti): le altre restano salvate in `notizie.json` ma non si mostrano. Il nome della fonte viene dall'indirizzo dell'articolo, così ogni testata compare con un nome solo. In cima alla pagina nessuna fonte domina: tra le prime cinque notizie al massimo una per fonte, poi mai più di due di fila dalla stessa.
+Sulla pagina compaiono solo le notizie che nel titolo nominano GTA, Grand Theft Auto, Rockstar, Vice City o Leonida, e mai le promozioni (#AD, "Amazon:", offerte, sconti): le altre restano salvate in `notizie.json` ma non si mostrano. Il nome della fonte viene dall'indirizzo dell'articolo, così ogni testata compare con un nome solo. Le ultime notizie sono in ordine d'arrivo sul sito, così quelle nuove stanno sempre tutte in cima. Nessuna fonte domina: al massimo 2 delle 5 notizie in apertura e un quarto delle ultime vengono dalla stessa testata; le notizie in più passano all'archivio. Se un feed pubblica un articolo in ritardo, l'orario mostrato è quello d'arrivo sul sito e passando sopra l'orario si vedono entrambi.
 
 Ogni notizia viene registrata una sola volta, riconoscendola dal link. Ad ogni giro lo script stampa un riepilogo che mostra quali fonti hanno risposto e quante notizie su GTA 6 hanno fornito.
 
@@ -48,21 +48,21 @@ Ogni notizia ha una sola etichetta, **assegnata in automatico** dalle parole del
 
 | Etichetta | Quando compare |
 |---|---|
-| **NOTIZIA** | Tutti gli articoli di notizie (contorno grigio) |
+| **NOTIZIA** | Tutti gli articoli di notizie (scritta grigia, volutamente discreta) |
 | **GUIDA** | Il titolo parla di guide, soluzioni di missioni, trucchi o consigli: le stesse parole dell'argomento "Guide" qui sotto (arancione) |
 
 La spiegazione è sempre visibile nella legenda in fondo alla pagina. Nel codice e nei filtri le due etichette hanno i valori `notizia` e `guida` (attributo `data-etichetta`).
 
 ## Ricerca e filtri
 
-La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu (sul telefono dietro il pulsante **Filtri**): **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono notizie su quell'argomento) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. Il logo **GTA 6 News** e il link **Ultime** nella barra in alto tolgono ricerca e filtri e riportano in cima alla pagina. La ricerca ignora maiuscole e accenti.
+La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu (sul telefono dietro il pulsante **Filtri**): **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono almeno 5 notizie su quell'argomento; lo stesso vale per Versione PC) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. Mentre un filtro è attivo, le notizie recenti diventano un unico elenco di righe uguali e la scheda rapida si nasconde. Il logo **GTA 6 News** e il link **Ultime** nella barra in alto tolgono ricerca e filtri e riportano in cima alla pagina. La ricerca ignora maiuscole e accenti.
 
 Gli **argomenti** sono assegnati in automatico dalle parole del titolo e possono sbagliare. "Guide" decide l'etichetta GUIDA, quindi non compare anche nel menu degli argomenti:
 
 | Argomento | Parole che lo attivano (esempi) |
 |---|---|
 | Aggiornamenti e bug | patch, update, aggiornamento, hotfix, bug, glitch |
-| GTA Online | online, multiplayer |
+| GTA Online | "GTA Online", multiplayer |
 | Versione PC | pc, steam, windows |
 | Guide | guida, walkthrough, tips, come sbloccare |
 | Vendite e Take-Two | sales, vendite, copie, Take-Two, earnings |
@@ -71,6 +71,7 @@ Gli **argomenti** sono assegnati in automatico dalle parole del titolo e possono
 
 Il browser di ogni visitatore ricorda quando è passato l'ultima volta (nella memoria del browser, `localStorage`: niente registrazione, niente dati inviati). Alla visita successiva le notizie arrivate nel frattempo mostrano un pallino rosa con la scritta **Nuova**, e accanto ai filtri compare il pulsante "N nuove dalla tua ultima visita" che mostra solo quelle.
 
+- Dopo l'ultima notizia nuova compare la riga **"Da qui le hai già viste"** con l'ora dell'ultima visita, così si capisce subito dove ci si era fermati.
 - Le visite a meno di 30 minuti l'una dall'altra contano come una sola, così il segnale non sparisce ricaricando la pagina.
 - Alla prima visita in assoluto non compare niente.
 - "Arrivata" vuol dire comparsa sul sito: lo script salva in `notizie.json` il momento in cui trova ogni notizia (campo `aggiunta`), così conta anche una notizia pubblicata prima della visita ma raccolta dopo.

@@ -148,7 +148,7 @@ La densità è quella di una home di testata: molte notizie visibili, ritmo rego
 - Un solo accento caldo (rosa tramonto) con l'arancio come secondo tono.
 - Foto delle fonti a tutta cornice; sfumatura tramonto come segnaposto.
 - Barlow in tutta la pagina, Barlow Condensed solo per le etichette.
-- Due sole etichette di tipo (NOTIZIA a contorno, GUIDA piena arancio), legenda sempre presente.
+- Due sole etichette di tipo (NOTIZIA solo testo grigio, GUIDA piena arancio), legenda sempre presente.
 - Scheda rapida con poster fissa a sinistra, alta esattamente quanto testa e apertura.
 
 ## Colors
@@ -171,7 +171,7 @@ Grafite neutra fredda per la struttura, un tramonto caldo per l'accento e per l'
 - **Sagoma Palma** (#170f21): le due palme ai lati in basso.
 
 ### Etichette
-- **Testo Notizia** (#c3c6d3) e **Bordo Notizia** (#4a4e5c): testo e contorno interno dell'etichetta NOTIZIA, che non ha fondo.
+- **Testo Notizia** (#c3c6d3) e **Bordo Notizia** (#4a4e5c): non più usati dall'etichetta NOTIZIA, che ora è solo testo in testo 2.
 
 ### Neutral
 - **Fondo Grafite** (#0e0f13): fondo pagina, colore del tema del browser, base della barra traslucida (90%) e del piè di pagina (85%).
@@ -223,7 +223,7 @@ Punti di rottura: 1280px (colonna laterale a 250px, apertura in colonna con late
 
 ## Elevation & Depth
 
-Il sistema è piatto: nessuna ombra portata. La profondità viene da strati tonali (fondo grafite, superficie, superficie 2), da bordi sottili in colore linea e da materiali traslucidi sopra lo sfondo fisso: la barra (fondo grafite al 90% con sfocatura 10px e saturazione 140%), la legenda (superficie al 92%) e il piè di pagina (fondo grafite all'85%). Dietro tutto c'è lo sfondo fisso: due bagliori radiali in alto (rosa al 13% a destra, arancio all'8% a sinistra), un bagliore prugna in basso, il profilo della città alto 24vh e due palme in sagoma ai lati (quella di destra specchiata e più bassa). Sulla foto d'apertura una velatura scura dal basso (da trasparente al 35% fino a nero al 94%) rende leggibile il titolo; il poster ha una velatura viola notte al 55% sul 30% inferiore. L'unica "ombra" è un contorno interno di 1px usato come bordo dell'etichetta NOTIZIA.
+Il sistema è piatto: nessuna ombra portata. La profondità viene da strati tonali (fondo grafite, superficie, superficie 2), da bordi sottili in colore linea e da materiali traslucidi sopra lo sfondo fisso: la barra (fondo grafite al 90% con sfocatura 10px e saturazione 140%), la legenda (superficie al 92%) e il piè di pagina (fondo grafite all'85%). Dietro tutto c'è lo sfondo fisso: due bagliori radiali in alto (rosa al 13% a destra, arancio all'8% a sinistra), un bagliore prugna in basso, il profilo della città alto 24vh e due palme in sagoma ai lati (quella di destra specchiata e più bassa). Sulla foto d'apertura una velatura scura dal basso (da trasparente al 35% fino a nero al 94%) rende leggibile il titolo; il poster ha una velatura viola notte al 55% sul 30% inferiore. Nessun elemento si solleva al passaggio del mouse.
 
 ### Named Rules
 **The Flat Newsroom Rule.** Niente ombre portate. Si separa con il tono della superficie e con una linea da 1px, mai sollevando.
@@ -239,7 +239,7 @@ Angoli moderatamente arrotondati, crescenti con la dimensione: 4px per le etiche
 ### Etichette (chip)
 Compatte, condensate, maiuscole: dicono a colpo d'occhio che tipo di contenuto è, non quanto è affidabile.
 - **Forma:** angoli a 4px, padding 3px 7px 2px, cursore "aiuto" con spiegazione al passaggio.
-- **NOTIZIA:** senza fondo, contorno interno 1px bordo notizia, testo notizia. Sopra la foto d'apertura diventa fondo grafite al 72%, testo #e8e9ef e contorno bianco al 30%.
+- **NOTIZIA:** solo testo in testo 2 (#a3a7b6), senza fondo, contorno né padding laterale (scelta dell'utente, dicembre 2026: è l'etichetta di quasi tutte le notizie, quindi resta discreta). Sopra la foto d'apertura il testo è grigio chiaro (#d3d5de).
 - **GUIDA:** fondo arancio pieno, inchiostro quasi nero; guide, soluzioni, trucchi e consigli.
 - **Legenda:** entrambe le etichette sono spiegate nella legenda finale (chip larghi almeno 76px e centrati), che dichiara che l'assegnazione è automatica, può sbagliare e non è una verifica dell'affidabilità.
 
@@ -254,7 +254,9 @@ Compatte, condensate, maiuscole: dicono a colpo d'occhio che tipo di contenuto �
 - **Laterale:** miniatura 108px a sinistra, titolo 17px, meta 13px, divisore linea tra le voci.
 - **Legenda:** superficie al 92%, bordo linea, angoli 12px, padding 24px.
 - **Icona del sito:** disegnata da noi, non ufficiale. Un "6" in Barlow 800 con sfumatura rosa (#ff6a98 → #ff4f86 → #ff7a6a) e sotto "NEWS" in Barlow 800 testo chiaro spaziato, su fondo grafite che scende al prugna, con bagliore arancio in basso e la riga tramonto sul bordo inferiore: lo stesso abbinamento del logo GTA 6 News. Angoli al 20% per favicon e icone dell'app; quadrata per iOS, che arrotonda da sé.
-- **Segnale Nuova:** pallino rosa di 8px con alone rosa al 25% e la parola "Nuova" in rosa chiaro 700, prima della data nella meta (solo il pallino nelle notizie a lato). Non è un'etichetta: le etichette restano NOTIZIA e GUIDA. Il pulsante "N nuove dalla tua ultima visita" apre la fila dei filtri: fondo rosa al 14%, bordo rosa al 55%, stesso pallino; premuto diventa pieno rosa con testo scuro.
+- **Segnale Nuova:** pallino rosa di 8px con alone rosa al 25% e la parola "Nuova" in rosa 700 (rosa chiaro sopra la foto d'apertura), prima della data nella meta, anche nelle notizie a lato. Non è un'etichetta: le etichette restano NOTIZIA e GUIDA. Il pulsante "N nuove dalla tua ultima visita" apre la fila dei filtri, alto 42px come i menu: fondo rosa al 14%, bordo rosa al 55%, stesso pallino; premuto diventa pieno rosa con inchiostro su rosa (#14060c). Dopo l'ultima notizia nuova tra le recenti compare la riga "Da qui le hai già viste · ultima visita oggi alle 06:22" (14px 600 testo 2, "Da qui le hai già viste" in testo pieno, poi una linea di 1px che arriva al bordo); nella griglia occupa tutta la riga.
+- **Elenco filtrato:** con ricerca o filtri attivi la scheda rapida si nasconde e apertura, laterali e griglia diventano un unico elenco di righe uguali: miniatura 180px in 16:10 con angoli 8px (104px su telefono), titolo 19px 700 (17px su telefono), meta sotto, divisore linea tra le righe. Le notizie più vecchie restano nell'archivio, che si apre sui mesi con risultati.
+- **Pulsante Filtri (telefono):** sotto i 600px i tre menu stanno dietro un pulsante "Filtri" con icona a tre linee, alto 42px; mostra quanti filtri sono attivi ("Filtri · 1").
 - **Condividi:** dopo la legenda, stessi materiali della scheda rapida (velatura prugna-cremisi a 110 gradi, bagliore arancio, bordo arancio al 28%, angoli 12px). Testo a sinistra e pulsanti a pillola a destra (42px, fondo grafite al 78%, icona SVG 20px: WhatsApp verde, Telegram azzurro, le altre in testo); "Copia link" è l'unico pieno arancio. Sotto i 600px i pulsanti vanno su due colonne. Il pulsante "Altro…" compare solo dove il telefono offre la condivisione di sistema.
 
 ### Inputs / Fields
@@ -262,7 +264,7 @@ Compatte, condensate, maiuscole: dicono a colpo d'occhio che tipo di contenuto �
 - **Focus:** bordo rosa tramonto e fondo che scende a superficie, senza anello aggiuntivo.
 
 ### Navigation
-- **Barra:** fissa, traslucida, con la riga tramonto sotto. Il logo e il link Ultime riportano alla home: azzerano ricerca e filtri e tornano in cima. Link a 600 15px in testo 2, in questo ordine: Ultime, le scorciatoie per argomento (Guide imposta il filtro etichetta; GTA Online e Versione PC il filtro argomento; mostrate solo se ci sono notizie corrispondenti) e per ultimo Archivio. Al passaggio testo pieno e sottolineatura rosa di 2px. Sotto i 1080px gli stessi link passano in una fila orizzontale che scorre sotto logo e ricerca.
+- **Barra:** fissa, traslucida, con la riga tramonto sotto. Il logo e il link Ultime riportano alla home: azzerano ricerca e filtri e tornano in cima. Link a 600 15px in testo 2, in questo ordine: Ultime, le scorciatoie per argomento (Guide imposta il filtro etichetta; GTA Online e Versione PC il filtro argomento; mostrate solo con almeno 5 notizie corrispondenti) e per ultimo Archivio. Al passaggio testo pieno e sottolineatura rosa di 2px. Sotto i 1080px gli stessi link passano in una fila orizzontale che scorre sotto logo e ricerca.
 
 ### Scheda rapida (componente firma)
 Il riquadro con lo stato del gioco, accanto a titolo, filtri e apertura. Fondo superficie velato da una sfumatura prugna-cremisi a 170 gradi e da un bagliore arancio radiale nell'angolo in basso a destra; bordo arancio al 28%, angoli 12px. In alto il poster (`poster.jpg` se presente, altrimenti la sfumatura tramonto) che si adatta allo spazio libero; sotto, titolo 20px 800, coppie voce/valore impilate (13px lilla scheda sopra, 16px 700 sotto) e una nota 13px separata da una linea bianca al 12%, con link arancio. Sotto i 900px diventa una scheda orizzontale compatta: poster a sinistra, dati a destra; sotto i 600px una striscia con i dati su una riga.
