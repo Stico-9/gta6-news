@@ -31,9 +31,10 @@ Tutto in un posto: 15 fonti italiane e internazionali (Multiplayer.it, Everyeye.
 - Le notizie più recenti formano un'unica sezione "Ultime notizie" con i filtri in cima: una d'apertura in grande, quattro a lato e una griglia (multiplo di 6); le altre finiscono nell'archivio raggruppato per mese.
 - Due sole etichette automatiche dal titolo, scelta dell'utente (dicembre 2026): NOTIZIA e GUIDA, spiegate nella legenda in fondo. Non sono una verifica dell'affidabilità. Le vecchie etichette NUOVO, UFFICIALE, CONFERMATO e RUMOR non si mostrano più.
 - Segnale "Nuova" sulle notizie arrivate dopo l'ultima visita (memoria del browser, nessun dato inviato), con il conteggio accanto ai filtri e un pulsante per vedere solo quelle.
+- Sulla pagina vanno solo le notizie che nominano GTA o Rockstar nel titolo, senza promozioni (#AD, "Amazon:", offerte); le altre restano in `notizie.json`. Il nome della fonte si ricava dall'indirizzo dell'articolo, così ogni testata ha un nome solo. In cima nessuna fonte domina: al massimo una per fonte tra le prime cinque, poi mai più di due di fila.
 - Ricerca e filtri per fonte, etichetta e argomento (Aggiornamenti e bug, GTA Online, Versione PC, Guide, Vendite e Take-Two).
 - I titoli delle fonti inglesi vengono tradotti in automatico (DeepL o MyMemory); il titolo originale resta visibile passando il mouse sopra.
-- La scheda rapida sta nella colonna di sinistra e legge `stato.json`, aggiornato a mano; sopra i dati mostra `poster.jpg` se presente nella cartella del sito.
+- La scheda rapida sta accanto alla notizia d'apertura (in cima su telefono) e legge `stato.json`, aggiornato a mano; sopra i dati mostra `poster.jpg` se presente nella cartella del sito.
 - Ogni notizia rimanda all'articolo originale; le immagini di anteprima sono collegate dalla fonte, non copiate.
 
 ## Brand Commitments

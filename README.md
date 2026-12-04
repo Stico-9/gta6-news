@@ -13,7 +13,7 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 - Due etichette automatiche: **NOTIZIA** e **GUIDA**
 - Un **archivio** delle notizie più vecchie, raggruppate per mese
 - **Ricerca e filtri** per fonte, etichetta e argomento
-- Una **scheda rapida** nella colonna di sinistra, con il poster del gioco e i dati ufficiali (uscita, piattaforme, versione PC)
+- Una **scheda rapida** accanto alla notizia principale, con il poster del gioco e i dati ufficiali (uscita, piattaforme, versione PC)
 - Pulsanti per **condividere** il sito su WhatsApp, Telegram, X e Facebook, copiare il link o usare la condivisione del telefono
 - Anteprima con immagine (`social.jpg`) quando il link viene condiviso su WhatsApp, Telegram e social
 - Fonti italiane e internazionali, con i titoli inglesi tradotti automaticamente in italiano
@@ -27,6 +27,8 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 3. Lo script crea la pagina `index.html`.
 4. **GitHub Actions** (`.github/workflows/aggiorna.yml`) esegue lo script ogni mezz'ora e salva i file aggiornati.
 5. **GitHub Pages** pubblica il sito.
+
+Sulla pagina compaiono solo le notizie che nel titolo nominano GTA, Grand Theft Auto, Rockstar, Vice City o Leonida, e mai le promozioni (#AD, "Amazon:", offerte, sconti): le altre restano salvate in `notizie.json` ma non si mostrano. Il nome della fonte viene dall'indirizzo dell'articolo, così ogni testata compare con un nome solo. In cima alla pagina nessuna fonte domina: tra le prime cinque notizie al massimo una per fonte, poi mai più di due di fila dalla stessa.
 
 Ogni notizia viene registrata una sola volta, riconoscendola dal link. Ad ogni giro lo script stampa un riepilogo che mostra quali fonti hanno risposto e quante notizie su GTA 6 hanno fornito.
 
@@ -53,7 +55,7 @@ La spiegazione è sempre visibile nella legenda in fondo alla pagina. Nel codice
 
 ## Ricerca e filtri
 
-La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu: **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono notizie su quell'argomento) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. Il logo **GTA 6 News** e il link **Ultime** nella barra in alto tolgono ricerca e filtri e riportano in cima alla pagina. La ricerca ignora maiuscole e accenti.
+La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu (sul telefono dietro il pulsante **Filtri**): **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono notizie su quell'argomento) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. Il logo **GTA 6 News** e il link **Ultime** nella barra in alto tolgono ricerca e filtri e riportano in cima alla pagina. La ricerca ignora maiuscole e accenti.
 
 Gli **argomenti** sono assegnati in automatico dalle parole del titolo e possono sbagliare. "Guide" decide l'etichetta GUIDA, quindi non compare anche nel menu degli argomenti:
 
@@ -75,7 +77,7 @@ Il browser di ogni visitatore ricorda quando è passato l'ultima volta (nella me
 
 ## Scheda rapida
 
-Il riquadro nella colonna di sinistra (in cima alla pagina sul telefono) legge il file `stato.json`, che va **aggiornato a mano** quando cambia qualcosa di ufficiale (per esempio se viene annunciata la versione PC). Ogni riga è una voce con etichetta e valore:
+Il riquadro accanto alla notizia principale (in cima alla pagina sul telefono, ridotto a una riga) legge il file `stato.json`, che va **aggiornato a mano** quando cambia qualcosa di ufficiale (per esempio se viene annunciata la versione PC). Ogni riga è una voce con etichetta e valore:
 
 ```json
 {
