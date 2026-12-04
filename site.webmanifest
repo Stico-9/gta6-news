@@ -1,7 +1,7 @@
 {
   "name": "GTA 6 News",
   "short_name": "GTA 6 News",
-  "description": "Tutte le ultime notizie su GTA 6, aggiornate ogni ora. Sito non ufficiale.",
+  "description": "Tutte le ultime notizie su GTA 6, aggiornate ogni mezz'ora. Sito non ufficiale.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

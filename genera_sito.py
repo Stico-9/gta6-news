@@ -557,7 +557,7 @@ legenda = (
     "</section>"
 )
 # Condivisione: link ai social, copia link e condivisione del telefono
-TESTO_CONDIVISIONE = "GTA 6 News: tutte le ultime notizie su GTA 6 in un posto solo, aggiornate ogni ora"
+TESTO_CONDIVISIONE = "GTA 6 News: tutte le ultime notizie su GTA 6 in un posto solo, aggiornate ogni mezz'ora"
 _u, _t = quote(SITO_URL, safe=""), quote(TESTO_CONDIVISIONE, safe="")
 ICONE = {
     "whatsapp": '<path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
@@ -703,7 +703,7 @@ def skyline():
 
 descrizione = (
     "Tutte le ultime notizie su GTA 6, raccolte in automatico da %d fonti italiane e internazionali "
-    "e aggiornate ogni ora." % len(FEED)
+    "e aggiornate ogni mezz'ora." % len(FEED)
 )
 
 adesso = datetime.now(FUSO)
@@ -729,14 +729,14 @@ MODELLO = """<!DOCTYPE html>
   <meta property="og:title" content="GTA 6 News: tutte le ultime notizie">
   <meta property="og:description" content="{{DESCRIZIONE}}">
   <meta property="og:url" content="{{SITO_URL}}">
-  <meta property="og:image" content="{{SITO_URL}}social.jpg?v=2">
+  <meta property="og:image" content="{{SITO_URL}}social.jpg?v=3">
   <meta property="og:image:alt" content="GTA 6 News: tutte le ultime notizie su GTA 6, in un posto solo">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GTA 6 News: tutte le ultime notizie">
   <meta name="twitter:description" content="{{DESCRIZIONE}}">
-  <meta name="twitter:image" content="{{SITO_URL}}social.jpg?v=2">
+  <meta name="twitter:image" content="{{SITO_URL}}social.jpg?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -1112,7 +1112,7 @@ MODELLO = """<!DOCTYPE html>
     <div class="contenitore">
       <a class="logo" href="./" title="Torna alla home">GTA <b>6</b> News</a>
       <nav class="naviga" aria-label="Sezioni">
-        <a href="#ultime">Ultime</a>
+        <a class="vai-home" href="#ultime">Ultime</a>
         {{SCORCIATOIE}}
         <a href="#archivio">Archivio</a>
       </nav>
@@ -1283,13 +1283,15 @@ MODELLO = """<!DOCTYPE html>
           document.getElementById('ultime').scrollIntoView();
         });
       });
-      var logo = document.querySelector('.barra .logo');
-      if (logo) logo.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        azzeraTutto();
-        applica();
-        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-        window.scrollTo(0, 0);
+      // Il logo e "Ultime" riportano alla home: tolgono ricerca e filtri e tornano in cima
+      Array.prototype.forEach.call(document.querySelectorAll('.barra .logo, .barra a.vai-home'), function (link) {
+        link.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          azzeraTutto();
+          applica();
+          if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+          window.scrollTo(0, 0);
+        });
       });
       azzera.addEventListener('click', function () {
         azzeraTutto();

@@ -1,6 +1,6 @@
 # GTA 6 News
 
-Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogiochi, le aggiorna ogni ora e le conserva in un archivio consultabile.
+Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogiochi, le aggiorna ogni mezz'ora e le conserva in un archivio consultabile.
 
 **Sito:** https://stico-9.github.io/gta6-news/
 
@@ -25,7 +25,7 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 1. `genera_sito.py` legge i feed RSS delle fonti e tiene solo le notizie che parlano di GTA 6.
 2. Le notizie raccolte vengono aggiunte a `notizie.json`, che fa da archivio e cresce nel tempo.
 3. Lo script crea la pagina `index.html`.
-4. **GitHub Actions** (`.github/workflows/aggiorna.yml`) esegue lo script ogni ora e salva i file aggiornati.
+4. **GitHub Actions** (`.github/workflows/aggiorna.yml`) esegue lo script ogni mezz'ora e salva i file aggiornati.
 5. **GitHub Pages** pubblica il sito.
 
 Ogni notizia viene registrata una sola volta, riconoscendola dal link. Ad ogni giro lo script stampa un riepilogo che mostra quali fonti hanno risposto e quante notizie su GTA 6 hanno fornito.
@@ -53,7 +53,7 @@ La spiegazione è sempre visibile nella legenda in fondo alla pagina. Nel codice
 
 ## Ricerca e filtri
 
-La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu: **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono notizie su quell'argomento) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. La ricerca ignora maiuscole e accenti.
+La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu: **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono notizie su quell'argomento) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. Il logo **GTA 6 News** e il link **Ultime** nella barra in alto tolgono ricerca e filtri e riportano in cima alla pagina. La ricerca ignora maiuscole e accenti.
 
 Gli **argomenti** sono assegnati in automatico dalle parole del titolo e possono sbagliare. "Guide" decide l'etichetta GUIDA, quindi non compare anche nel menu degli argomenti:
 
