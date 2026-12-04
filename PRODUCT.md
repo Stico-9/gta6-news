@@ -12,11 +12,11 @@ Fan italiani di GTA 6 che passano sul sito ogni giorno, anche più volte, per ve
 
 ## Product Purpose
 
-GTA 6 News raccoglie in automatico le notizie su GTA 6 e le mostra in un'unica pagina aggiornata ogni ora, con un archivio consultabile per mese. Funziona se un fan può smettere di girare tra i vari siti di videogiochi e controllare solo questo.
+GTA 6 News raccoglie in automatico le notizie su GTA 6 e le mostra in un'unica pagina aggiornata ogni mezz'ora, con un archivio consultabile per mese. Funziona se un fan può smettere di girare tra i vari siti di videogiochi e controllare solo questo.
 
 ## Positioning
 
-Tutto in un posto: 15 fonti italiane e internazionali (Multiplayer.it, Everyeye.it, IGN Italia, SpazioGames, IGN, Eurogamer, GameSpot, VGC, PC Gamer, Kotaku, Polygon, Rock Paper Shotgun, GamesIndustry.biz, Insider Gaming, Game Informer) in una sola pagina, aggiornata ogni ora.
+Tutto in un posto: 15 fonti italiane e internazionali (Multiplayer.it, Everyeye.it, IGN Italia, SpazioGames, IGN, Eurogamer, GameSpot, VGC, PC Gamer, Kotaku, Polygon, Rock Paper Shotgun, GamesIndustry.biz, Insider Gaming, Game Informer) in una sola pagina, aggiornata ogni mezz'ora.
 
 ## Operating Context
 
@@ -26,7 +26,7 @@ Tutto in un posto: 15 fonti italiane e internazionali (Multiplayer.it, Everyeye.
 
 ## Capabilities and Constraints
 
-- Generato da `genera_sito.py` (Python + feedparser) come pagina statica `index.html`; GitHub Actions lo rigenera ogni ora e GitHub Pages lo pubblica su https://stico-9.github.io/gta6-news/.
+- Generato da `genera_sito.py` (Python + feedparser) come pagina statica `index.html`; GitHub Actions lo rigenera ogni mezz'ora e GitHub Pages lo pubblica su https://stico-9.github.io/gta6-news/.
 - Le notizie si accumulano in `notizie.json` (massimo 2000); `index.html` e `notizie.json` vengono riscritti a ogni giro, quindi ogni modifica di pagina va fatta nello script.
 - Le notizie più recenti formano un'unica sezione "Ultime notizie" con i filtri in cima: una d'apertura in grande, quattro a lato e una griglia (multiplo di 6); le altre finiscono nell'archivio raggruppato per mese.
 - Due sole etichette automatiche dal titolo, scelta dell'utente (dicembre 2026): NOTIZIA e GUIDA, spiegate nella legenda in fondo. Non sono una verifica dell'affidabilità. Le vecchie etichette NUOVO, UFFICIALE, CONFERMATO e RUMOR non si mostrano più.

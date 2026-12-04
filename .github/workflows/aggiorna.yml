@@ -2,7 +2,7 @@ name: Aggiorna notizie GTA 6
 
 on:
   schedule:
-    - cron: "0 * * * *"   # ogni ora, al minuto 0
+    - cron: "7,37 * * * *"   # ogni mezz'ora, ai minuti 7 e 37 (allo scoccare dell'ora GitHub è più carico e ritarda)
   workflow_dispatch:       # permette di avviarlo a mano dal sito
 
 permissions:
