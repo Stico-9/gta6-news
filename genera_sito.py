@@ -374,6 +374,7 @@ for n in trovate:
     if vecchia is None:
         if not n["timestamp"]:
             n["timestamp"] = ora  # senza data: usiamo il momento in cui l'abbiamo trovata
+        n["aggiunta"] = int(ora)  # quando è comparsa sul sito: serve al segnale "Nuova"
         per_link[n["link"]] = n
         nuove += 1
     elif not vecchia.get("immagine") and n.get("immagine"):
@@ -443,6 +444,7 @@ def dati_voce(n):
         ' data-fonte="' + html.escape(n.get("fonte", ""), quote=True) + '"'
         ' data-etichetta="' + tipo_di(n) + '"'
         ' data-argomenti="' + " ".join(n.get("argomenti", [])) + '"'
+        ' data-arrivo="' + str(int(max(n.get("timestamp") or 0, n.get("aggiunta") or 0))) + '"'
     )
 
 
@@ -668,7 +670,9 @@ if tutte:
         '<select id="f-fonte" aria-label="Filtra per fonte"><option value="">Tutte le fonti</option>' + opzioni_fonti + "</select>"
         '<select id="f-etichetta" aria-label="Filtra per etichetta"><option value="">Tutte le etichette</option>' + opzioni_tipi + "</select>"
         + ('<select id="f-argomento" aria-label="Filtra per argomento"><option value="">Tutti gli argomenti</option>' + opzioni_arg + "</select>" if opzioni_arg else "")
-        + '<button id="azzera" type="button" hidden>Azzera filtri</button>'
+        + '<button id="solo-nuove" class="nuove" type="button" aria-pressed="false" hidden>'
+        '<span class="nuove-testo"></span></button>'
+        '<button id="azzera" type="button" hidden>Azzera filtri</button>'
         '<span id="risultati" class="risultati" aria-live="polite"></span>'
         "</div>"
         '<p id="nessuno" class="vuoto" hidden>Nessuna notizia corrisponde ai filtri.</p>'
@@ -714,6 +718,10 @@ MODELLO = """<!DOCTYPE html>
   <title>GTA 6 News: tutte le ultime notizie</title>
   <meta name="description" content="{{DESCRIZIONE}}">
   <meta name="theme-color" content="#0e0f13">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="192x192" href="icona-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="canonical" href="{{SITO_URL}}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="it_IT">
@@ -909,6 +917,21 @@ MODELLO = """<!DOCTYPE html>
     .filtri select option { background: #1a1c23; color: #f4f2ee; }
     .filtri select:hover, .filtri button:hover { border-color: #444958; }
     .filtri button { padding-right: 12px; cursor: pointer; color: var(--rosa); }
+    /* Segnale "Nuova": notizie arrivate dopo l'ultima visita (lo calcola il browser) */
+    .filtri button.nuove {
+      order: -1; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px;
+      background: rgba(255, 79, 134, 0.14); border-color: rgba(255, 79, 134, 0.55); color: var(--rosa-chiaro); font-weight: 700;
+    }
+    .filtri button.nuove::before, .segno-nuova::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rosa); flex: 0 0 auto;
+      box-shadow: 0 0 0 3px rgba(255, 79, 134, 0.25);
+    }
+    .filtri button.nuove:hover { border-color: var(--rosa); }
+    .filtri button.nuove[aria-pressed="true"] { background: var(--rosa); border-color: var(--rosa); color: #1d0610; }
+    .filtri button.nuove[aria-pressed="true"]::before { background: #1d0610; box-shadow: none; }
+    .segno-nuova { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #ff7fa6; }
+    .principale .segno-nuova { color: #ffa3c0; }
+    .laterale .segno-nuova { font-size: 0; gap: 0; }  /* a lato c'è poco spazio: resta solo il pallino */
     .risultati { font-size: 14px; color: var(--testo-2); }
     .risultati:empty { display: none; }
     .vuoto { text-align: center; color: var(--testo-2); padding: 40px 0; }
@@ -1166,6 +1189,48 @@ MODELLO = """<!DOCTYPE html>
       var voci = Array.prototype.slice.call(document.querySelectorAll('[data-testo]'));
       var dettagli = Array.prototype.slice.call(document.querySelectorAll('details'));
       var selettori = [fFonte, fEt, fArg].filter(Boolean);
+      var soloNuove = document.getElementById('solo-nuove');
+
+      // Ultima visita: il browser ricorda quando sei passato. Le visite a meno di 30 minuti
+      // di distanza contano come una sola, così il segnale non sparisce ricaricando la pagina.
+      var CHIAVE = 'gta6news-visita', adesso = Math.floor(Date.now() / 1000), base = 0;
+      try {
+        var salvata = JSON.parse(localStorage.getItem(CHIAVE) || 'null');
+        if (salvata && salvata.vista) {
+          base = (adesso - salvata.vista < 1800) ? (salvata.base || 0) : salvata.vista;
+        }
+        localStorage.setItem(CHIAVE, JSON.stringify({ base: base, vista: adesso }));
+      } catch (e) {}
+      var quanteNuove = 0;
+      if (base) voci.forEach(function (el) {
+        if (+el.getAttribute('data-arrivo') > base) {
+          el.classList.add('e-nuova');
+          quanteNuove++;
+          var data = el.querySelector('.meta .data');
+          if (data) {
+            var segno = document.createElement('span');
+            segno.className = 'segno-nuova';
+            segno.textContent = 'Nuova';
+            segno.title = 'Arrivata dopo la tua ultima visita';
+            data.parentNode.insertBefore(segno, data);
+          }
+        }
+      });
+      if (soloNuove && quanteNuove) {
+        soloNuove.querySelector('.nuove-testo').textContent =
+          quanteNuove === 1 ? '1 nuova dalla tua ultima visita' : quanteNuove + ' nuove dalla tua ultima visita';
+        soloNuove.title = 'Mostra solo le notizie arrivate dopo la tua ultima visita';
+        soloNuove.hidden = false;
+        soloNuove.addEventListener('click', function () {
+          soloNuove.setAttribute('aria-pressed', soloNuove.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+          applica();
+        });
+      }
+      function azzeraTutto() {
+        cerca.value = '';
+        selettori.forEach(function (s) { s.value = ''; });
+        if (soloNuove) soloNuove.setAttribute('aria-pressed', 'false');
+      }
 
       function normalizza(s) {
         return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
@@ -1174,13 +1239,15 @@ MODELLO = """<!DOCTYPE html>
       function applica() {
         var t = normalizza(cerca.value.trim());
         var f = fFonte.value, e = fEt.value, a = fArg ? fArg.value : '';
-        var attivo = !!(t || f || e || a);
+        var sn = !!soloNuove && soloNuove.getAttribute('aria-pressed') === 'true';
+        var attivo = !!(t || f || e || a || sn);
         var visibili = 0;
         voci.forEach(function (el) {
           var ok = (!t || el.getAttribute('data-testo').indexOf(t) !== -1) &&
                    (!f || el.getAttribute('data-fonte') === f) &&
                    (!e || el.getAttribute('data-etichetta') === e) &&
-                   (!a || (' ' + el.getAttribute('data-argomenti') + ' ').indexOf(' ' + a + ' ') !== -1);
+                   (!a || (' ' + el.getAttribute('data-argomenti') + ' ').indexOf(' ' + a + ' ') !== -1) &&
+                   (!sn || el.classList.contains('e-nuova'));
           el.hidden = !ok;
           if (ok) visibili++;
         });
@@ -1210,6 +1277,7 @@ MODELLO = """<!DOCTYPE html>
           if (!sel) return;
           ev.preventDefault();
           selettori.forEach(function (s) { s.value = ''; });
+          if (soloNuove) soloNuove.setAttribute('aria-pressed', 'false');
           sel.value = link.getAttribute('data-valore');
           applica();
           document.getElementById('ultime').scrollIntoView();
@@ -1218,15 +1286,13 @@ MODELLO = """<!DOCTYPE html>
       var logo = document.querySelector('.barra .logo');
       if (logo) logo.addEventListener('click', function (ev) {
         ev.preventDefault();
-        cerca.value = '';
-        selettori.forEach(function (s) { s.value = ''; });
+        azzeraTutto();
         applica();
         if (location.hash) history.replaceState(null, '', location.pathname + location.search);
         window.scrollTo(0, 0);
       });
       azzera.addEventListener('click', function () {
-        cerca.value = '';
-        selettori.forEach(function (s) { s.value = ''; });
+        azzeraTutto();
         applica();
         cerca.focus();
       });

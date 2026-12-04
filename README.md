@@ -9,6 +9,7 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 ## Cosa offre
 
 - Le ultime notizie con immagine di anteprima, titolo, fonte e data ("Oggi", "Ieri" o la data)
+- Il segnale **Nuova** sulle notizie arrivate dopo la tua ultima visita, con il conteggio in cima e un pulsante per vedere solo quelle
 - Due etichette automatiche: **NOTIZIA** e **GUIDA**
 - Un **archivio** delle notizie più vecchie, raggruppate per mese
 - **Ricerca e filtri** per fonte, etichetta e argomento
@@ -16,6 +17,7 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 - Pulsanti per **condividere** il sito su WhatsApp, Telegram, X e Facebook, copiare il link o usare la condivisione del telefono
 - Anteprima con immagine (`social.jpg`) quando il link viene condiviso su WhatsApp, Telegram e social
 - Fonti italiane e internazionali, con i titoli inglesi tradotti automaticamente in italiano
+- Un'icona disegnata apposta (il "6" rosa con la scritta NEWS, come nel logo del sito) nella scheda del browser; il sito si può aggiungere alla schermata Home del telefono e si apre come un'app
 - Grafica scura in stile portale di notizie, con il tramonto di GTA 6 come accento e uno sfondo leggero con città e palme; adatta anche al telefono
 
 ## Come funziona
@@ -62,6 +64,14 @@ Gli **argomenti** sono assegnati in automatico dalle parole del titolo e possono
 | Versione PC | pc, steam, windows |
 | Guide | guida, walkthrough, tips, come sbloccare |
 | Vendite e Take-Two | sales, vendite, copie, Take-Two, earnings |
+
+## Notizie nuove dall'ultima visita
+
+Il browser di ogni visitatore ricorda quando è passato l'ultima volta (nella memoria del browser, `localStorage`: niente registrazione, niente dati inviati). Alla visita successiva le notizie arrivate nel frattempo mostrano un pallino rosa con la scritta **Nuova**, e accanto ai filtri compare il pulsante "N nuove dalla tua ultima visita" che mostra solo quelle.
+
+- Le visite a meno di 30 minuti l'una dall'altra contano come una sola, così il segnale non sparisce ricaricando la pagina.
+- Alla prima visita in assoluto non compare niente.
+- "Arrivata" vuol dire comparsa sul sito: lo script salva in `notizie.json` il momento in cui trova ogni notizia (campo `aggiunta`), così conta anche una notizia pubblicata prima della visita ma raccolta dopo.
 
 ## Scheda rapida
 
@@ -113,6 +123,9 @@ notizie.json                     archivio delle notizie (generato)
 stato.json                       dati della scheda rapida (da aggiornare a mano)
 social.jpg                       immagine mostrata quando si condivide il link
 poster.jpg                       poster della scheda rapida (facoltativo, da aggiungere a mano)
+favicon.ico, icona-192.png,      icona del sito (scheda del browser, schermata Home)
+icona-512.png, apple-touch-icon.png
+site.webmanifest                 nome, colori e icone per aggiungere il sito alla schermata Home
 PRODUCT.md, DESIGN.md            descrizione del sito e dello stile grafico
 ```
 
@@ -122,7 +135,7 @@ In `genera_sito.py`, aggiungere l'indirizzo del feed RSS alla lista `FEED` (di s
 
 ## Note
 
-- `index.html` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse. `stato.json`, `social.jpg` e `poster.jpg` no.
+- `index.html` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse. `stato.json`, `social.jpg`, `poster.jpg` e i file dell'icona no.
 - Se cambia l'indirizzo del sito, aggiornare `SITO_URL` in `genera_sito.py`, altrimenti l'anteprima dei link condivisi non trova l'immagine e i pulsanti di condivisione mandano al vecchio indirizzo.
 - Se si sostituisce `social.jpg`, aumentare il numero dopo `social.jpg?v=` nello script: WhatsApp e gli altri social tengono in memoria la vecchia anteprima e così la ricaricano.
 - Gli aggiornamenti pianificati di GitHub possono arrivare con qualche minuto di ritardo.

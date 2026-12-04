@@ -30,6 +30,7 @@ Tutto in un posto: 15 fonti italiane e internazionali (Multiplayer.it, Everyeye.
 - Le notizie si accumulano in `notizie.json` (massimo 2000); `index.html` e `notizie.json` vengono riscritti a ogni giro, quindi ogni modifica di pagina va fatta nello script.
 - Le notizie più recenti formano un'unica sezione "Ultime notizie" con i filtri in cima: una d'apertura in grande, quattro a lato e una griglia (multiplo di 6); le altre finiscono nell'archivio raggruppato per mese.
 - Due sole etichette automatiche dal titolo, scelta dell'utente (dicembre 2026): NOTIZIA e GUIDA, spiegate nella legenda in fondo. Non sono una verifica dell'affidabilità. Le vecchie etichette NUOVO, UFFICIALE, CONFERMATO e RUMOR non si mostrano più.
+- Segnale "Nuova" sulle notizie arrivate dopo l'ultima visita (memoria del browser, nessun dato inviato), con il conteggio accanto ai filtri e un pulsante per vedere solo quelle.
 - Ricerca e filtri per fonte, etichetta e argomento (Aggiornamenti e bug, GTA Online, Versione PC, Guide, Vendite e Take-Two).
 - I titoli delle fonti inglesi vengono tradotti in automatico (DeepL o MyMemory); il titolo originale resta visibile passando il mouse sopra.
 - La scheda rapida sta nella colonna di sinistra e legge `stato.json`, aggiornato a mano; sopra i dati mostra `poster.jpg` se presente nella cartella del sito.
@@ -39,7 +40,7 @@ Tutto in un posto: 15 fonti italiane e internazionali (Multiplayer.it, Everyeye.
 
 - Nome: GTA 6 News.
 - Sito non ufficiale, non affiliato a Rockstar Games o Take-Two Interactive: va sempre dichiarato.
-- Niente loghi Rockstar o Take-Two e niente imitazione dell'identità grafica ufficiale (marchi, caratteri, impaginazione del sito Rockstar). Unica eccezione, decisa dall'utente (dicembre 2026): il poster di GTA 6 nella scheda rapida (`poster.jpg`, senza loghi di piattaforma), aggiunto a mano dall'utente. Anche questa immagine non deve mai far sembrare il sito ufficiale.
+- Niente loghi Rockstar o Take-Two e niente imitazione dell'identità grafica ufficiale (marchi, caratteri, impaginazione del sito Rockstar). Unica eccezione, decisa dall'utente (dicembre 2026): il poster di GTA 6 nella scheda rapida (`poster.jpg`, senza loghi di piattaforma), aggiunto a mano dall'utente. Anche questa immagine non deve mai far sembrare il sito ufficiale. L'icona del sito è disegnata da noi (un "6" rosa con la scritta NEWS sul fondo scuro del sito) e non usa grafica ufficiale.
 
 ## Evidence on Hand
 
