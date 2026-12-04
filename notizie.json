@@ -1,5 +1,42 @@
 [
  {
+  "titolo": "Take-Two affonda i port non ufficiali di GTA 6 e conferma il lancio su PC",
+  "link": "https://www.everyeye.it/notizie/take-two-affonda-port-non-ufficiali-gta-6-conferma-lancio-pc-915175.html",
+  "fonte": "Everyeye.it",
+  "timestamp": 1796378520,
+  "immagine": "https://images.everyeye.it/img-notizie/take-two-affonda-port-non-ufficiali-gta-6-conferma-lancio-pc-v5-915175-800x600.webp",
+  "verifica": "confermato",
+  "argomenti": [
+   "pc",
+   "vendite"
+  ],
+  "aggiunta": 1796379016
+ },
+ {
+  "titolo": "GTA 6, arrestato l’autore del porting PC con l’IA? La storia è surreale",
+  "link": "https://www.spaziogames.it/notizie/gta-6-arrestato-lautore-di-un-porting-pc-con-lia-la-storia-e-surreale",
+  "fonte": "SpazioGames",
+  "timestamp": 1796377200,
+  "immagine": "https://cdn.spaziogames.it/storage/media/2026/11/53884/GTA-6---13-(1).jpg",
+  "verifica": "",
+  "argomenti": [
+   "pc"
+  ],
+  "aggiunta": 1796379016
+ },
+ {
+  "titolo": "Da prendere Lucia a diventare irrecuperabili, ecco tutti i modi in cui le persone stanno già facendo speedrun di GTA 6",
+  "link": "https://www.ign.com/articles/gta-6-speedrunning-irredeemable-pick-up-lucia-1-million-dollars",
+  "fonte": "IGN",
+  "timestamp": 1796375189,
+  "immagine": "https://assets-prd.ignimgs.com/2026/11/25/gtavi-10-1795610461067.jpg",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1796379016,
+  "titolo_originale": "From Picking Up Lucia to Becoming Irredeemable, Here Are All the Ways People Are Already Speedrunning GTA 6",
+  "tradotto": true
+ },
+ {
   "titolo": "GTA 6 vietato ai giocatori del PSG? Macchè! L'allenatore Luis Enrique: \"l'ho già finito\"",
   "link": "https://www.everyeye.it/notizie/gta-6-vietato-giocatori-psg-macche-allenatore-luis-enrique-ho-finito-915167.html",
   "fonte": "Everyeye.it",
@@ -30,7 +67,7 @@
   "aggiunta": 1796368673
  },
  {
-  "titolo": "How to get the Gallivanter Baller ST-D in GTA 6",
+  "titolo": "Come ottenere la Gallivanter Baller ST-D in GTA 6",
   "link": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-gallivanter-baller-std-location/",
   "fonte": "PC Gamer",
   "timestamp": 1796361863,
@@ -39,7 +76,9 @@
   "argomenti": [
    "guide"
   ],
-  "aggiunta": 1796362831
+  "aggiunta": 1796362831,
+  "titolo_originale": "How to get the Gallivanter Baller ST-D in GTA 6",
+  "tradotto": true
  },
  {
   "titolo": "Fortnite e GTA 6: i fan sognano un token gratuito per il negozio, sarà realtà?",
