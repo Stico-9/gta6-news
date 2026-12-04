@@ -1031,15 +1031,8 @@ MODELLO = """<!DOCTYPE html>
     .gia-viste { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: var(--testo-2); }
     .gia-viste strong { color: var(--testo); font-weight: 700; }
     .gia-viste::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
+    .gia-viste button { order: 2; }
     .griglia > .gia-viste { grid-column: 1 / -1; margin: -8px 0; }
-    /* Se le nuove finiscono a metà riga, la riga si completa con un riquadro: niente buchi nella griglia */
-    .griglia > .gia-viste.fine-riga {
-      margin: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px;
-      border: 1px dashed #3d4250; border-radius: 12px; padding: 24px; background: rgba(255, 255, 255, 0.02);
-    }
-    .gia-viste.fine-riga::after { display: none; }
-    .gia-viste.fine-riga .gia-sep { display: none; }
-    .gia-viste.fine-riga strong { display: block; font-size: 17px; margin-bottom: 4px; }
     .laterali > .gia-viste { padding: 10px 0; font-size: 13px; }
     .apri-filtri { display: none; }
     .filtri button.apri-filtri { align-items: center; gap: 8px; padding: 9px 14px; min-height: 42px; color: var(--testo); font-weight: 600; }
@@ -1446,21 +1439,9 @@ MODELLO = """<!DOCTYPE html>
           var riga = document.createElement('div');
           riga.className = 'gia-viste';
           riga.setAttribute('role', 'separator');
-          riga.innerHTML = '<span><strong>Da qui le hai già viste</strong><span class="gia-sep"> · </span>ultima visita ' + giorno + ' alle ' + hm + '</span>'
+          riga.innerHTML = '<span><strong>Da qui le hai già viste</strong> · ultima visita ' + giorno + ' alle ' + hm + '</span>'
             + '<button type="button">Segna tutte come viste</button>';
           dopo.parentNode.insertBefore(riga, dopo);
-          // Nella griglia: se le nuove finiscono a metà riga, il divisorio completa la riga
-          var sistemaRiga = function () {
-            if (!riga.parentNode || !riga.parentNode.classList.contains('griglia')) return;
-            var colonne = getComputedStyle(riga.parentNode).gridTemplateColumns.split(' ').length;
-            var prima = 0, el = riga.previousElementSibling;
-            while (el) { prima++; el = el.previousElementSibling; }
-            var resto = prima % colonne;
-            riga.classList.toggle('fine-riga', resto > 0);
-            riga.style.gridColumn = resto > 0 ? 'span ' + (colonne - resto) : '';
-          };
-          sistemaRiga();
-          window.addEventListener('resize', sistemaRiga);
           riga.querySelector('button').addEventListener('click', function () {
             try { localStorage.setItem(CHIAVE, JSON.stringify({ base: adesso, vista: adesso })); } catch (e) {}
             voci.forEach(function (v) { v.classList.remove('e-nuova'); });
