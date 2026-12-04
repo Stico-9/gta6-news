@@ -67,6 +67,31 @@ NOMI = {
 
 PAROLE_CHIAVE = ["gta 6", "gta vi", "gta6", "grand theft auto vi", "grand theft auto 6"]
 
+# Nome della fonte ricavato dall'indirizzo dell'articolo: così ogni testata ha un nome solo,
+# anche per le notizie vecchie salvate col titolo del feed ("IGN All", "GameSpot - All News"...).
+FONTI_PER_SITO = {
+    "it.ign.com": "IGN Italia",
+    "multiplayer.it": "Multiplayer.it",
+    "everyeye.it": "Everyeye.it",
+    "spaziogames.it": "SpazioGames",
+    "ign.com": "IGN",
+    "eurogamer.net": "Eurogamer",
+    "gamespot.com": "GameSpot",
+    "videogameschronicle.com": "VGC",
+    "pcgamer.com": "PC Gamer",
+    "kotaku.com": "Kotaku",
+    "polygon.com": "Polygon",
+    "rockpapershotgun.com": "Rock Paper Shotgun",
+    "gamesindustry.biz": "GamesIndustry.biz",
+    "insider-gaming.com": "Insider Gaming",
+    "gameinformer.com": "Game Informer",
+}
+
+# Sulla pagina vanno solo le notizie che nel titolo parlano di GTA o di Rockstar,
+# e niente promozioni. Le altre restano in notizie.json ma non si mostrano.
+TEMA_NEL_TITOLO = re.compile(r"\b(gta|grand theft auto|rockstar|vice city|leonida)\b", re.I)
+PROMOZIONE = re.compile(r"#ad\b|^\s*amazon\b|\bofferte?\b|\bin sconto\b|\bscontat|\bcoupon\b|\bcodice sconto\b", re.I)
+
 # Traduzione dei titoli inglesi (servizio gratuito MyMemory).
 # L'email serve solo per avere più traduzioni al giorno: arriva da un "secret" di GitHub.
 EMAIL_MYMEMORY = os.environ.get("MYMEMORY_EMAIL", "").strip()
@@ -218,7 +243,7 @@ def attributo_originale(n):
 # --- Argomenti (assegnati in automatico dalle parole del titolo) ---
 ARGOMENTI = {
     "aggiornamenti": ("Aggiornamenti e bug", r"\b(patch|update|aggiornament|hotfix|bug|glitch|fix|correzion)"),
-    "online": ("GTA Online", r"\b(online|multiplayer|multigiocatore)"),
+    "online": ("GTA Online", r"\b(gta|grand theft auto) (6 |vi )?online\b|\b(multiplayer|multigiocatore)\b"),
     "pc": ("Versione PC", r"\b(pc|steam|windows|epic games)\b"),
     "guide": ("Guide", r"\b(guid[ae]|walkthrough|how to|tips|trucchi|tutorial|dove trovare|where to find|come (ottenere|sbloccare|trovare|completare|guadagnare))"),
     "vendite": ("Vendite e Take-Two", r"\b(sales|vendit|venduto|vendut|sold|copie|copies|record|take-two|take two|zelnick|bookings|earnings|fatturat|ricav|revenue|billion|miliard|million|milion)"),
@@ -250,6 +275,20 @@ def dati_notizia(n):
 
 def data_da_timestamp(ts):
     return datetime.fromtimestamp(ts, FUSO)
+
+
+def fonte_di(link, attuale):
+    host = urlparse(link or "").netloc.lower()
+    for sito in sorted(FONTI_PER_SITO, key=len, reverse=True):
+        if host == sito or host.endswith("." + sito):
+            return FONTI_PER_SITO[sito]
+    return attuale
+
+
+def da_mostrare(n):
+    """Vero se la notizia parla di GTA nel titolo e non è una promozione."""
+    titoli = [n.get("titolo_originale") or "", n.get("titolo") or ""]
+    return any(TEMA_NEL_TITOLO.search(t) for t in titoli) and not any(PROMOZIONE.search(t) for t in titoli)
 
 
 def parla_di_gta6(testo):
@@ -327,7 +366,7 @@ for indirizzo in FEED:
             riassunto = articolo.get("summary", "")
             link = articolo.get("link", "")
 
-            if link and parla_di_gta6(titolo + " " + riassunto):
+            if link and parla_di_gta6(titolo + " " + riassunto) and da_mostrare({"titolo": titolo}):
                 data = articolo.get("published_parsed") or articolo.get("updated_parsed")
                 timestamp = calendar.timegm(data) if data else 0
 
@@ -356,8 +395,8 @@ archivio = carica_archivio()
 for vecchia in archivio:
     if "verifica" not in vecchia:
         vecchia["verifica"] = classifica(vecchia.get("titolo", ""), vecchia.get("link", ""))
-    if "argomenti" not in vecchia:
-        vecchia["argomenti"] = argomenti(vecchia.get("titolo_originale") or vecchia.get("titolo", ""))
+    # ricalcolati ogni volta, così una regola corretta vale anche per le notizie già salvate
+    vecchia["argomenti"] = argomenti(vecchia.get("titolo_originale") or vecchia.get("titolo", ""))
 
 # Con la traduzione spenta, i titoli già tradotti in passato tornano all'originale
 if not TRADUZIONE_ATTIVA:
@@ -380,6 +419,8 @@ for n in trovate:
     elif not vecchia.get("immagine") and n.get("immagine"):
         vecchia["immagine"] = n["immagine"]
 
+for n in per_link.values():
+    n["fonte"] = fonte_di(n.get("link"), n.get("fonte", ""))
 tutte = sorted(per_link.values(), key=lambda n: n.get("timestamp", 0), reverse=True)
 tutte = tutte[:MAX_ARCHIVIO]
 
@@ -405,18 +446,46 @@ if TRADUZIONE_ATTIVA:
 with open(FILE_ARCHIVIO, "w", encoding="utf-8") as f:
     json.dump(tutte, f, ensure_ascii=False, indent=1)
 
+nascoste = [n for n in tutte if not da_mostrare(n)]
+tutte = [n for n in tutte if da_mostrare(n)]
+print("Notizie nascoste perché fuori tema o promozioni:", len(nascoste))
+
 print()
-print("Notizie nuove aggiunte:", nuove, "| Totale in archivio:", len(tutte))
+print("Notizie nuove aggiunte:", nuove, "| Notizie sulla pagina:", len(tutte))
 
 # --- 3) Costruzione della pagina ---
 FILE_POSTER = "poster.jpg"   # poster di GTA 6 per la scheda rapida: basta metterlo nella cartella del sito
 
-recenti = tutte[:ULTIME]
-vecchie = tutte[ULTIME:]
+def arrivo(n):
+    """Quando la notizia è comparsa sul sito: l'ora di pubblicazione, o più tardi se il feed l'ha data in ritardo."""
+    return int(max(n.get("timestamp") or 0, n.get("aggiunta") or 0))
+
+
+TETTO_FONTE = ULTIME // 4    # nessuna fonte oltre un quarto delle ultime notizie
+TETTO_APERTURA = 2           # e al massimo 2 delle 5 in apertura
+
+
+def scegli_recenti(lista):
+    """Le ultime notizie in ordine d'arrivo, senza mai rimescolarle: così le nuove stanno tutte
+    in cima. Se una fonte supera il suo tetto, le sue notizie in più passano all'archivio."""
+    recenti, resto, conta = [], [], {}
+    for n in sorted(lista, key=arrivo, reverse=True):
+        f = n["fonte"]
+        tetto = TETTO_APERTURA if len(recenti) < 5 else TETTO_FONTE
+        if len(recenti) < ULTIME and conta.get(f, 0) < tetto:
+            recenti.append(n)
+            conta[f] = conta.get(f, 0) + 1
+        else:
+            resto.append(n)
+    return recenti, resto
+
+
+recenti, vecchie = scegli_recenti(tutte)
 # Sotto l'apertura (1 grande + 4 laterali) la griglia tiene un multiplo di 6 notizie, così le
 # righe sono sempre piene a 3, 2 o 1 colonna; quelle che avanzano passano all'archivio.
 in_griglia = max(0, (len(recenti) - 5) // 6 * 6)
-vecchie = recenti[5 + in_griglia:] + vecchie
+# l'archivio resta in ordine di pubblicazione
+vecchie = sorted(recenti[5 + in_griglia:] + vecchie, key=lambda n: n.get("timestamp", 0), reverse=True)
 recenti = recenti[:5 + in_griglia]
 oggi = datetime.now(FUSO).date()
 
@@ -444,13 +513,28 @@ def dati_voce(n):
         ' data-fonte="' + html.escape(n.get("fonte", ""), quote=True) + '"'
         ' data-etichetta="' + tipo_di(n) + '"'
         ' data-argomenti="' + " ".join(n.get("argomenti", [])) + '"'
-        ' data-arrivo="' + str(int(max(n.get("timestamp") or 0, n.get("aggiunta") or 0))) + '"'
+        ' data-arrivo="' + str(arrivo(n)) + '"'
     )
 
 
+def in_ritardo(n):
+    """Vero se la notizia è arrivata sul sito più di 15 minuti dopo l'ora di pubblicazione."""
+    return arrivo(n) - (n.get("timestamp") or 0) > 900
+
+
+def titolo_orario(n):
+    """Per le notizie arrivate in ritardo, il suggerimento spiega i due orari."""
+    if not in_ritardo(n):
+        return ""
+    pub = data_da_timestamp(n["timestamp"]).strftime("%d/%m alle %H:%M")
+    arr = data_da_timestamp(arrivo(n)).strftime("%H:%M")
+    return f' title="Pubblicata da {html.escape(n["fonte"], quote=True)} il {pub}, arrivata qui alle {arr}"'
+
+
 def quando(n):
-    """'Oggi, 22:45', 'Ieri, 18:10' oppure '01/12/2026'."""
-    d = data_da_timestamp(n["timestamp"])
+    """'Oggi, 22:45', 'Ieri, 18:10' oppure '01/12/2026'. Per le notizie arrivate in ritardo
+    conta l'ora d'arrivo, così l'orario segue l'ordine della pagina e il segnale "Nuova"."""
+    d = data_da_timestamp(arrivo(n))
     giorni = (oggi - d.date()).days
     if giorni == 0:
         return "Oggi, " + d.strftime("%H:%M")
@@ -484,7 +568,7 @@ def titolo_di(n, tag):
 
 def meta_di(n):
     return (f'<span class="meta">{chip(tipo_di(n))}<span class="fonte">{html.escape(n["fonte"])}</span>'
-            f'<span class="data">{quando(n)}</span></span>')
+            f'<span class="data"{titolo_orario(n)}>{quando(n)}</span></span>')
 
 
 # Apertura: la notizia più recente in grande, le quattro successive a lato
@@ -591,7 +675,7 @@ condividi = (
     "</div>"
     f'<div class="pulsanti">{pulsanti}'
     f'<button type="button" class="pulsante p-copia" data-url="{SITO_URL}">{icona("link")}<span>Copia link</span></button>'
-    f'<button type="button" class="pulsante p-nativa" hidden data-testo="{html.escape(TESTO_CONDIVISIONE)}" data-url="{SITO_URL}">{icona("nativa")}<span>Altro…</span></button>'
+    f'<button type="button" class="pulsante p-nativa" hidden data-messaggio="{html.escape(TESTO_CONDIVISIONE)}" data-url="{SITO_URL}">{icona("nativa")}<span>Altro…</span></button>'
     "</div>"
     '<p class="copiato" role="status" aria-live="polite"></p>'
     "</section>"
@@ -667,6 +751,8 @@ if tutte:
     )
     filtri = (
         '<div class="filtri">'
+        '<button id="apri-filtri" class="apri-filtri" type="button" aria-expanded="false">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtri</span></button>'
         '<select id="f-fonte" aria-label="Filtra per fonte"><option value="">Tutte le fonti</option>' + opzioni_fonti + "</select>"
         '<select id="f-etichetta" aria-label="Filtra per etichetta"><option value="">Tutte le etichette</option>' + opzioni_tipi + "</select>"
         + ('<select id="f-argomento" aria-label="Filtra per argomento"><option value="">Tutti gli argomenti</option>' + opzioni_arg + "</select>" if opzioni_arg else "")
@@ -680,7 +766,7 @@ if tutte:
     if any(tipo_di(n) == "guida" for n in tutte):
         scorciatoie += '<a href="#ultime" data-filtro="f-etichetta" data-valore="guida">Guide</a>'
     for k in ("online", "pc"):
-        if k in pres_arg:
+        if sum(k in n.get("argomenti", []) for n in tutte) >= 5:  # niente scorciatoie quasi vuote
             scorciatoie += f'<a href="#ultime" data-filtro="f-argomento" data-valore="{k}">{ARGOMENTI[k][0]}</a>'
 
 
@@ -828,16 +914,20 @@ MODELLO = """<!DOCTYPE html>
     .aggiornato strong { color: var(--testo); font-weight: 600; }
 
     /* Pagina: scheda rapida a sinistra, notizie a destra */
-    .pagina { display: grid; grid-template-columns: var(--lato) minmax(0, 1fr); gap: 36px; align-items: start; margin-top: 28px; }
+    .pagina { margin-top: 28px; }
+    /* La scheda rapida sta accanto a titolo, filtri e apertura; la griglia e il resto usano tutta la larghezza */
+    #ultime { display: grid; grid-template-columns: var(--lato) minmax(0, 1fr); column-gap: 36px; }
+    #ultime > * { grid-column: 2; }
+    #ultime > .scheda-rapida { grid-column: 1; grid-row: 1 / span 3; align-self: stretch; }
+    #ultime > .griglia { grid-column: 1 / -1; margin-top: 40px; }
+    #ultime > .apertura { margin-bottom: 0; }
 
     /* Scheda rapida con poster */
-    /* La scheda finisce dove finisce la notizia d'apertura: il poster si adatta allo spazio che resta */
+    /* La scheda finisce dove finisce la notizia d'apertura: il poster riempie lo spazio che resta */
     .scheda-rapida {
-      position: sticky;
-      top: 92px;
       display: flex;
       flex-direction: column;
-      height: calc(var(--alto-testa) + var(--alto-apertura));
+      min-height: 0;
       overflow: hidden;
       background:
         radial-gradient(120% 70% at 100% 100%, rgba(255, 154, 85, 0.22) 0%, transparent 60%),
@@ -869,9 +959,9 @@ MODELLO = """<!DOCTYPE html>
       letter-spacing: 0.08em;
       cursor: help;
     }
-    .c-notizia { background: transparent; color: #c3c6d3; box-shadow: inset 0 0 0 1px #4a4e5c; }
+    .c-notizia { background: transparent; color: var(--testo-2); padding-left: 0; padding-right: 0; }
     .c-guida { background: var(--arancio); color: #1d0e04; }
-    .principale .c-notizia { background: rgba(14, 15, 19, 0.72); color: #e8e9ef; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+    .principale .c-notizia { color: #d3d5de; }
     .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; color: var(--testo-2); }
     .meta .fonte { font-weight: 600; color: var(--testo); }
 
@@ -919,7 +1009,7 @@ MODELLO = """<!DOCTYPE html>
     .filtri button { padding-right: 12px; cursor: pointer; color: var(--rosa); }
     /* Segnale "Nuova": notizie arrivate dopo l'ultima visita (lo calcola il browser) */
     .filtri button.nuove {
-      order: -1; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px;
+      order: -1; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; min-height: 42px;
       background: rgba(255, 79, 134, 0.14); border-color: rgba(255, 79, 134, 0.55); color: var(--rosa-chiaro); font-weight: 700;
     }
     .filtri button.nuove::before, .segno-nuova::before {
@@ -927,18 +1017,29 @@ MODELLO = """<!DOCTYPE html>
       box-shadow: 0 0 0 3px rgba(255, 79, 134, 0.25);
     }
     .filtri button.nuove:hover { border-color: var(--rosa); }
-    .filtri button.nuove[aria-pressed="true"] { background: var(--rosa); border-color: var(--rosa); color: #1d0610; }
-    .filtri button.nuove[aria-pressed="true"]::before { background: #1d0610; box-shadow: none; }
-    .segno-nuova { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #ff7fa6; }
-    .principale .segno-nuova { color: #ffa3c0; }
-    .laterale .segno-nuova { font-size: 0; gap: 0; }  /* a lato c'è poco spazio: resta solo il pallino */
+    .filtri button.nuove[aria-pressed="true"] { background: var(--rosa); border-color: var(--rosa); color: #14060c; }
+    .filtri button.nuove[aria-pressed="true"]::before { background: #14060c; box-shadow: none; }
+    .segno-nuova { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--rosa); }
+    .principale .segno-nuova { color: var(--rosa-chiaro); }
+    /* Confine tra le notizie nuove e quelle già viste all'ultima visita */
+    .gia-viste { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: var(--testo-2); }
+    .gia-viste strong { color: var(--testo); font-weight: 700; }
+    .gia-viste::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
+    .griglia > .gia-viste { grid-column: 1 / -1; margin: -8px 0; }
+    .laterali > .gia-viste { padding: 10px 0; font-size: 13px; }
+    .apri-filtri { display: none; }
+    .filtri button.apri-filtri { align-items: center; gap: 8px; padding: 9px 14px; min-height: 42px; color: var(--testo); font-weight: 600; }
+    .apri-filtri svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .apri-filtri[aria-expanded="true"] { border-color: #444958; }
+    /* Scorciatoie su telefono e tablet: una fila che scorre sotto la barra */
+    .naviga-mobile { display: none; }
     .risultati { font-size: 14px; color: var(--testo-2); }
     .risultati:empty { display: none; }
     .vuoto { text-align: center; color: var(--testo-2); padding: 40px 0; }
 
     /* Apertura */
     .apertura { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; margin-bottom: 40px; }
-    .principale { position: relative; display: block; height: var(--alto-apertura); border-radius: 12px; overflow: hidden; text-decoration: none; }
+    .principale { position: relative; display: block; min-height: var(--alto-apertura); border-radius: 12px; overflow: hidden; text-decoration: none; }
     .principale .media { position: absolute; inset: 0; }
     .principale .media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 8, 12, 0) 35%, rgba(8, 8, 12, 0.6) 62%, rgba(8, 8, 12, 0.94) 100%); }
     .principale-testo { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px; display: flex; flex-direction: column; gap: 12px; }
@@ -953,9 +1054,9 @@ MODELLO = """<!DOCTYPE html>
     .laterale:last-child { border-bottom: 0; }
     .mini { aspect-ratio: 16 / 10; border-radius: 8px; }
     .laterale-testo { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-    .laterale h3 { margin: 0; font-size: 17px; line-height: 1.28; font-weight: 700; }
+    .laterale h3 { margin: 0; font-size: 17px; line-height: 1.28; font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
     .laterale:hover h3, .card:hover h3 { color: var(--rosa-chiaro); }
-    .laterale .meta { font-size: 13px; }
+    .laterale .meta { font-size: 13px; gap: 4px 10px; }
 
     /* Griglia */
     .griglia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
@@ -994,7 +1095,7 @@ MODELLO = """<!DOCTYPE html>
     .legenda ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
     .legenda li { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; color: #d3d5de; }
     .legenda li > :first-child { flex: 0 0 auto; min-width: 76px; text-align: center; }
-    .legenda .nota { margin: 16px 0 0; font-size: 14px; color: var(--testo-2); max-width: 75ch; }
+    .legenda .nota { margin: 16px 0 0; font-size: 14px; color: var(--testo-2); max-width: 62ch; }
     .condividi {
       margin-top: 56px; padding: 24px 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: center;
       background:
@@ -1004,25 +1105,26 @@ MODELLO = """<!DOCTYPE html>
       border: 1px solid rgba(255, 154, 85, 0.28); border-radius: 12px;
     }
     .condividi h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
-    .condividi-testo p { margin: 0; font-size: 15px; color: #e3dce6; max-width: 52ch; }
+    .condividi-testo p { margin: 0; font-size: 15px; color: #d3d5de; max-width: 52ch; }
     .pulsanti { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
     .pulsante {
       display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px;
       background: rgba(14, 15, 19, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--testo);
-      font: 600 15px/1 Barlow, sans-serif; text-decoration: none; cursor: pointer; transition: border-color .15s, background .15s, transform .15s;
+      font: 600 15px/1 Barlow, sans-serif; text-decoration: none; cursor: pointer; transition: border-color .15s, background .15s;
     }
     .pulsante svg { width: 20px; height: 20px; flex: 0 0 auto; }
-    .pulsante:hover { border-color: var(--arancio, #ff9a55); background: rgba(14, 15, 19, 0.95); transform: translateY(-1px); }
+    .pulsante:hover { border-color: var(--arancio); background: rgba(14, 15, 19, 0.95); }
     .pulsante:focus-visible { outline: 2px solid #ff9a55; outline-offset: 2px; }
     .p-whatsapp svg { color: #4fd47a; }
     .p-telegram svg { color: #5fb8ef; }
     .p-copia { background: #ff9a55; border-color: #ff9a55; color: #1d0e04; }
     .p-copia:hover { background: #ffad75; border-color: #ffad75; }
-    .copiato { grid-column: 1 / -1; margin: 0; min-height: 0; font-size: 14px; font-weight: 600; color: #ffc59b; text-align: right; }
+    .copiato { grid-column: 1 / -1; margin: 0; min-height: 0; font-size: 14px; font-weight: 600; color: var(--arancio); text-align: right; }
     .copiato:empty { display: none; }
     footer { margin: 48px 0 0; padding: 24px 0 40px; border-top: 1px solid var(--linea); font-size: 14px; color: var(--testo-2); background: rgba(14, 15, 19, 0.85); }
     footer .contenitore { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
     footer .logo { font-size: 16px; color: var(--testo); }
+    footer .non-ufficiale { flex-basis: 100%; font-weight: 600; color: #d3d5de; }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -1037,12 +1139,19 @@ MODELLO = """<!DOCTYPE html>
     }
     @media (max-width: 1080px) {
       .naviga, .aggiornato { display: none; }
+      .naviga-mobile { display: flex; gap: 22px; overflow-x: auto; padding: 0 20px 10px; scrollbar-width: none; white-space: nowrap; }
+      .naviga-mobile::-webkit-scrollbar { display: none; }
+      .naviga-mobile a { flex: 0 0 auto; font-weight: 600; font-size: 15px; color: var(--testo-2); text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
+      .naviga-mobile a:hover { color: var(--testo); border-bottom-color: var(--rosa); }
       .fresco { display: inline; }
       .griglia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 900px) {
-      .pagina { grid-template-columns: 1fr; gap: 24px; margin-top: 20px; }
-      .scheda-rapida { position: static; display: grid; grid-template-columns: 132px minmax(0, 1fr); height: auto; }
+      .pagina { margin-top: 20px; }
+      #ultime { grid-template-columns: minmax(0, 1fr); }
+      #ultime > *, #ultime > .scheda-rapida { grid-column: 1; grid-row: auto; }
+      #ultime > .scheda-rapida { margin-bottom: 24px; }
+      .scheda-rapida { display: grid; grid-template-columns: 132px minmax(0, 1fr); height: auto; }
       .poster { flex: none; min-height: 100%; }
       .scheda-testo { padding: 14px 16px; }
       .scheda-rapida h2 { font-size: 17px; margin-bottom: 8px; }
@@ -1066,7 +1175,22 @@ MODELLO = """<!DOCTYPE html>
       .barra .contenitore { gap: 14px; height: 58px; }
       .logo { font-size: 19px; }
       .cerca { width: auto; flex: 1; }
-      .scheda-rapida { grid-template-columns: 104px minmax(0, 1fr); }
+      /* Al telefono la scheda rapida diventa una striscia compatta, così il primo titolo si vede subito */
+      .scheda-rapida { grid-template-columns: 64px minmax(0, 1fr); }
+      #ultime > .scheda-rapida { margin-bottom: 18px; }
+      .scheda-testo { padding: 10px 14px; }
+      .scheda-rapida h2 { display: none; }
+      .scheda-rapida dl { display: block; font-size: 13px; line-height: 1.45; }
+      .vs { display: inline; }
+      .vs dt, .vs dd { display: inline; font-size: 13px; }
+      .vs dt::after { content: ": "; }
+      .vs dd { font-weight: 700; }
+      .vs + .vs::before { content: " · "; color: #c9bfd0; }
+      .nota-scheda { display: none; }
+      .naviga-mobile { padding: 0 14px 10px; }
+      .apri-filtri { display: inline-flex; }
+      .filtri:not(.aperti) select { display: none; }
+      .filtri { margin-bottom: 18px; }
       :root { --alto-apertura: 340px; }
       .principale { border-radius: 10px; }
       .principale-testo { padding: 20px; }
@@ -1077,7 +1201,7 @@ MODELLO = """<!DOCTYPE html>
       .griglia .card:nth-child(n+4) .media { aspect-ratio: 16 / 10; border-radius: 8px; }
       .griglia .card:nth-child(n+4) h3 { font-size: 17px; }
       .griglia .card:nth-child(n+4) .meta { font-size: 13px; }
-      .filtri select { flex: 1 1 calc(50% - 10px); }
+      .filtri select { flex: 1 1 100%; }
       .riga { grid-template-columns: 44px minmax(0, 1fr); }
       .rm { grid-column: 2; white-space: normal; }
       .blocco { margin-top: 44px; }
@@ -1085,6 +1209,31 @@ MODELLO = """<!DOCTYPE html>
       .titolo-sezione { flex-wrap: wrap; row-gap: 4px; font-size: 24px; }
       #ultime > .titolo-sezione { height: auto; }
       .fresco { flex-basis: 100%; margin-left: 24px; font-size: 13px; }
+    }
+    /* Con un filtro attivo le notizie diventano un elenco unico di righe, senza scheda rapida */
+    #ultime.filtrato > * { grid-column: 1 / -1; }
+    #ultime.filtrato > .scheda-rapida { display: none; }
+    #ultime.filtrato .apertura { display: block; }
+    #ultime.filtrato .laterali, #ultime.filtrato .griglia { display: block; margin-top: 0; }
+    #ultime.filtrato .principale, #ultime.filtrato .laterale, #ultime.filtrato .card {
+      display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 18px; align-items: start;
+      min-height: 0; height: auto; padding: 16px 0; margin: 0; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; overflow: visible;
+    }
+    #ultime.filtrato .principale .media, #ultime.filtrato .card .media, #ultime.filtrato .mini {
+      position: relative; inset: auto; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden;
+    }
+    #ultime.filtrato .principale .media::after { display: none; }
+    #ultime.filtrato .principale-testo, #ultime.filtrato .laterale-testo, #ultime.filtrato .corpo { position: static; padding: 0; gap: 8px; }
+    #ultime.filtrato .principale h3, #ultime.filtrato .laterale h3, #ultime.filtrato .card h3 {
+      font-size: 19px; line-height: 1.28; font-weight: 700; max-width: none; display: block; -webkit-line-clamp: none;
+    }
+    #ultime.filtrato .principale .meta, #ultime.filtrato .principale .meta .fonte { color: inherit; }
+    #ultime.filtrato .principale .meta { color: var(--testo-2); font-size: 14px; }
+    #ultime.filtrato .principale .meta .fonte { color: var(--testo); }
+    #ultime.filtrato .gia-viste { display: none; }
+    @media (max-width: 600px) {
+      #ultime.filtrato .principale, #ultime.filtrato .laterale, #ultime.filtrato .card { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; }
+      #ultime.filtrato .principale h3, #ultime.filtrato .laterale h3, #ultime.filtrato .card h3 { font-size: 17px; }
     }
   </style>
 </head>
@@ -1119,12 +1268,17 @@ MODELLO = """<!DOCTYPE html>
       {{RICERCA}}
       <span class="aggiornato">Aggiornato alle <strong>{{AGGIORNATO_BREVE}}</strong> &middot; {{NUMERO}} notizie</span>
     </div>
+    <nav class="naviga-mobile" aria-label="Sezioni">
+      <a class="vai-home" href="#ultime">Ultime</a>
+      {{SCORCIATOIE}}
+      <a href="#archivio">Archivio</a>
+    </nav>
   </header>
   <div class="contenitore pagina">
-    {{SCHEDA_RAPIDA}}
     <main>
       <h1 class="sr">GTA 6 News: tutte le ultime notizie su GTA 6, aggiornate il {{AGGIORNATO}}</h1>
       <section id="ultime" class="blocco">
+        {{SCHEDA_RAPIDA}}
         <h2 class="titolo-sezione">Ultime notizie {{INFO}}<span class="fresco">Aggiornato alle <strong>{{AGGIORNATO_BREVE}}</strong></span></h2>
         {{FILTRI}}
         {{APERTURA}}
@@ -1138,7 +1292,8 @@ MODELLO = """<!DOCTYPE html>
   <footer>
     <div class="contenitore">
       <span class="logo">GTA <b>6</b> News</span>
-      <span>Ogni notizia rimanda all'articolo originale.{{NOTA}} Sito non ufficiale, non affiliato a Rockstar Games. Aggiornato il {{AGGIORNATO}}.</span>
+      <span>Ogni notizia rimanda all'articolo originale.{{NOTA}} Aggiornato il {{AGGIORNATO}}.</span>
+      <strong class="non-ufficiale">Sito non ufficiale, non affiliato a Rockstar Games o Take-Two Interactive.</strong>
     </div>
   </footer>
   <script>
@@ -1169,7 +1324,7 @@ MODELLO = """<!DOCTYPE html>
       if (nativa && navigator.share) {
         nativa.hidden = false;
         nativa.addEventListener('click', function () {
-          navigator.share({ title: 'GTA 6 News', text: nativa.getAttribute('data-testo'), url: nativa.getAttribute('data-url') }).catch(function () {});
+          navigator.share({ title: 'GTA 6 News', text: nativa.getAttribute('data-messaggio'), url: nativa.getAttribute('data-url') }).catch(function () {});
         });
       }
     })();
@@ -1186,7 +1341,7 @@ MODELLO = """<!DOCTYPE html>
       var nessuno = document.getElementById('nessuno');
       var arch = document.getElementById('archivio');
       var apertura = document.querySelector('.apertura');
-      var voci = Array.prototype.slice.call(document.querySelectorAll('[data-testo]'));
+      var voci = Array.prototype.slice.call(document.querySelectorAll('[data-arrivo]'));  // solo le notizie
       var dettagli = Array.prototype.slice.call(document.querySelectorAll('details'));
       var selettori = [fFonte, fEt, fArg].filter(Boolean);
       var soloNuove = document.getElementById('solo-nuove');
@@ -1216,6 +1371,27 @@ MODELLO = """<!DOCTYPE html>
           }
         }
       });
+      // Riga "Da qui le hai già viste" dopo l'ultima notizia nuova tra le recenti
+      if (base && quanteNuove) {
+        var recentiDom = Array.prototype.slice.call(document.querySelectorAll('.apertura [data-arrivo], .griglia [data-arrivo]'));
+        // le recenti sono in ordine d'arrivo: le nuove stanno tutte prima della prima già vista
+        var dopo = null;
+        for (var i = 0; i < recentiDom.length; i++) {
+          if (!recentiDom[i].classList.contains('e-nuova')) { dopo = recentiDom[i]; break; }
+        }
+        if (dopo && dopo !== recentiDom[0]) {
+          var d = new Date(base * 1000), oggi = new Date();
+          var ieri = new Date(); ieri.setDate(oggi.getDate() - 1);
+          var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+          var giorno = d.toDateString() === oggi.toDateString() ? 'oggi' : d.toDateString() === ieri.toDateString() ? 'ieri'
+            : 'il ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
+          var riga = document.createElement('div');
+          riga.className = 'gia-viste';
+          riga.setAttribute('role', 'separator');
+          riga.innerHTML = '<span><strong>Da qui le hai già viste</strong> · ultima visita ' + giorno + ' alle ' + hm + '</span>';
+          dopo.parentNode.insertBefore(riga, dopo);
+        }
+      }
       if (soloNuove && quanteNuove) {
         soloNuove.querySelector('.nuove-testo').textContent =
           quanteNuove === 1 ? '1 nuova dalla tua ultima visita' : quanteNuove + ' nuove dalla tua ultima visita';
@@ -1226,6 +1402,16 @@ MODELLO = """<!DOCTYPE html>
           applica();
         });
       }
+      var apriFiltri = document.getElementById('apri-filtri');
+      function etichettaFiltri() {
+        if (!apriFiltri) return;
+        var attivi = selettori.filter(function (s) { return s.value; }).length;
+        apriFiltri.querySelector('span').textContent = attivi ? 'Filtri · ' + attivi : 'Filtri';
+      }
+      if (apriFiltri) apriFiltri.addEventListener('click', function () {
+        var aperti = apriFiltri.parentNode.classList.toggle('aperti');
+        apriFiltri.setAttribute('aria-expanded', aperti ? 'true' : 'false');
+      });
       function azzeraTutto() {
         cerca.value = '';
         selettori.forEach(function (s) { s.value = ''; });
@@ -1239,6 +1425,7 @@ MODELLO = """<!DOCTYPE html>
       function applica() {
         var t = normalizza(cerca.value.trim());
         var f = fFonte.value, e = fEt.value, a = fArg ? fArg.value : '';
+        etichettaFiltri();
         var sn = !!soloNuove && soloNuove.getAttribute('aria-pressed') === 'true';
         var attivo = !!(t || f || e || a || sn);
         var visibili = 0;
@@ -1258,6 +1445,8 @@ MODELLO = """<!DOCTYPE html>
         });
         if (arch) arch.hidden = attivo && arch.querySelectorAll('[data-testo]:not([hidden])').length === 0;
         if (apertura) apertura.hidden = attivo && apertura.querySelectorAll('[data-testo]:not([hidden])').length === 0;
+        var sezione = document.getElementById('ultime');
+        if (sezione) sezione.classList.toggle('filtrato', attivo);
         azzera.hidden = !attivo;
         risultati.textContent = attivo ? (visibili === 1 ? 'Mostrata 1 notizia su ' : 'Mostrate ' + visibili + ' notizie su ') + voci.length : '';
         nessuno.hidden = !(attivo && visibili === 0);
