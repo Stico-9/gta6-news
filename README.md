@@ -10,8 +10,8 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 
 - Le ultime notizie con immagine di anteprima, titolo, fonte e data ("Oggi", "Ieri" o la data)
 - Il segnale **Nuova** sulle notizie arrivate dopo la tua ultima visita, con il conteggio in cima e un pulsante per vedere solo quelle
-- Due etichette automatiche: **NOTIZIA** e **GUIDA**
-- Un **archivio** delle notizie più vecchie, raggruppate per mese
+- Un'etichetta automatica **GUIDA** per guide e soluzioni; le notizie non hanno etichetta
+- Un **archivio** delle notizie più vecchie, raggruppate per mese e, dentro ogni mese, per giorno
 - **Ricerca e filtri** per fonte, etichetta e argomento
 - Una **scheda rapida** accanto alla notizia principale, con il poster del gioco e i dati ufficiali (uscita, piattaforme, versione PC)
 - Pulsanti per **condividere** il sito su WhatsApp, Telegram, X e Facebook, copiare il link o usare la condivisione del telefono
@@ -48,14 +48,14 @@ Ogni notizia ha una sola etichetta, **assegnata in automatico** dalle parole del
 
 | Etichetta | Quando compare |
 |---|---|
-| **NOTIZIA** | Tutti gli articoli di notizie (scritta grigia, volutamente discreta) |
+| *(nessuna)* | Tutti gli articoli di notizie: senza etichetta vuol dire notizia |
 | **GUIDA** | Il titolo parla di guide, soluzioni di missioni, trucchi o consigli: le stesse parole dell'argomento "Guide" qui sotto (arancione) |
 
 La spiegazione è sempre visibile nella legenda in fondo alla pagina. Nel codice e nei filtri le due etichette hanno i valori `notizia` e `guida` (attributo `data-etichetta`).
 
 ## Ricerca e filtri
 
-La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu (sul telefono dietro il pulsante **Filtri**): **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono almeno 5 notizie su quell'argomento; lo stesso vale per Versione PC) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. Mentre un filtro è attivo, le notizie recenti diventano un unico elenco di righe uguali e la scheda rapida si nasconde. Il logo **GTA 6 News** e il link **Ultime** nella barra in alto tolgono ricerca e filtri e riportano in cima alla pagina. La scorciatoia attiva è sottolineata in rosa, i menu con un valore scelto hanno il bordo rosa, e sul telefono il pulsante Filtri dice quale filtro è attivo. Se nessuna notizia corrisponde, un messaggio spiega perché e il pulsante **Mostra tutte le notizie** azzera tutto. L'orario dell'ultimo aggiornamento è relativo ("12 min fa", "ieri alle 13:22") e diventa arancio se l'aggiornamento automatico è in ritardo di oltre 2 ore. La ricerca ignora maiuscole e accenti.
+La ricerca è nella barra in alto; sotto il titolo "Ultime notizie" ci sono tre menu (sul telefono dietro il pulsante **Filtri**): **fonte**, **etichetta** (Notizia o Guida) e **argomento**. Nella barra in alto le scorciatoie **Guide** e **Versione PC** (e **GTA Online**, quando ci sono almeno 5 notizie su quell'argomento; lo stesso vale per Versione PC) impostano il filtro con un clic. I filtri si possono combinare e agiscono anche sull'archivio, che si apre da solo sui mesi con risultati. Mentre un filtro è attivo, le notizie recenti diventano un unico elenco di righe uguali e la scheda rapida si nasconde. Il logo **GTA 6 News** e il link **Ultime** nella barra in alto tolgono ricerca e filtri e riportano in cima alla pagina. La scorciatoia attiva è sottolineata in rosa, i menu con un valore scelto hanno il bordo rosa, e sul telefono il pulsante Filtri dice quale filtro è attivo. Se nessuna notizia corrisponde, un messaggio spiega perché e il pulsante **Mostra tutte le notizie** azzera tutto. L'orario dell'ultimo aggiornamento è relativo ("12 min fa", "ieri alle 13:22") e diventa arancio se l'aggiornamento automatico è in ritardo di oltre 2 ore. La ricerca ignora maiuscole e accenti; il tasto **/** porta subito nella casella di ricerca. Ricerca e filtri finiscono nell'indirizzo della pagina (per esempio `?etichetta=guida&fonte=IGN`): la vista filtrata si può salvare nei preferiti o condividere, e il tasto Indietro del browser annulla l'ultimo filtro. La "i" accanto a "Ultime notizie" apre una finestra con la spiegazione delle etichette. Chi usa la tastiera trova come primo elemento il link "Vai alle notizie".
 
 Gli **argomenti** sono assegnati in automatico dalle parole del titolo e possono sbagliare. "Guide" decide l'etichetta GUIDA, quindi non compare anche nel menu degli argomenti:
 
@@ -126,6 +126,7 @@ notizie.json                     archivio delle notizie (generato)
 stato.json                       dati della scheda rapida (da aggiornare a mano)
 social.jpg                       immagine mostrata quando si condivide il link
 poster.jpg                       poster della scheda rapida (facoltativo, da aggiungere a mano)
+font/                            caratteri Barlow ospitati sul sito (licenza SIL OFL in font/OFL.txt)
 favicon.ico, icona-192.png,      icona del sito (scheda del browser, schermata Home)
 icona-512.png, apple-touch-icon.png
 site.webmanifest                 nome, colori e icone per aggiungere il sito alla schermata Home
@@ -138,7 +139,7 @@ In `genera_sito.py`, aggiungere l'indirizzo del feed RSS alla lista `FEED` (di s
 
 ## Note
 
-- `index.html` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse. `stato.json`, `social.jpg`, `poster.jpg` e i file dell'icona no.
+- `index.html` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse. `stato.json`, `social.jpg`, `poster.jpg`, la cartella `font/` e i file dell'icona no. I caratteri sono sul sito, quindi aprendo la pagina non parte nessuna richiesta a Google.
 - Se cambia l'indirizzo del sito, aggiornare `SITO_URL` in `genera_sito.py`, altrimenti l'anteprima dei link condivisi non trova l'immagine e i pulsanti di condivisione mandano al vecchio indirizzo.
 - Se si sostituisce `social.jpg`, aumentare il numero dopo `social.jpg?v=` nello script: WhatsApp e gli altri social tengono in memoria la vecchia anteprima e così la ricaricano.
 - Gli aggiornamenti pianificati di GitHub possono arrivare con qualche minuto di ritardo.

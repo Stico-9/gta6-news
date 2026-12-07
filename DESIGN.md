@@ -21,8 +21,6 @@ colors:
   sagoma-palma: "#170f21"
   inchiostro-su-rosa: "#14060c"
   inchiostro-su-arancio: "#1d0e04"
-  testo-notizia: "#c3c6d3"
-  bordo-notizia: "#4a4e5c"
 typography:
   display:
     fontFamily: "Barlow, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
@@ -81,11 +79,6 @@ spacing:
   colonne: "36px"
   section: "56px"
 components:
-  label-notizia:
-    textColor: "{colors.testo-notizia}"
-    typography: "{typography.label}"
-    rounded: "{rounded.chip}"
-    padding: "3px 7px 2px"
   label-guida:
     backgroundColor: "{colors.arancio}"
     textColor: "{colors.inchiostro-su-arancio}"
@@ -148,7 +141,7 @@ La densità è quella di una home di testata: molte notizie visibili, ritmo rego
 - Un solo accento caldo (rosa tramonto) con l'arancio come secondo tono.
 - Foto delle fonti a tutta cornice; sfumatura tramonto come segnaposto.
 - Barlow in tutta la pagina, Barlow Condensed solo per le etichette.
-- Due sole etichette di tipo (NOTIZIA solo testo grigio, GUIDA piena arancio), legenda sempre presente.
+- Una sola etichetta visibile, GUIDA piena arancio; le notizie non hanno etichetta. Legenda sempre presente.
 - Scheda rapida con poster fissa a sinistra, alta esattamente quanto testa e apertura.
 
 ## Colors
@@ -171,7 +164,6 @@ Grafite neutra fredda per la struttura, un tramonto caldo per l'accento e per l'
 - **Sagoma Palma** (#170f21): le due palme ai lati in basso.
 
 ### Etichette
-- **Testo Notizia** (#c3c6d3) e **Bordo Notizia** (#4a4e5c): non più usati dall'etichetta NOTIZIA, che ora è solo testo in testo 2.
 
 ### Neutral
 - **Fondo Grafite** (#0e0f13): fondo pagina, colore del tema del browser, base della barra traslucida (90%) e del piè di pagina (85%).
@@ -195,6 +187,7 @@ Grafite neutra fredda per la struttura, un tramonto caldo per l'accento e per l'
 **Display Font:** Barlow (con system-ui, Segoe UI, Roboto, Arial)
 **Body Font:** Barlow
 **Label Font:** Barlow Condensed (solo etichette)
+**Caricamento:** file woff2 ospitati nel sito (`font/`, solo sottoinsieme latino, pesi 400–800 e Condensed 600–700, licenza SIL OFL), con `font-display: swap`; nessuna richiesta a Google.
 
 **Character:** Una grottesca robusta e leggermente squadrata, letta bene in grassetto pesante sui titoli e neutra nel corpo; la versione condensata stringe le etichette in chip compatti.
 
@@ -205,7 +198,7 @@ Grafite neutra fredda per la struttura, un tramonto caldo per l'accento e per l'
 - **Title piccolo** (700, 17px, 1.28): titoli dei laterali e delle schede compatte su mobile.
 - **Body** (400, 16px, 1.45): testo corrente; le righe d'archivio usano 500 a 16px; i valori della scheda rapida 700 a 16px.
 - **Meta** (400, 14px; 13px nei laterali, nella scheda rapida e nell'ora di aggiornamento): fonte (600, colore testo), data, conteggi. Le date d'archivio usano cifre tabellari.
-- **Label** (Barlow Condensed 700, 12px, 0.08em, maiuscolo): etichette NOTIZIA e GUIDA.
+- **Label** (Barlow Condensed 700, 12px, 0.08em, maiuscolo): l'etichetta GUIDA.
 - **Logo** (800, 22px, 0.06em, maiuscolo): "GTA 6 News" con il 6 in rosa tramonto; 19px su mobile, 16px nel piè di pagina.
 
 ### Named Rules
@@ -232,20 +225,23 @@ Il sistema è piatto: nessuna ombra portata. La profondità viene da strati tona
 
 ## Shapes
 
-Angoli moderatamente arrotondati, crescenti con la dimensione: 4px per le etichette, 8px per campi, controlli e miniature, 10px per le foto in griglia (e per la notizia d'apertura su mobile), 12px per la notizia d'apertura, la scheda rapida e la legenda. I marcatori di sezione sono quadrati di 12px con angoli a 3px e sfumatura rosa-arancio a 135 gradi. L'unico cerchio è il pulsante informazioni (22px) accanto al titolo delle ultime notizie. Le foto sono sempre ritagliate a riempire (object-fit: cover) in rapporti fissi 16:9 (griglia) e 16:10 (miniature); la principale riempie un riquadro ad altezza data, il poster è quadrato.
+Angoli moderatamente arrotondati, crescenti con la dimensione: 4px per le etichette, 8px per campi, controlli e miniature, 10px per le foto in griglia (e per la notizia d'apertura su mobile), 12px per la notizia d'apertura, la scheda rapida e la legenda. I marcatori di sezione sono quadrati di 12px con angoli a 3px e sfumatura rosa-arancio a 135 gradi. L'unico cerchio è il pulsante informazioni (22px, area di tocco 44px) accanto al titolo delle ultime notizie. Le foto sono sempre ritagliate a riempire (object-fit: cover) in rapporti fissi 16:9 (griglia) e 16:10 (miniature); la principale riempie un riquadro ad altezza data, il poster è quadrato.
 
 ## Components
 
 ### Etichette (chip)
 Compatte, condensate, maiuscole: dicono a colpo d'occhio che tipo di contenuto è, non quanto è affidabile.
 - **Forma:** angoli a 4px, padding 3px 7px 2px, cursore "aiuto" con spiegazione al passaggio.
-- **NOTIZIA:** solo testo in testo 2 (#a3a7b6), senza fondo, contorno né padding laterale (scelta dell'utente, dicembre 2026: è l'etichetta di quasi tutte le notizie, quindi resta discreta). Sopra la foto d'apertura il testo è grigio chiaro (#d3d5de).
+- **Nessuna etichetta per le notizie:** NOTIZIA non si mostra più (scelta dell'utente, dicembre 2026: era su quasi tutte le voci). Nella legenda e nella finestra d'aiuto la riga corrispondente dice "Senza etichetta" in 13px 600 testo 2.
 - **GUIDA:** fondo arancio pieno, inchiostro quasi nero; guide, soluzioni, trucchi e consigli.
-- **Legenda:** entrambe le etichette sono spiegate nella legenda finale (chip larghi almeno 76px e centrati), che dichiara che l'assegnazione è automatica, può sbagliare e non è una verifica dell'affidabilità.
+- **Legenda:** GUIDA e "Senza etichetta" sono spiegate nella legenda finale e nella finestra d'aiuto della "i" (chip larghi almeno 76px e centrati), che dichiara che l'assegnazione è automatica, può sbagliare e non è una verifica dell'affidabilità.
 
 ### Bottoni e controlli
 - **Filtri (select):** fondo superficie 2, bordo linea, angoli 8px, freccia SVG in testo 2; bordo #444958 al passaggio. Fonte, etichetta e argomento.
-- **Azzera filtri:** stessa forma, testo rosa tramonto; compare solo con un filtro attivo.
+- **Azzera tutto:** stessa forma, testo rosa tramonto; compare solo con ricerca o filtri attivi e toglie entrambi.
+- **Finestra d'aiuto:** la "i" (22px, area di tocco 44px) apre una finestra centrata (popover nativo) larga al massimo 440px: superficie, bordo linea, angoli 12px, padding 22px 24px, sfondo dietro scurito al 60%; titolo 20px 800, le due righe della legenda, una nota 14px testo 2 e il pulsante a pillola "Ho capito".
+- **Vai alle notizie:** primo elemento della pagina, nascosto finché non riceve il fuoco da tastiera; allora compare in alto a sinistra, pieno rosa con inchiostro su rosa, angoli 8px.
+- **Archivio per giorno:** dentro ogni mese le righe sono raggruppate per giorno sotto un sottotitolo "Domenica 6 dicembre" (13px 700, spaziatura 0.06em, maiuscolo, testo 2); la colonna a sinistra mostra l'ora. Con un filtro attivo i giorni senza risultati si nascondono.
 - **Focus:** anello rosa tramonto 2px, distanza 3px, su ogni elemento interattivo.
 
 ### Cards / Containers
@@ -258,7 +254,7 @@ Compatte, condensate, maiuscole: dicono a colpo d'occhio che tipo di contenuto �
 - **Elenco filtrato:** con ricerca o filtri attivi la scheda rapida si nasconde e apertura, laterali e griglia diventano un unico elenco di righe uguali: miniatura 180px in 16:10 con angoli 8px (104px su telefono), titolo 19px 700 (17px su telefono), meta sotto, divisore linea tra le righe. Le notizie più vecchie restano nell'archivio, che si apre sui mesi con risultati.
 - **Pulsante Filtri (telefono):** sotto i 600px i tre menu stanno dietro un pulsante "Filtri" con icona a tre linee, alto 42px; mostra il filtro attivo se è uno solo ("Filtri · Guida") o quanti sono ("Filtri · 2"). Ovunque, un menu con un valore scelto ha bordo rosa e fondo rosa all'8%.
 - **Stato vuoto:** testo 2 centrato che spiega il motivo ("Nessuna notizia contiene “…” tra le N salvate sul sito") e un pulsante a pillola "Mostra tutte le notizie" (42px, superficie 2, bordo linea) che azzera ricerca e filtri.
-- **Condividi:** dopo la legenda, stessi materiali della scheda rapida (velatura prugna-cremisi a 110 gradi, bagliore arancio, bordo arancio al 28%, angoli 12px). Testo a sinistra e pulsanti a pillola a destra (42px, fondo grafite al 78%, icona SVG 20px: WhatsApp verde, Telegram azzurro, le altre in testo); "Copia link" è l'unico pieno arancio. Sotto i 600px i pulsanti vanno su due colonne. Il pulsante "Altro…" compare solo dove il telefono offre la condivisione di sistema.
+- **Condividi:** dopo la legenda, una velatura prugna-cremisi leggera a 110 gradi (prugna al 42%, cremisi al 14%) su superficie, senza bagliore, bordo linea, angoli 12px: non deve essere il blocco più acceso della pagina. Testo a sinistra e pulsanti a pillola a destra (42px, fondo grafite al 78%, icona SVG 20px: WhatsApp verde, Telegram azzurro, le altre in testo); "Copia link" ha solo il contorno arancio al 70% e l'icona arancio, con fondo arancio al 12% al passaggio. Sotto i 600px i pulsanti vanno su due colonne. Il pulsante "Altro…" compare solo dove il telefono offre la condivisione di sistema.
 
 ### Inputs / Fields
 - **Ricerca:** fondo superficie 2, bordo linea, angoli 8px, icona lente SVG a sinistra; segnaposto #8f93a3.
