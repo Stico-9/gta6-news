@@ -12,7 +12,7 @@ Fan italiani di GTA 6 che passano sul sito ogni giorno, anche più volte, per ve
 
 ## Product Purpose
 
-GTA 6 News raccoglie in automatico le notizie su GTA 6 e le mostra in un'unica pagina aggiornata ogni mezz'ora, con un archivio consultabile per mese. Funziona se un fan può smettere di girare tra i vari siti di videogiochi e controllare solo questo.
+GTA 6 News raccoglie in automatico le notizie su GTA 6 e le mostra in un'unica pagina aggiornata ogni mezz'ora, con un archivio consultabile per mese e per giorno. Funziona se un fan può smettere di girare tra i vari siti di videogiochi e controllare solo questo.
 
 ## Positioning
 
@@ -29,7 +29,7 @@ Tutto in un posto: 15 fonti italiane e internazionali (Multiplayer.it, Everyeye.
 - Generato da `genera_sito.py` (Python + feedparser) come pagina statica `index.html`; GitHub Actions lo rigenera ogni mezz'ora e GitHub Pages lo pubblica su https://stico-9.github.io/gta6-news/.
 - Le notizie si accumulano in `notizie.json` (massimo 2000); `index.html` e `notizie.json` vengono riscritti a ogni giro, quindi ogni modifica di pagina va fatta nello script.
 - Le notizie più recenti formano un'unica sezione "Ultime notizie" con i filtri in cima: una d'apertura in grande, quattro a lato e una griglia (multiplo di 6); le altre finiscono nell'archivio raggruppato per mese.
-- Due sole etichette automatiche dal titolo, scelta dell'utente (dicembre 2026): NOTIZIA e GUIDA, spiegate nella legenda in fondo. Non sono una verifica dell'affidabilità. Le vecchie etichette NUOVO, UFFICIALE, CONFERMATO e RUMOR non si mostrano più.
+- Una sola etichetta visibile, GUIDA, assegnata in automatico dal titolo; le notizie non hanno etichetta (scelta dell'utente, dicembre 2026: NOTIZIA era su quasi tutte le voci). Spiegazione nella legenda in fondo e nella finestra della "i". Non sono una verifica dell'affidabilità. Le vecchie etichette NUOVO, UFFICIALE, CONFERMATO e RUMOR non si mostrano più.
 - Segnale "Nuova" sulle notizie arrivate dopo l'ultima visita (memoria del browser, nessun dato inviato), con il conteggio accanto ai filtri e un pulsante per vedere solo quelle.
 - Sulla pagina vanno solo le notizie che nominano GTA o Rockstar nel titolo, senza promozioni (#AD, "Amazon:", offerte); le altre restano in `notizie.json`. Il nome della fonte si ricava dall'indirizzo dell'articolo, così ogni testata ha un nome solo. Le ultime sono in ordine d'arrivo, così le nuove stanno tutte in cima; nessuna fonte domina (al massimo 2 delle 5 in apertura e un quarto delle ultime, il resto va in archivio).
 - Ricerca e filtri per fonte, etichetta e argomento (Aggiornamenti e bug, GTA Online, Versione PC, Guide, Vendite e Take-Two).
