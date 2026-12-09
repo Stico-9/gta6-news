@@ -101,6 +101,9 @@ MAX_TRADUZIONI_PER_GIRO = 40     # per non consumare tutto il limite giornaliero
 TRADUZIONE_ATTIVA = True         # True = traduce in italiano i titoli inglesi. False = titoli nella lingua originale
 
 SITO_URL = "https://stico-9.github.io/gta6-news/"   # indirizzo del sito (serve per l'anteprima nei link condivisi)
+# Come si presenta lo script ai siti delle fonti. Un semplice "Mozilla/5.0" sembra un bot che
+# finge di essere un browser, e alcuni siti (Polygon, Insider Gaming) lo bloccano.
+AGENTE = "gta6-news/1.0 (+" + SITO_URL + ")"
 FILE_STATO = "stato.json"        # scheda rapida con i dati ufficiali, da aggiornare a mano
 FILE_ARCHIVIO = "notizie.json"   # qui si accumulano tutte le notizie
 MAX_ARCHIVIO = 2000              # numero massimo di notizie conservate
@@ -354,7 +357,7 @@ for indirizzo in FEED:
     letti = -1
     prima = len(trovate)
     try:
-        feed = feedparser.parse(indirizzo, agent="Mozilla/5.0")
+        feed = feedparser.parse(indirizzo, agent=AGENTE)
         letti = len(feed.entries)
         print("  Articoli letti:", letti)
         if feed.bozo:
