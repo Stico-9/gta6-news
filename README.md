@@ -92,7 +92,7 @@ Il riquadro accanto alla notizia principale (in cima alla pagina sul telefono, r
 }
 ```
 
-Si può aggiungere o togliere qualsiasi voce. Se `ultimo_controllo` ha più di 30 giorni, la scheda avvisa che i dati potrebbero non essere aggiornati. Se il file non esiste, la scheda non compare.
+Si può aggiungere o togliere qualsiasi voce. Sotto i dati la scheda mostra solo la fonte con il link. La data di `ultimo_controllo` non compare sul sito, ma va aggiornata ogni volta che si ricontrollano i dati: se ha più di 30 giorni, accanto alla fonte compare "Dati da ricontrollare". Se il file non esiste, la scheda non compare.
 
 Sopra i dati c'è il **poster** del gioco (l'unica grafica ufficiale ammessa sul sito, senza loghi di piattaforma): basta mettere un'immagine chiamata `poster.jpg` nella cartella principale del sito (quadrata; nella scheda è mostrata in un riquadro quadrato con la scritta "Sito non ufficiale") e farne il commit. Se il file manca, al suo posto compare una sfumatura al tramonto.
 
