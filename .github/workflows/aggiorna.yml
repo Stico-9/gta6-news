@@ -2,15 +2,27 @@ name: Aggiorna notizie GTA 6
 
 on:
   schedule:
-    - cron: "7,37 * * * *"   # ogni mezz'ora, ai minuti 7 e 37 (allo scoccare dell'ora GitHub è più carico e ritarda)
+    - cron: "7,37 * * * *"   # ogni mezz'ora, ai minuti 7 e 37 (in pratica GitHub ritarda: in media uno ogni 70 minuti)
+  push:
+    branches: [main]       # dopo una modifica al sito lo ripubblica subito
   workflow_dispatch:       # permette di avviarlo a mano dal sito
 
 permissions:
-  contents: write          # serve per salvare index.html aggiornato
+  contents: write          # serve per salvare notizie.json aggiornato
+  pages: write             # serve per pubblicare il sito
+  id-token: write          # richiesto da GitHub per la pubblicazione
+
+# Un aggiornamento alla volta: se ne parte un altro mentre il primo lavora, aspetta
+concurrency:
+  group: aggiorna
+  cancel-in-progress: false
 
 jobs:
   aggiorna:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblica.outputs.page_url }}
     steps:
       - name: Scarica la repo
         uses: actions/checkout@v4
@@ -26,9 +38,27 @@ jobs:
       - name: Genera la pagina
         run: python genera_sito.py
 
-      - name: Salva le modifiche
+      # Nella cronologia si salva solo l'archivio delle notizie: index.html e feed.xml
+      # si rigenerano ogni volta e vanno direttamente online, senza appesantire la repo.
+      - name: Salva l'archivio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html notizie.json
-          git diff --staged --quiet || (git commit -m "Aggiorna notizie" && git push)
+          git add notizie.json
+          git diff --staged --quiet || (git commit -m "Aggiorna notizie" && git pull --rebase && git push)
+
+      - name: Prepara i file del sito
+        run: |
+          mkdir _site
+          cp index.html feed.xml notizie.json social.jpg favicon.ico apple-touch-icon.png icona-192.png icona-512.png site.webmanifest _site/
+          cp -r font _site/
+          if [ -f poster.jpg ]; then cp poster.jpg _site/; fi
+
+      - name: Carica il sito
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Pubblica il sito
+        id: pubblica
+        uses: actions/deploy-pages@v4

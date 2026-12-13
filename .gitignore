@@ -1,0 +1,4 @@
+# Generati da genera_sito.py a ogni aggiornamento e pubblicati direttamente da GitHub Actions
+index.html
+feed.xml
+_site/

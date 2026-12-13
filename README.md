@@ -1,6 +1,6 @@
 # GTA 6 News
 
-Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogiochi, le aggiorna ogni mezz'ora e le conserva in un archivio consultabile.
+Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogiochi, le aggiorna circa ogni ora e le conserva in un archivio consultabile.
 
 **Sito:** https://stico-9.github.io/gta6-news/
 
@@ -10,6 +10,8 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 
 - Le ultime notizie con immagine di anteprima, titolo, fonte e data ("Oggi", "Ieri" o la data)
 - Il segnale **Nuova** sulle notizie arrivate dopo la tua ultima visita, con il conteggio in cima e un pulsante per vedere solo quelle
+- La **stessa notizia data da più siti** compare una volta sola, con scritto "anche su …" le altre fonti
+- Un **feed RSS** (`feed.xml`) con le ultime notizie, per chi usa un lettore di notizie
 - Un'etichetta automatica **GUIDA** per guide e soluzioni; le notizie non hanno etichetta
 - Un **archivio** delle notizie più vecchie, raggruppate per mese e, dentro ogni mese, per giorno
 - **Ricerca e filtri** per fonte, etichetta e argomento
@@ -24,13 +26,13 @@ Sito che raccoglie in automatico le notizie su GTA 6 da diversi siti di videogio
 
 1. `genera_sito.py` legge i feed RSS delle fonti e tiene solo le notizie che parlano di GTA 6.
 2. Le notizie raccolte vengono aggiunte a `notizie.json`, che fa da archivio e cresce nel tempo.
-3. Lo script crea la pagina `index.html`.
-4. **GitHub Actions** (`.github/workflows/aggiorna.yml`) esegue lo script ogni mezz'ora e salva i file aggiornati.
-5. **GitHub Pages** pubblica il sito.
+3. Lo script crea la pagina `index.html` e il feed `feed.xml`.
+4. **GitHub Actions** (`.github/workflows/aggiorna.yml`) prova ad avviare lo script ogni mezz'ora; in pratica GitHub lo avvia in media ogni 70 minuti (gli avvii programmati non hanno orari garantiti). Per questo il sito promette "circa ogni ora" e segna l'orario come in ritardo solo dopo 3 ore.
+5. La stessa automazione salva nella repo solo `notizie.json` e pubblica il sito su **GitHub Pages**. `index.html` e `feed.xml` non finiscono nella cronologia: si rigenerano ogni volta, così la repo non si appesantisce. L'automazione parte anche dopo ogni modifica pubblicata su `main`.
 
 Sulla pagina compaiono solo le notizie che nel titolo nominano GTA, Grand Theft Auto, Rockstar, Vice City o Leonida, e mai le promozioni (#AD, "Amazon:", offerte, sconti): le altre restano salvate in `notizie.json` ma non si mostrano. Il nome della fonte viene dall'indirizzo dell'articolo, così ogni testata compare con un nome solo. Le ultime notizie sono in ordine d'arrivo sul sito, così quelle nuove stanno sempre tutte in cima. Nessuna fonte domina: al massimo 2 delle 5 notizie in apertura e un quarto delle ultime vengono dalla stessa testata; le notizie in più passano all'archivio. Se un feed pubblica un articolo in ritardo, l'orario mostrato è quello d'arrivo sul sito e passando sopra l'orario si vedono entrambi.
 
-Ogni notizia viene registrata una sola volta, riconoscendola dal link. Ad ogni giro lo script stampa un riepilogo che mostra quali fonti hanno risposto e quante notizie su GTA 6 hanno fornito.
+Ogni notizia viene registrata una sola volta, riconoscendola dal link. Se più fonti danno la stessa notizia (arrivata entro 2 giorni, con titoli che hanno in comune almeno 3 parole importanti e più della metà delle parole), sulla pagina compare solo quella della prima fonte, con "anche su Multiplayer.it" o "anche su 3 fonti" (l'elenco completo passando il mouse). Le altre restano salvate in `notizie.json`; la ricerca trova anche i loro titoli e il filtro per fonte mostra la notizia anche per le fonti unite. Il confronto può sbagliare: la soglia è `SOGLIA_DOPPIA` in `genera_sito.py`. Ad ogni giro lo script stampa un riepilogo che mostra quali fonti hanno risposto e quante notizie su GTA 6 hanno fornito.
 
 ## Fonti
 
@@ -114,14 +116,15 @@ pip install feedparser
 python genera_sito.py
 ```
 
-Su Windows, se `python` non viene riconosciuto, usare `py` al posto di `python`. Lo script crea `index.html` e `notizie.json` nella cartella corrente: aprire `index.html` nel browser per vedere il risultato.
+Su Windows, se `python` non viene riconosciuto, usare `py` al posto di `python`. Lo script crea `index.html`, `feed.xml` e `notizie.json` nella cartella corrente: aprire `index.html` nel browser per vedere il risultato. `index.html` e `feed.xml` sono esclusi da git (`.gitignore`).
 
 ## Struttura della repo
 
 ```
-.github/workflows/aggiorna.yml   automazione oraria
+.github/workflows/aggiorna.yml   automazione: aggiorna l'archivio e pubblica il sito
+.gitignore                       esclude i file generati (index.html, feed.xml)
 genera_sito.py                   raccolta, archivio, etichette, traduzione, pagina
-index.html                       pagina generata (non modificare a mano)
+index.html, feed.xml             pagina e feed RSS generati (non nella repo, solo sul sito)
 notizie.json                     archivio delle notizie (generato)
 stato.json                       dati della scheda rapida (da aggiornare a mano)
 social.jpg                       immagine mostrata quando si condivide il link
@@ -139,7 +142,8 @@ In `genera_sito.py`, aggiungere l'indirizzo del feed RSS alla lista `FEED` (di s
 
 ## Note
 
-- `index.html` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse. `stato.json`, `social.jpg`, `poster.jpg`, la cartella `font/` e i file dell'icona no. I caratteri sono sul sito, quindi aprendo la pagina non parte nessuna richiesta a Google.
+- `index.html`, `feed.xml` e `notizie.json` vengono riscritti ad ogni aggiornamento: eventuali modifiche manuali vanno perse. `stato.json`, `social.jpg`, `poster.jpg`, la cartella `font/` e i file dell'icona no. I caratteri sono sul sito, quindi aprendo la pagina non parte nessuna richiesta a Google.
 - Se cambia l'indirizzo del sito, aggiornare `SITO_URL` in `genera_sito.py`, altrimenti l'anteprima dei link condivisi non trova l'immagine e i pulsanti di condivisione mandano al vecchio indirizzo.
 - Se si sostituisce `social.jpg`, aumentare il numero dopo `social.jpg?v=` nello script: WhatsApp e gli altri social tengono in memoria la vecchia anteprima e così la ricaricano.
-- Gli aggiornamenti pianificati di GitHub possono arrivare con qualche minuto di ritardo.
+- Gli aggiornamenti pianificati di GitHub arrivano spesso in ritardo: in media uno ogni 70 minuti invece che ogni 30.
+- **Impostazione necessaria su GitHub:** in **Settings → Pages → Build and deployment → Source** deve essere scelto **GitHub Actions** (non "Deploy from a branch"), perché il sito viene pubblicato dall'automazione.

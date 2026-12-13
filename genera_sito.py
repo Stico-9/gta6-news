@@ -12,7 +12,8 @@ import time
 import unicodedata
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
+from email.utils import format_datetime
 from urllib.parse import quote, urlencode, urlparse
 
 import feedparser
@@ -106,6 +107,7 @@ SITO_URL = "https://stico-9.github.io/gta6-news/"   # indirizzo del sito (serve 
 AGENTE = "gta6-news/1.0 (+" + SITO_URL + ")"
 FILE_STATO = "stato.json"        # scheda rapida con i dati ufficiali, da aggiornare a mano
 FILE_ARCHIVIO = "notizie.json"   # qui si accumulano tutte le notizie
+FILE_RSS = "feed.xml"            # feed RSS con le ultime notizie, per i lettori di notizie
 MAX_ARCHIVIO = 2000              # numero massimo di notizie conservate
 ULTIME = 30                      # quante notizie mostrare "in grande" in alto
 
@@ -454,6 +456,58 @@ nascoste = [n for n in tutte if not da_mostrare(n)]
 tutte = [n for n in tutte if da_mostrare(n)]
 print("Notizie nascoste perché fuori tema o promozioni:", len(nascoste))
 
+
+# --- Stessa notizia da più fonti: si mostra una volta sola ---
+# Due notizie sono la stessa se arrivano a meno di 2 giorni l'una dall'altra da fonti diverse e i
+# titoli hanno in comune almeno 3 parole importanti e più della metà delle parole in tutto.
+# Ogni notizia si confronta solo con la prima che l'ha data, così non si formano catene.
+# Le doppie restano salvate in notizie.json: spariscono solo dalla pagina.
+PAROLE_VUOTE = set("""gta grand theft auto rockstar games il lo la gli le una uno di da in con su per tra fra
+    ma che chi non del della dei delle degli dello al alla ai alle agli nel nella nei nelle sul sulla sui sulle
+    come piu anche gia ecco sono stato stata ha hanno essere tutto tutti tutte questo questa cosa cosi
+    the an of to on for with and or but is are was were be been it its this that from at by as you your we
+    our they their has have had not no all how what why who will can new about after into more than just""".split())
+SOGLIA_DOPPIA = 0.55
+
+
+def parole(titolo):
+    """Le parole importanti di un titolo, accorciate a 6 lettere così 'vince' e 'vincitori' si avvicinano."""
+    trovate = re.findall(r"[a-z0-9]+", senza_accenti(titolo or ""))
+    return {p[:6] for p in trovate if len(p) > 2 and p not in PAROLE_VUOTE}
+
+
+def stessa_notizia(a, b):
+    for x, y in ((a.get("titolo"), b.get("titolo")),
+                 (a.get("titolo_originale") or a.get("titolo"), b.get("titolo_originale") or b.get("titolo"))):
+        pa, pb = parole(x), parole(y)
+        comuni = len(pa & pb)
+        if comuni >= 3 and comuni / len(pa | pb) >= SOGLIA_DOPPIA:
+            return True
+    return False
+
+
+def unisci_doppie(lista):
+    prime = []
+    for n in sorted(lista, key=lambda n: max(n.get("timestamp") or 0, n.get("aggiunta") or 0)):
+        arr = max(n.get("timestamp") or 0, n.get("aggiunta") or 0)
+        unita = False
+        for p in reversed(prime):
+            if arr - max(p.get("timestamp") or 0, p.get("aggiunta") or 0) > 2 * 86400:
+                break  # le prime più vecchie di 2 giorni non contano
+            fonti = {p["fonte"]} | {d["fonte"] for d in p.get("_anche", [])}
+            if n["fonte"] not in fonti and stessa_notizia(p, n):
+                p.setdefault("_anche", []).append(n)
+                unita = True
+                break
+        if not unita:
+            prime.append(n)
+    return sorted(prime, key=lambda n: n.get("timestamp", 0), reverse=True)
+
+
+prima_unione = len(tutte)
+tutte = unisci_doppie(tutte)
+print("Notizie doppie unite a quella della prima fonte:", prima_unione - len(tutte))
+
 print()
 print("Notizie nuove aggiunte:", nuove, "| Notizie sulla pagina:", len(tutte))
 
@@ -513,11 +567,13 @@ def chip(tipo):
 
 
 def dati_voce(n):
-    """Attributi HTML usati dalla ricerca e dai filtri della pagina."""
-    testo = senza_accenti(" ".join([n.get("titolo", ""), n.get("titolo_originale", ""), n.get("fonte", "")]))
+    """Attributi HTML usati dalla ricerca e dai filtri della pagina. Le doppie unite contano anche loro:
+    la notizia si trova cercando il loro titolo o filtrando per la loro fonte."""
+    gruppo = [n] + n.get("_anche", [])
+    testo = senza_accenti(" ".join(m.get(k, "") for m in gruppo for k in ("titolo", "titolo_originale", "fonte")))
     return (
         ' data-testo="' + html.escape(testo, quote=True) + '"'
-        ' data-fonte="' + html.escape(n.get("fonte", ""), quote=True) + '"'
+        ' data-fonte="' + html.escape("|".join(m["fonte"] for m in gruppo), quote=True) + '"'
         ' data-etichetta="' + tipo_di(n) + '"'
         ' data-argomenti="' + " ".join(n.get("argomenti", [])) + '"'
         ' data-arrivo="' + str(arrivo(n)) + '"'
@@ -573,9 +629,19 @@ def titolo_di(n, tag):
     return f'<{tag}{attributo_originale(n)}>{titolo_html(n)}</{tag}>'
 
 
+def anche_su(n):
+    """'anche su Multiplayer.it' oppure 'anche su 3 fonti', con l'elenco completo nel suggerimento."""
+    altre = [m["fonte"] for m in n.get("_anche", [])]
+    if not altre:
+        return ""
+    testo = "anche su " + (altre[0] if len(altre) == 1 else f"{len(altre)} fonti")
+    return (f'<span class="anche" title="La stessa notizia è uscita anche su: {html.escape(", ".join(altre), quote=True)}">'
+            f'{html.escape(testo)}</span>')
+
+
 def meta_di(n):
     return (f'<span class="meta">{chip(tipo_di(n))}<span class="fonte">{html.escape(n["fonte"])}</span>'
-            f'<span class="data"{titolo_orario(n)}>{quando(n)}</span></span>')
+            f'{anche_su(n)}<span class="data"{titolo_orario(n)}>{quando(n)}</span></span>')
 
 
 # Apertura: la notizia più recente in grande, le quattro successive a lato
@@ -634,7 +700,7 @@ if vecchie:
                 link_di(n, "riga")
                 + f'<span class="riga-data">{d.strftime("%H:%M")}</span>'
                 + f'<span class="rt"{attributo_originale(n)}>{titolo_html(n)}</span>'
-                + f'<span class="rm">{chip(tipo_di(n))}<span class="fonte">{html.escape(n["fonte"])}</span></span>'
+                + f'<span class="rm">{chip(tipo_di(n))}<span class="fonte">{html.escape(n["fonte"])}</span>{anche_su(n)}</span>'
                 + "</a>"
             )
         voci += "</div>"
@@ -669,7 +735,7 @@ legenda = aiuto + (
     "</section>"
 )
 # Condivisione: link ai social, copia link e condivisione del telefono
-TESTO_CONDIVISIONE = "GTA 6 News: tutte le ultime notizie su GTA 6 in un posto solo, aggiornate ogni mezz'ora"
+TESTO_CONDIVISIONE = "GTA 6 News: tutte le ultime notizie su GTA 6 in un posto solo, aggiornate circa ogni ora"
 _u, _t = quote(SITO_URL, safe=""), quote(TESTO_CONDIVISIONE, safe="")
 ICONE = {
     "whatsapp": '<path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
@@ -700,6 +766,7 @@ condividi = (
     '<div class="condividi-testo">'
     '<h2 id="titolo-condividi">Condividi GTA 6 News</h2>'
     "<p>Hai un amico che aspetta ogni novità su GTA 6? Mandagli il sito: trova tutte le notizie in un posto solo.</p>"
+    f'<p class="rss">Usi un lettore di notizie? C\'è anche il <a href="{FILE_RSS}">feed RSS</a>.</p>'
     "</div>"
     f'<div class="pulsanti">{pulsanti}'
     f'<button type="button" class="pulsante p-copia" data-url="{SITO_URL}">{icona("link")}<span>Copia link</span></button>'
@@ -819,7 +886,7 @@ def skyline():
 
 descrizione = (
     "Tutte le ultime notizie su GTA 6, raccolte in automatico da %d fonti italiane e internazionali "
-    "e aggiornate ogni mezz'ora." % len({n["fonte"] for n in tutte} or FEED)
+    "e aggiornate circa ogni ora." % len({n["fonte"] for n in tutte} or FEED)
 )
 
 adesso = datetime.now(FUSO)
@@ -839,20 +906,21 @@ MODELLO = """<!DOCTYPE html>
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="canonical" href="{{SITO_URL}}">
+  <link rel="alternate" type="application/rss+xml" title="GTA 6 News" href="{{SITO_URL}}feed.xml">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="it_IT">
   <meta property="og:site_name" content="GTA 6 News">
   <meta property="og:title" content="GTA 6 News: tutte le ultime notizie">
   <meta property="og:description" content="{{DESCRIZIONE}}">
   <meta property="og:url" content="{{SITO_URL}}">
-  <meta property="og:image" content="{{SITO_URL}}social.jpg?v=4">
+  <meta property="og:image" content="{{SITO_URL}}social.jpg?v=5">
   <meta property="og:image:alt" content="GTA 6 News: tutte le ultime notizie su GTA 6, in un posto solo">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GTA 6 News: tutte le ultime notizie">
   <meta name="twitter:description" content="{{DESCRIZIONE}}">
-  <meta name="twitter:image" content="{{SITO_URL}}social.jpg?v=4">
+  <meta name="twitter:image" content="{{SITO_URL}}social.jpg?v=5">
   <link rel="preload" href="font/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="font/barlow-700.woff2" as="font" type="font/woff2" crossorigin>
   <style>
@@ -1003,6 +1071,7 @@ MODELLO = """<!DOCTYPE html>
     .c-guida { background: var(--arancio); color: #1d0e04; }
     .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; color: var(--testo-2); }
     .meta .fonte { font-weight: 600; color: var(--testo); }
+    .anche { font-weight: 500; }
 
     /* Segnaposto quando manca la foto della fonte */
     .media, .mini { display: block; position: relative; overflow: hidden; background: var(--tramonto); }
@@ -1184,6 +1253,8 @@ MODELLO = """<!DOCTYPE html>
     }
     .condividi h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
     .condividi-testo p { margin: 0; font-size: 15px; color: #d3d5de; max-width: 52ch; }
+    .condividi-testo p.rss { margin-top: 8px; font-size: 14px; color: var(--testo-2); }
+    .condividi-testo p.rss a { color: var(--arancio); text-underline-offset: 3px; }
     .pulsanti { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
     .pulsante {
       display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px;
@@ -1426,7 +1497,7 @@ MODELLO = """<!DOCTYPE html>
             : d.toDateString() === ora.toDateString() ? 'alle ' + hm
             : d.toDateString() === ieri.toDateString() ? 'ieri alle ' + hm
             : 'il ' + due(d.getDate()) + '/' + due(d.getMonth() + 1) + ' alle ' + hm;
-          var tardi = min > 120;
+          var tardi = min > 180;  // GitHub avvia lo script in media ogni 70 minuti, a volte dopo 2 ore e mezza
           el.classList.toggle('in-ritardo', tardi);
           el.title = tardi ? "L'aggiornamento automatico è in ritardo: le notizie più recenti potrebbero mancare." : '';
         });
@@ -1577,7 +1648,7 @@ MODELLO = """<!DOCTYPE html>
         var visibili = 0;
         voci.forEach(function (el) {
           var ok = (!t || el.getAttribute('data-testo').indexOf(t) !== -1) &&
-                   (!f || el.getAttribute('data-fonte') === f) &&
+                   (!f || ('|' + el.getAttribute('data-fonte') + '|').indexOf('|' + f + '|') !== -1) &&
                    (!e || el.getAttribute('data-etichetta') === e) &&
                    (!a || (' ' + el.getAttribute('data-argomenti') + ' ').indexOf(' ' + a + ' ') !== -1) &&
                    (!sn || el.classList.contains('e-nuova'));
@@ -1705,5 +1776,36 @@ pagina = (
 
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(pagina)
+
+# --- Feed RSS: le ultime notizie in ordine d'arrivo, con la data d'arrivo sul sito ---
+def voce_rss(n):
+    altre = [m["fonte"] for m in n.get("_anche", [])]
+    descrizione = "Fonte: " + n["fonte"] + (" (anche su " + ", ".join(altre) + ")" if altre else "")
+    return (
+        "<item>"
+        f"<title>{html.escape(n['titolo'])}</title>"
+        f"<link>{html.escape(n['link'])}</link>"
+        f'<guid isPermaLink="true">{html.escape(n["link"])}</guid>'
+        f"<pubDate>{format_datetime(datetime.fromtimestamp(arrivo(n), timezone.utc), usegmt=True)}</pubDate>"
+        f'<source url="{SITO_URL}{FILE_RSS}">{html.escape(n["fonte"])}</source>'
+        f"<description>{html.escape(descrizione)}</description>"
+        "</item>"
+    )
+
+
+rss = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+    "<title>GTA 6 News</title>"
+    f"<link>{SITO_URL}</link>"
+    f'<atom:link href="{SITO_URL}{FILE_RSS}" rel="self" type="application/rss+xml"/>'
+    "<description>Le ultime notizie su GTA 6 da siti italiani e internazionali. Sito non ufficiale.</description>"
+    "<language>it</language>"
+    f"<lastBuildDate>{format_datetime(datetime.now(timezone.utc), usegmt=True)}</lastBuildDate>"
+    + "".join(voce_rss(n) for n in sorted(tutte, key=arrivo, reverse=True)[:ULTIME])
+    + "</channel></rss>\n"
+)
+with open(FILE_RSS, "w", encoding="utf-8") as f:
+    f.write(rss)
 
 print("Fatto! Apri index.html nel browser.")
