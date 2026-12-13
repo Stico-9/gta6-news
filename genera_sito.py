@@ -728,19 +728,20 @@ if isinstance(stato, dict) and stato.get("voci"):
             '<div class="vs"><dt>' + html.escape(str(voce.get("etichetta", ""))) + "</dt>"
             "<dd>" + html.escape(str(voce.get("valore", ""))) + "</dd></div>"
         )
-    note = ["Dati inseriti a mano"]
+    # La nota mostra solo la fonte. La data di controllo non si vede, ma se ha più di
+    # 30 giorni compare un avviso (scelta dell'utente, dicembre 2026).
+    note = []
     try:
         data_controllo = datetime.strptime(str(stato.get("ultimo_controllo", "")), "%Y-%m-%d").date()
-        note.append("verificati il " + data_controllo.strftime("%d/%m/%Y"))
         if (datetime.now(FUSO).date() - data_controllo).days > 30:
-            note.append("potrebbero non essere aggiornati")
+            note.append("Dati da ricontrollare")
     except ValueError:
         pass
     fonte_stato = stato.get("fonte") or {}
     url_fonte = str(fonte_stato.get("url", ""))
     if url_fonte.startswith(("http://", "https://")):
         note.append(
-            'fonte: <a href="' + html.escape(url_fonte, quote=True) + '" target="_blank" rel="noopener">'
+            'Fonte: <a href="' + html.escape(url_fonte, quote=True) + '" target="_blank" rel="noopener">'
             + html.escape(str(fonte_stato.get("nome", "link"))) + "</a>"
         )
     poster = ""
@@ -753,8 +754,8 @@ if isinstance(stato, dict) and stato.get("voci"):
         '<div class="scheda-testo">'
         f"<h2>{titolo_scheda}</h2>"
         "<dl>" + elementi + "</dl>"
-        '<p class="nota-scheda">' + " &middot; ".join(note) + "</p>"
-        "</div></aside>"
+        + ('<p class="nota-scheda">' + " &middot; ".join(note) + "</p>" if note else "")
+        + "</div></aside>"
     )
 
 # --- Ricerca e filtri ---
