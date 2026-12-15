@@ -1,6 +1,90 @@
 [
  {
-  "titolo": "Epic Games Exec Believes AI Could Make GTA 6 in 'a Few Months'",
+  "titolo": "[SPOILER] GTA 6 nasconde un Orso nero unico: sai dove trovarlo prima di tutti?",
+  "link": "https://www.everyeye.it/notizie/gta-6-nasconde-orso-nero-unico-sai-trovarlo-tutti-914887.html",
+  "fonte": "Everyeye.it",
+  "timestamp": 1797349560,
+  "immagine": "https://images.everyeye.it/img-notizie/-spoiler-gta-6-nasconde-orso-nero-unico-sai-trovarlo-tutti-v4-914887-800x600.webp",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797350852
+ },
+ {
+  "titolo": "Il tribunale del lavoro di Rockstar: quando potremmo sentire il verdetto, cosa succederà dopo e cosa potrebbero significare gli esiti?",
+  "link": "https://www.eurogamer.net/rockstar-tribunal-fired-gta-6-employees-iwgb-verdict-possible-outcomes",
+  "fonte": "Eurogamer",
+  "timestamp": 1797349390,
+  "immagine": "https://assetsio.gnwcdn.com/iwgb-rockstar-tribunal.jpg?width=690&quality=85&format=jpg&auto=webp",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797350852,
+  "titolo_originale": "The Rockstar employment tribunal: when might we hear a verdict, what happens next, and what could its outcomes mean?",
+  "tradotto": true
+ },
+ {
+  "titolo": "La moto più veloce di GTA 6: posizione della moto Nagasaki SFB 1000",
+  "link": "https://www.videogameschronicle.com/guide/gta-6-fastest-bike-nagasaki-sfb-1000-motorcycle-location/",
+  "fonte": "VGC",
+  "timestamp": 1797347465,
+  "immagine": "https://www.videogameschronicle.com/files/2026/12/GTA-6-Fastest-Bike-Nagasaki-SFB-1000-motorcycle-location-2.jpg",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797350852,
+  "titolo_originale": "GTA 6 Fastest Bike: Nagasaki SFB 1000 motorcycle location",
+  "tradotto": true
+ },
+ {
+  "titolo": "Il co-conduttore della stazione radio metal di Grand Theft Auto 6 ha posto il veto su alcuni gruppi, uno dei quali potrebbe essere stato gli Avenged Sevenfold: \"Odio questa f*****a band\"",
+  "link": "https://www.pcgamer.com/games/grand-theft-auto/grand-theft-auto-6s-metal-radio-station-cohost-vetoed-bands-one-of-which-may-have-been-avenged-sevenfold-i-hate-this-f-king-band/",
+  "fonte": "PC Gamer",
+  "timestamp": 1797346846,
+  "immagine": "https://cdn.mos.cms.futurecdn.net/mGAbwHEYqU99h2xFrdszPL-1920-80.jpg",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797350852,
+  "titolo_originale": "Grand Theft Auto 6's metal radio station cohost vetoed bands, one of which may have been Avenged Sevenfold: 'I hate this 'f**king band'",
+  "tradotto": true
+ },
+ {
+  "titolo": "Tutti i veicoli di spicco di Buckskin Swamp in GTA 6",
+  "link": "https://www.polygon.com/gta-6-standout-vehicles-buckskin-swamp-locations-list-grand-theft-auto/",
+  "fonte": "Polygon",
+  "timestamp": 1797346118,
+  "immagine": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/gta-6-standout-vehicles-buckskin-swamp-header.jpg",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797350852,
+  "titolo_originale": "All Buckskin Swamp standout vehicles in GTA 6",
+  "tradotto": true
+ },
+ {
+  "titolo": "Tutti i veicoli Capri che spiccano in GTA 6",
+  "link": "https://www.polygon.com/gta-6-standout-vehicles-capri-locations-list-grand-theft-auto/",
+  "fonte": "Polygon",
+  "timestamp": 1797345016,
+  "immagine": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/gta-6-standout-vehicles-capri-header.jpg",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797350852,
+  "titolo_originale": "All Capri standout vehicles in GTA 6",
+  "tradotto": true
+ },
+ {
+  "titolo": "GTA 6: guida completa all'easter egg del ruggito del mostro marino Leviatano",
+  "link": "https://www.videogameschronicle.com/guide/gta-6-leviathan-sea-monster-roar-easter-egg-walkthrough/",
+  "fonte": "VGC",
+  "timestamp": 1797344970,
+  "immagine": "https://www.videogameschronicle.com/files/2026/12/GTA-6-Full-Leviathan-Sea-Monster-roar-easter-egg-walkthrough-18.jpg",
+  "verifica": "",
+  "argomenti": [
+   "guide"
+  ],
+  "aggiunta": 1797350852,
+  "titolo_originale": "GTA 6: Full Leviathan Sea Monster roar easter egg walkthrough",
+  "tradotto": true
+ },
+ {
+  "titolo": "Un dirigente di Epic Games ritiene che l'IA potrebbe creare GTA 6 in \"pochi mesi\"",
   "link": "https://www.polygon.com/epic-games-daniel-vogel-gta-6-ai-controversy/",
   "fonte": "Polygon",
   "timestamp": 1797344114,
@@ -9,7 +93,9 @@
   "argomenti": [
    "pc"
   ],
-  "aggiunta": 1797344690
+  "aggiunta": 1797344690,
+  "titolo_originale": "Epic Games Exec Believes AI Could Make GTA 6 in 'a Few Months'",
+  "tradotto": true
  },
  {
   "titolo": "GTA 6, i giocatori rapinano le gioiellerie con... il letame",
@@ -42,14 +128,16 @@
   "aggiunta": 1797344690
  },
  {
-  "titolo": "Sick of Running Away From the Cops in GTA 6? Just Spray Everyone With Poop",
+  "titolo": "Stanco di scappare dalla polizia in GTA 6? Basta spruzzare tutti con la cacca",
   "link": "https://www.ign.com/articles/sick-of-running-away-from-the-cops-in-gta-6-just-spray-everyone-with-poop",
   "fonte": "IGN",
   "timestamp": 1797337368,
   "immagine": "https://assets-prd.ignimgs.com/2026/12/15/gtavi-18-1797337357684.jpg",
   "verifica": "",
   "argomenti": [],
-  "aggiunta": 1797344690
+  "aggiunta": 1797344690,
+  "titolo_originale": "Sick of Running Away From the Cops in GTA 6? Just Spray Everyone With Poop",
+  "tradotto": true
  },
  {
   "titolo": "L'IA riuscirà a creare un gioco come GTA 6 in tempi record? Il COO di Epic Games ne è convinto",
