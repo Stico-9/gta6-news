@@ -22,13 +22,13 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.pubblica.outputs.page_url }}
+      url: ${{ steps.pubblica.outputs.page_url || steps.riprova.outputs.page_url }}
     steps:
       - name: Scarica la repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Installa Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -55,10 +55,22 @@ jobs:
           if [ -f poster.jpg ]; then cp poster.jpg _site/; fi
 
       - name: Carica il sito
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
+      # Ogni tanto GitHub non trova subito il pacchetto appena caricato e la pubblicazione
+      # fallisce: in quel caso si aspetta un minuto e si riprova, invece di saltare il giro.
       - name: Pubblica il sito
         id: pubblica
-        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Aspetta prima di riprovare
+        if: steps.pubblica.outcome == 'failure'
+        run: sleep 60
+
+      - name: Pubblica il sito (secondo tentativo)
+        id: riprova
+        if: steps.pubblica.outcome == 'failure'
+        uses: actions/deploy-pages@v5
