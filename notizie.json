@@ -1,6 +1,28 @@
 [
  {
-  "titolo": "Between the recording-breaking launch of GTA 6 and a renewed love for single-player, CD Projekt Red feels confident in The Witcher 4",
+  "titolo": "GTA 6: la guida definitiva per trovare e rubare la mitica Bravado Banshee",
+  "link": "https://www.everyeye.it/notizie/gta-6-guida-definitiva-trovare-rubare-mitica-bravado-banshee-913877.html",
+  "fonte": "Everyeye.it",
+  "timestamp": 1797424320,
+  "immagine": "https://images.everyeye.it/img-notizie/gta-6-guida-definitiva-trovare-rubare-mitica-bravado-banshee-v5-913877-800x600.webp",
+  "verifica": "",
+  "argomenti": [
+   "guide"
+  ],
+  "aggiunta": 1797425476
+ },
+ {
+  "titolo": "Vuoi fare la rapina perfetta in GTA 6? Non ti servono armi, ma tanta cacca",
+  "link": "https://www.everyeye.it/notizie/vuoi-rapina-perfetta-gta-6-non-servono-armi-tanta-cacca-917093.html",
+  "fonte": "Everyeye.it",
+  "timestamp": 1797421440,
+  "immagine": "https://images.everyeye.it/img-notizie/vuoi-rapina-perfetta-gta-6-non-servono-armi-tanta-cacca-v5-917093-800x600.webp",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797425476
+ },
+ {
+  "titolo": "Tra il lancio da record di GTA 6 e il rinnovato amore per il single-player, CD Projekt Red si sente fiduciosa riguardo a The Witcher 4",
   "link": "https://www.eurogamer.net/the-witcher-4-grand-theft-auto-6-impact",
   "fonte": "Eurogamer",
   "timestamp": 1797421230,
@@ -9,10 +31,12 @@
   "argomenti": [
    "vendite"
   ],
-  "aggiunta": 1797421458
+  "aggiunta": 1797421458,
+  "titolo_originale": "Between the recording-breaking launch of GTA 6 and a renewed love for single-player, CD Projekt Red feels confident in The Witcher 4",
+  "tradotto": true
  },
  {
-  "titolo": "GTA 6: Full Vice City retro easter egg walkthrough, all rewards",
+  "titolo": "GTA 6: guida completa agli easter egg retrò di Vice City, tutte le ricompense",
   "link": "https://www.videogameschronicle.com/guide/gta-6-vice-city-retro-easter-egg-walkthrough-rewards/",
   "fonte": "VGC",
   "timestamp": 1797420602,
@@ -21,7 +45,21 @@
   "argomenti": [
    "guide"
   ],
-  "aggiunta": 1797421458
+  "aggiunta": 1797421458,
+  "titolo_originale": "GTA 6: Full Vice City retro easter egg walkthrough, all rewards",
+  "tradotto": true
+ },
+ {
+  "titolo": "Rockstar pubblica la canzone NSFW Real Dimez di GTA 6 con un divertente easter egg che rende ufficiale una versione del testo",
+  "link": "https://www.ign.com/articles/gta-6-real-dimez-song-released-easter-egg-jason-credits",
+  "fonte": "IGN",
+  "timestamp": 1797420576,
+  "immagine": "https://assets-prd.ignimgs.com/2026/12/16/gta-6-real-dimez-1797418518258.jpg",
+  "verifica": "confermato",
+  "argomenti": [],
+  "aggiunta": 1797425476,
+  "titolo_originale": "Rockstar Releases GTA 6's NSFW Real Dimez Song With a Fun Easter Egg That Makes One Version of the Lyrics Official Canon",
+  "tradotto": true
  },
  {
   "titolo": "Come sfuggire alle 5 stelle in GTA 6? La guida per una fuga perfetta",
@@ -36,17 +74,43 @@
   "aggiunta": 1797421458
  },
  {
-  "titolo": "GTA 6: When to sell AudaCity’s Dacity Coin for maximum profit",
+  "titolo": "GTA 6 Capitolo 2 Elenco delle missioni: tutte le missioni in ordine e punto di non ritorno",
+  "link": "https://www.videogameschronicle.com/guide/gta-6-chapter-2-mission-list/",
+  "fonte": "VGC",
+  "timestamp": 1797418839,
+  "immagine": "https://www.videogameschronicle.com/files/2026/11/GTA-6-Chapter-List-2.jpg",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797425476,
+  "titolo_originale": "GTA 6 Chapter 2 Mission List: Every Mission in Order & Point Of No Return",
+  "tradotto": true
+ },
+ {
+  "titolo": "GTA 6 Capitolo 4 Elenco delle missioni: tutte le missioni in ordine e il punto di non ritorno",
+  "link": "https://www.videogameschronicle.com/guide/gta-6-chapter-4-mission-list-every-mission-in-order-point-of-no-return/",
+  "fonte": "VGC",
+  "timestamp": 1797418837,
+  "immagine": "https://www.videogameschronicle.com/files/2026/11/gta-6-chapter-4-mission-list-2.jpg",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797425476,
+  "titolo_originale": "GTA 6 Chapter 4 Mission List: Every Mission in Order & Point of No Return",
+  "tradotto": true
+ },
+ {
+  "titolo": "GTA 6: quando vendere il Dacity Coin di AudaCity per ottenere il massimo profitto",
   "link": "https://www.videogameschronicle.com/guide/gta-6-sell-audacity-coin-profit/",
   "fonte": "VGC",
   "timestamp": 1797418822,
   "immagine": "https://www.videogameschronicle.com/files/2026/11/GTA-6-When-to-sell-AudaCitys-Dacity-Coin-for-maximum-profit-2.jpg",
   "verifica": "",
   "argomenti": [],
-  "aggiunta": 1797421458
+  "aggiunta": 1797421458,
+  "titolo_originale": "GTA 6: When to sell AudaCity’s Dacity Coin for maximum profit",
+  "tradotto": true
  },
  {
-  "titolo": "GTA 6 Skunk Ape questline walkthrough: All effigy locations and choices",
+  "titolo": "GTA 6 Guida alla serie di missioni di Skunk Ape: tutte le posizioni delle effigi e le scelte",
   "link": "https://www.videogameschronicle.com/guide/gta-6-skunk-ape-questline-walkthrough-all-effigy-locations-and-choices/",
   "fonte": "VGC",
   "timestamp": 1797418810,
@@ -55,7 +119,9 @@
   "argomenti": [
    "guide"
   ],
-  "aggiunta": 1797421458
+  "aggiunta": 1797421458,
+  "titolo_originale": "GTA 6 Skunk Ape questline walkthrough: All effigy locations and choices",
+  "tradotto": true
  },
  {
   "titolo": "L'IA potrà presto creare un gioco come GTA VI in pochi mesi, secondo il COO di Epic Games",
@@ -70,7 +136,7 @@
   "aggiunta": 1797418134
  },
  {
-  "titolo": "GTA 6: Full Alien UFO questline walkthrough",
+  "titolo": "GTA 6: guida completa alla serie di missioni sugli UFO alieni",
   "link": "https://www.videogameschronicle.com/guide/gta-6-full-alien-ufo-questline-walkthrough/",
   "fonte": "VGC",
   "timestamp": 1797416715,
@@ -79,7 +145,21 @@
   "argomenti": [
    "guide"
   ],
-  "aggiunta": 1797421458
+  "aggiunta": 1797421458,
+  "titolo_originale": "GTA 6: Full Alien UFO questline walkthrough",
+  "tradotto": true
+ },
+ {
+  "titolo": "Ti manca l'atmosfera spensierata del Capitolo 1 in GTA 6? È proprio questo il punto",
+  "link": "https://www.ign.com/articles/missing-chapter-1s-carefree-vibe-in-gta-6-thats-the-point",
+  "fonte": "IGN",
+  "timestamp": 1797415986,
+  "immagine": "https://assets-prd.ignimgs.com/2026/12/16/gtavi-16-1797415795629.jpg",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797425476,
+  "titolo_originale": "Missing Chapter 1's Carefree Vibe in GTA 6? That's the Point",
+  "tradotto": true
  },
  {
   "titolo": "GTA 6: come si trova il clonatore di chiavi per iniziare a rubare auto di lusso?",
