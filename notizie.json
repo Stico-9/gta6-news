@@ -1,5 +1,18 @@
 [
  {
+  "titolo": "GTA 6 su PC, ecco le mod che potrebbero rivoluzionare trucchi e libertà di gioco",
+  "link": "https://www.everyeye.it/notizie/gta-6-pc-mod-potrebbero-rivoluzionare-trucchi-liberta-gioco-917444.html",
+  "fonte": "Everyeye.it",
+  "timestamp": 1797590880,
+  "immagine": "https://images.everyeye.it/img-notizie/gta-6-pc-mod-potrebbero-rivoluzionare-trucchi-liberta-gioco-v3-917444-800x600.webp",
+  "verifica": "",
+  "argomenti": [
+   "pc",
+   "guide"
+  ],
+  "aggiunta": 1797593876
+ },
+ {
   "titolo": "Grand Theft Auto VI: arrivano le action figure Sideshow",
   "link": "https://www.spaziogames.it/notizie/grand-theft-auto-vi-sideshow-firma-i-collezionabili-ufficiali-in-scala-1",
   "fonte": "SpazioGames",
@@ -30,14 +43,16 @@
   "aggiunta": 1797587151
  },
  {
-  "titolo": "GTA 6 Exploit Lets You Permanently Register a Tank, Or Any Other Restricted Vehicle of Your Choice",
+  "titolo": "L'exploit di GTA 6 ti consente di registrare in modo permanente un carro armato o qualsiasi altro veicolo soggetto a restrizioni a tua scelta",
   "link": "https://www.ign.com/articles/gta-6-how-to-register-a-tank-forbidden-vehicles-exploit",
   "fonte": "IGN",
   "timestamp": 1797585425,
   "immagine": "https://assets-prd.ignimgs.com/2026/12/17/gta-6-car-1797505820480.jpg",
   "verifica": "",
   "argomenti": [],
-  "aggiunta": 1797590537
+  "aggiunta": 1797590537,
+  "titolo_originale": "GTA 6 Exploit Lets You Permanently Register a Tank, Or Any Other Restricted Vehicle of Your Choice",
+  "tradotto": true
  },
  {
   "titolo": "GTA 6, spuntano Key West, Sundown Beach e un centro spaziale tra i contenut",
@@ -48,6 +63,16 @@
   "verifica": "",
   "argomenti": [],
   "aggiunta": 1797587151
+ },
+ {
+  "titolo": "GTA 6, spuntano Key West, Sundown Beach e un centro spaziale tra i contenuti tagliati?",
+  "link": "https://www.everyeye.it/notizie/gta-6-spuntano-key-west-sundown-beach-centro-spaziale-contenuti-tagliati-917400.html",
+  "fonte": "Everyeye.it",
+  "timestamp": 1797584160,
+  "immagine": "https://images.everyeye.it/img-notizie/gta-6-spuntano-key-west-sundown-beach-centro-spaziale-contenuti-tagliati-v5-917400-800x600.webp",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1797593876
  },
  {
   "titolo": "GTA 6: tre veicoli economici da rubare e registrare per fare soldi a Leonida",
