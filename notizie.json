@@ -1,6 +1,18 @@
 [
  {
-  "titolo": "GTA 6 has sold over 65 million copies, according to new analyst estimates",
+  "titolo": "I podcast di GTA 6 sono un incubo, e ne voglio ancora",
+  "link": "https://kotaku.com/gta-6s-podcasts-are-a-nightmare-and-i-need-more-of-them-2001014879",
+  "fonte": "Kotaku",
+  "timestamp": 1798740011,
+  "immagine": "https://kotaku.com/app/uploads/2026/12/GTA-6-Lucia-Headphones-1280x720.jpg",
+  "verifica": "",
+  "argomenti": [],
+  "aggiunta": 1798742634,
+  "titolo_originale": "GTA 6‘s Podcasts Are A Nightmare, And I Need More Of Them",
+  "tradotto": true
+ },
+ {
+  "titolo": "Secondo le nuove stime degli analisti, GTA 6 ha venduto oltre 65 milioni di copie",
   "link": "https://www.eurogamer.net/gta-6-sales-estimate-65-million-alinea",
   "fonte": "Eurogamer",
   "timestamp": 1798737880,
@@ -9,10 +21,12 @@
   "argomenti": [
    "vendite"
   ],
-  "aggiunta": 1798739039
+  "aggiunta": 1798739039,
+  "titolo_originale": "GTA 6 has sold over 65 million copies, according to new analyst estimates",
+  "tradotto": true
  },
  {
-  "titolo": "GTA 6 Update Quietly Hides a Highly-Requested Feature, but There’s a Catch",
+  "titolo": "L'aggiornamento di GTA 6 nasconde silenziosamente una funzionalità molto richiesta, ma c'è un problema",
   "link": "https://www.polygon.com/grand-theft-auto-6-update-reduce-vignette-feature-revealed-datamine/",
   "fonte": "Polygon",
   "timestamp": 1798737255,
@@ -21,27 +35,33 @@
   "argomenti": [
    "aggiornamenti"
   ],
-  "aggiunta": 1798739039
+  "aggiunta": 1798739039,
+  "titolo_originale": "GTA 6 Update Quietly Hides a Highly-Requested Feature, but There’s a Catch",
+  "tradotto": true
  },
  {
-  "titolo": "Why GTA 6 Players Believe Rockstar Will Soon Add an Options Toggle to Reduce the Vignette Effect",
+  "titolo": "Perché i giocatori di GTA 6 credono che Rockstar aggiungerà presto un'opzione per ridurre l'effetto vignettatura",
   "link": "https://www.ign.com/articles/toggle-reduce-gta-6-vignette-effect",
   "fonte": "IGN",
   "timestamp": 1798731566,
   "immagine": "https://assets-prd.ignimgs.com/2026/12/31/ultimate-edition-safehouse-vehicles-03-1798731542162.jpg",
   "verifica": "",
   "argomenti": [],
-  "aggiunta": 1798739039
+  "aggiunta": 1798739039,
+  "titolo_originale": "Why GTA 6 Players Believe Rockstar Will Soon Add an Options Toggle to Reduce the Vignette Effect",
+  "tradotto": true
  },
  {
-  "titolo": "My Friend Died Before GTA 6. Now I’m Playing for Both of Us",
+  "titolo": "Il mio amico è morto prima dell'uscita di GTA 6. Ora gioco per entrambi",
   "link": "https://www.ign.com/articles/my-friend-died-before-gta-6-now-im-playing-for-both-of-us",
   "fonte": "IGN",
   "timestamp": 1798729200,
   "immagine": "https://assets-prd.ignimgs.com/2026/12/28/gta6-rip-1798465769276.jpg",
   "verifica": "",
   "argomenti": [],
-  "aggiunta": 1798739039
+  "aggiunta": 1798739039,
+  "titolo_originale": "My Friend Died Before GTA 6. Now I’m Playing for Both of Us",
+  "tradotto": true
  },
  {
   "titolo": "Riepilogo dell'anno: GTA 6 è stato all'altezza delle aspettative?",
